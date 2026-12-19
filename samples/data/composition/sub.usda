@@ -1,0 +1,14 @@
+#usda 1.0
+
+over "World"
+{
+    def Xform "SubPrim"
+    {
+        double value = 11
+    }
+
+    over "Shared"
+    {
+        double value = 22
+    }
+}

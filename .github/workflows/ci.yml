@@ -1,0 +1,212 @@
+# CI for UsdWasmSharp.
+#
+# Job 1 (build-module, Linux): rebuild usd_fullapi.wasm from source --
+# pinned Emscripten + pinned OpenUSD tag + patches/ -- and upload it as
+# an artifact with its sha256. This is the reproducibility proof; it is
+# also the expensive job (~20-40 min cold on a 4-core runner, mostly
+# the OpenUSD WASM build), so the emsdk tree and the OpenUSD install
+# prefix are cached with exact-match keys (no restore-keys: a stale
+# install prefix built from different inputs must never be reused
+# silently, because build-module.sh skips the OpenUSD build when
+# libusd_m.a already exists).
+#
+# Job 2 (verify, Linux/Windows/macOS): download that exact artifact and
+# run the C# verification demo against it. The .wasm is
+# platform-independent; what this matrix actually proves is the
+# .NET 8/10 + Wasmtime 50.0.1 hosting layer on each OS.
+#
+# Both jobs live in one workflow because download-artifact only sees
+# artifacts from the same run (cross-workflow needs run-id + token
+# plumbing). NOTE: this workflow has never been run -- it becomes real
+# only once pushed to GitHub. Expect first-run fixes (runner image
+# tooling, cache sizes, path quirks), especially on Windows/macOS,
+# which have never executed this code at all.
+name: CI
+
+"on":
+  push:
+    branches: [main]
+    paths:
+      - "scripts/**"
+      - "patches/**"
+      - "native/**"
+      - "src/**"
+      - "sample/**"
+      - "samples/**"
+      - "tests/**"
+      - "tools/**"
+      - "gen_fullapi.py"
+      - ".github/workflows/ci.yml"
+  pull_request:
+    paths:
+      - "scripts/**"
+      - "patches/**"
+      - "native/**"
+      - "src/**"
+      - "sample/**"
+      - "samples/**"
+      - "tests/**"
+      - "tools/**"
+      - "gen_fullapi.py"
+      - ".github/workflows/ci.yml"
+  workflow_dispatch:
+    inputs:
+      bust_cache:
+        description: "Append to cache keys to force a cold rebuild (any string)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  EMSDK_VERSION: "7.0.5"
+  OPENUSD_VERSION: "v26.11.1"
+  # Keep in sync with src/UsdWasmSharp/UsdWasmSharp.csproj (Wasmtime PackageReference);
+  # used only for the .cwasm cache key.
+  WASMTIME_VERSION: "50.0.1"
+
+jobs:
+  build-module:
+    name: Build WASM module (Linux)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      # emsdk tree is ~1.7 GB; install prefix subset below is ~106 MB
+      # (full prefix incl. build/ and src/ is ~384 MB and is not needed
+      # once libusd_m.a exists -- gen_resources.py needs lib/usd +
+      # plugin, the link needs lib + include).
+      - name: Cache emsdk
+        uses: actions/cache@v4
+        with:
+          path: .deps/emsdk
+          key: emsdk-${{ env.EMSDK_VERSION }}-${{ runner.os }}${{ inputs.bust_cache }}
+
+      - name: Cache OpenUSD install prefix
+        uses: actions/cache@v4
+        with:
+          path: |
+            .deps/openusd-install/lib
+            .deps/openusd-install/include
+            .deps/openusd-install/plugin
+            .deps/openusd-install/share
+            .deps/openusd-install/cmake
+          # Exact match only. Any patch or version change must miss.
+          key: >-
+            openusd-${{ env.OPENUSD_VERSION }}-emsdk-${{ env.EMSDK_VERSION }}-${{
+            hashFiles('patches/**') }}${{ inputs.bust_cache }}
+
+      - name: Build module
+        run: bash scripts/build-module.sh
+        env:
+          EMSDK_DIR: ${{ github.workspace }}/.deps/emsdk
+          OPENUSD_DIR: ${{ github.workspace }}/.deps/OpenUSD
+          INSTALL_DIR: ${{ github.workspace }}/.deps/openusd-install
+          OUT: ${{ github.workspace }}/native/usd_fullapi.wasm
+
+      - name: Upload module artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: usd_fullapi-wasm
+          path: |
+            native/usd_fullapi.wasm
+            native/usd_fullapi.wasm.sha256
+          if-no-files-found: error
+          retention-days: 14
+
+  verify:
+    name: Verify (${{ matrix.os }})
+    needs: build-module
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022, macos-14]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download module artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: usd_fullapi-wasm
+          path: .
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.x
+
+      # The library multi-targets net8.0;net10.0 -- prove the net8.0
+      # build still compiles (the apps below run on net10.0).
+      - name: Build library for net8.0 (compat)
+        shell: bash
+        run: dotnet build src/UsdWasmSharp/UsdWasmSharp.csproj -c Release -f net8.0
+
+      # Serialized-module cache (~61 MB, Wasmtime-version- and
+      # CPU-dependent, hence per-OS keys including the module hash).
+      # Saves the ~16.5 s cold compile on repeat runs; on a cache miss
+      # the demo run below is the cold compile and populates it.
+      # If cache storage becomes a concern this step can simply be
+      # deleted -- verify.sh then cold-compiles every run (~16.5 s).
+      - name: Cache serialized module (.cwasm)
+        uses: actions/cache@v4
+        with:
+          path: .cache/usd_fullapi.cwasm
+          key: >-
+            cwasm-${{ matrix.os }}-wasmtime-${{ env.WASMTIME_VERSION }}-${{
+            hashFiles('native/usd_fullapi.wasm') }}
+
+      - name: Build C# and run verification demo
+        shell: bash
+        env:
+          VERIFY_MODE: cached-only
+          WASM: ${{ github.workspace }}/native/usd_fullapi.wasm
+          DATA_DIR: ${{ github.workspace }}/tests/Verification/data
+          CACHE_FILE: ${{ github.workspace }}/.cache/usd_fullapi.cwasm
+        run: bash scripts/verify.sh
+
+      - name: Run samples
+        shell: bash
+        env:
+          WASM: ${{ github.workspace }}/native/usd_fullapi.wasm
+          CACHE: ${{ github.workspace }}/.cache/usd_fullapi.cwasm
+        run: bash samples/run_samples.sh
+
+  test-suite:
+    # Differential suite vs Python pxr (Linux only; the pxr oracle
+    # needs the usd-core wheel). OSS-asset downloads are skipped in
+    # CI (SKIP_ASSETS=1) and remain a maintainer/local step.
+    name: Test suite vs pxr (Linux)
+    needs: build-module
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download module artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: usd_fullapi-wasm
+          path: .
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pxr (usd-core)
+        run: pip install usd-core
+      - name: Run test suite (no OSS assets)
+        env:
+          SKIP_ASSETS: "1"
+          WASM: ${{ github.workspace }}/native/usd_fullapi.wasm
+          DATA_DIR: ${{ github.workspace }}/tests/Verification/data
+          PYTHON: python
+        run: bash tests/Suite/run_tests.sh

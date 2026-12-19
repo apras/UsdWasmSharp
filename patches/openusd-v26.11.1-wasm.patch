@@ -1,0 +1,65 @@
+# UsdWasmSharp local patch for OpenUSD v26.11.1 (WASM build).
+#
+# Extracted from the working tree diff used for the original baseline
+# module; the adopted module is the same build with the shim relinked
+# at -Oz (15,811,929 bytes, sha256
+# a0151d061d62cac289efea981e3c39ec56cc78908420e679c2ef4cb409e0c90c),
+# byte-for-byte including the "(usd-wasm-spike)" comment tags, so that
+# `git apply --reverse --check` recognises an already-patched tree
+# (renaming the tags would break that idempotency check for no benefit;
+# rename them in a later commit once CI proves the build).
+#
+# Why:
+#  1. build_usd.py / ProjectDefaults.cmake: drop -pthread (single-threaded
+#     module: no shared memory, no env.* JS imports, hostable by
+#     Wasmtime/WASI) and switch from legacy JS-based exceptions
+#     (-fexceptions) to native Wasm exceptions
+#     (-fwasm-exceptions -sWASM_LEGACY_EXCEPTIONS=0 -sSUPPORT_LONGJMP=wasm).
+#  2. pxr/base/trace/event.h: <type_traits> for std::aligned_storage,
+#     no longer pulled in transitively by the newer libc++.
+#
+# Apply from the OpenUSD checkout root:  git apply <this file>
+# scripts/build-module.sh does this idempotently.
+diff --git a/build_scripts/build_usd.py b/build_scripts/build_usd.py
+index ea5e7aa..bb8d21f 100644
+--- a/build_scripts/build_usd.py
++++ b/build_scripts/build_usd.py
+@@ -80,8 +80,11 @@ TARGET_WASM64='wasm64'
+ 
+ # determines flags based on 32 / 64 bit wasm build target
+ def GetWasmCompilerFlags(buildTarget):
+-    compileFlags = '-pthread --use-port=zlib'
+-    linkerFlags = '-pthread'
++    # LOCAL PATCH (usd-wasm-spike): single-thread + new Wasm exceptions
++    # so the module can be hosted by Wasmtime/WASI (no env.* JS imports,
++    # no shared memory). See probe results.
++    compileFlags = '--use-port=zlib -fwasm-exceptions -sWASM_LEGACY_EXCEPTIONS=0 -sSUPPORT_LONGJMP=wasm'
++    linkerFlags = '-fwasm-exceptions -sWASM_LEGACY_EXCEPTIONS=0 -sSUPPORT_LONGJMP=wasm'
+ 
+     if buildTarget == TARGET_WASM64:
+         compileFlags += ' -sMEMORY64=1'
+diff --git a/cmake/defaults/ProjectDefaults.cmake b/cmake/defaults/ProjectDefaults.cmake
+index f09dbeb..b94750a 100644
+--- a/cmake/defaults/ProjectDefaults.cmake
++++ b/cmake/defaults/ProjectDefaults.cmake
+@@ -28,7 +28,7 @@ if(APPLE)
+ endif()
+ 
+ if(EMSCRIPTEN)
+-    set(EMSCRIPTEN_COMPILE_FLAGS "-fexceptions")
++    set(EMSCRIPTEN_COMPILE_FLAGS "-fwasm-exceptions -sWASM_LEGACY_EXCEPTIONS=0 -sSUPPORT_LONGJMP=wasm") # LOCAL PATCH (usd-wasm-spike)
+     add_compile_options("SHELL:${EMSCRIPTEN_COMPILE_FLAGS}")
+     add_link_options("SHELL:${EMSCRIPTEN_COMPILE_FLAGS} -sALLOW_MEMORY_GROWTH=1")
+ endif()
+diff --git a/pxr/base/trace/event.h b/pxr/base/trace/event.h
+index 9695363..04a5e97 100644
+--- a/pxr/base/trace/event.h
++++ b/pxr/base/trace/event.h
+@@ -17,6 +17,7 @@
+ #include "pxr/base/arch/timing.h"
+ 
+ #include <utility>
++#include <type_traits> // LOCAL PATCH (usd-wasm-spike): aligned_storage
+ 
+ PXR_NAMESPACE_OPEN_SCOPE
+ 

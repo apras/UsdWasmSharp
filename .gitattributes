@@ -1,0 +1,6 @@
+*.wasm binary
+*.usdc binary
+*.usdz binary
+src/UsdWasmSharp/Generated/Generated.cs linguist-generated=true
+native/shim_generated.cpp linguist-generated=true
+native/shim/embedded_resources.h linguist-generated=true

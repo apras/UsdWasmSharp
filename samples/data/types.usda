@@ -1,0 +1,10 @@
+#usda 1.0
+(
+    defaultPrim = "Types"
+)
+
+def Xform "Types"
+{
+    half halfVal = 1.5
+    uchar ucharVal = 200
+}

@@ -1,0 +1,1073 @@
+{
+ "classes": 181,
+ "methods_total": 9335,
+ "methods_generated": 8850,
+ "ctors_total": 320,
+ "ctors_generated": 283,
+ "excluded_by_reason": {
+  "戻り値未対応: UsdPrimDefinition*": 101,
+  "引数未対応: TfType": 25,
+  "コンストラクタ(RefPtr/Handle型)": 20,
+  "戻り値未対応: SdfDictionaryProxy": 17,
+  "戻り値未対応: TfType": 17,
+  "引数未対応: ArResolverContext": 15,
+  "引数未対応: Usd_PrimFlagsPredicate": 13,
+  "戻り値未対応: SdfSchemaBase": 11,
+  "戻り値未対応: vector": 11,
+  "重複署名(C#)": 11,
+  "引数未対応: ostream": 10,
+  "引数未対応: SdfLayer": 9,
+  "引数未対応: TfSpan": 8,
+  "戻り値未対応: SdfFileFormatConstPtr": 7,
+  "戻り値未対応: TfWeakBase": 7,
+  "戻り値未対応: void*": 7,
+  "戻り値未対応: Builder": 7,
+  "引数未対応: SdfLayer*": 6,
+  "引数未対応: UsdShadeConnectionSourceInfo": 6,
+  "引数未対応: SdfAbstractDataConstValue": 5,
+  "引数未対応: SdfFileFormatConstPtr": 5,
+  "引数未対応: UniqueChangedListener": 5,
+  "引数未対応: TfFunctionRef": 5,
+  "戻り値未対応: Iterator": 5,
+  "引数未対応: vector": 5,
+  "引数未対応: SdfAbstractDataValue*": 4,
+  "戻り値未対応: UsdShadeAttributeVector": 4,
+  "戻り値未対応: TsSpline": 3,
+  "戻り値未対応: SdfAbstractDataRefPtr": 3,
+  "引数未対応: SdfPrimSpecHandleVector": 3,
+  "戻り値未対応: SdfVariantSetsProxy": 3,
+  "戻り値未対応: SdfPropertySpecHandleVector": 3,
+  "引数未対応: ColorSpaceCache*": 3,
+  "戻り値未対応: SdfLayerHandleVector": 3,
+  "戻り値未対応: PcpNodeRef": 3,
+  "戻り値未対応: UsdShadeSourceInfoVector": 3,
+  "戻り値未対応: SdrShaderNodeConstPtr": 3,
+  "引数未対応: Id": 3,
+  "戻り値未対応: TfEnum": 2,
+  "引数未対応: TsSpline": 2,
+  "戻り値未対応: type_info": 2,
+  "引数未対応: ExpressionReference": 2,
+  "戻り値未対応: NameChildrenView": 2,
+  "戻り値未対応: SdfNameChildrenOrderProxy": 2,
+  "戻り値未対応: PropertySpecView": 2,
+  "引数未対応: SdfPropertySpecHandleVector": 2,
+  "戻り値未対応: AttributeSpecView": 2,
+  "戻り値未対応: RelationshipSpecView": 2,
+  "戻り値未対応: SdfPropertyOrderProxy": 2,
+  "戻り値未対応: SdfNameEditorProxy": 2,
+  "戻り値未対応: SdfPayloadsProxy": 2,
+  "戻り値未対応: SdfInheritsProxy": 2,
+  "戻り値未対応: SdfSpecializesProxy": 2,
+  "戻り値未対応: SdfReferencesProxy": 2,
+  "戻り値未対応: SdfVariantSetNamesProxy": 2,
+  "戻り値未対応: SdfVariantSelectionProxy": 2,
+  "コンストラクタ(抽象クラス)": 2,
+  "引数未対応: UsdCollectionMembershipQuery": 2,
+  "引数未対応: PcpNodeRef": 2,
+  "引数未対応: TfHashMap": 2,
+  "戻り値未対応: Ops": 2,
+  "引数未対応: _ValidAttributeTagType": 2,
+  "引数未対応: EditOptions": 2,
+  "戻り値未対応: UsdPrimTypeInfo&(コピー不可)": 2,
+  "戻り値未対応: UsdPrimDefinition&(コピー不可)": 2,
+  "戻り値未対応: SiblingRange": 2,
+  "戻り値未対応: SubtreeRange": 2,
+  "戻り値未対応: PcpPrimIndex": 2,
+  "戻り値未対応: iterator": 2,
+  "戻り値未対応: const_iterator": 2,
+  "戻り値未対応: pair": 2,
+  "戻り値未対応: SchemaInfo*": 2,
+  "戻り値未対応: Binding": 2,
+  "戻り値未対応: SourceInfoVector": 2,
+  "戻り値未対応: InterfaceInputConsumersMap": 2,
+  "引数未対応: SdrShaderNodeDiscoveryResult": 2,
+  "戻り値未対応: Id": 2,
+  "戻り値未対応: SdfConnectionsProxy": 1,
+  "引数未対応: TfEnum": 1,
+  "引数未対応: SdfNamespaceEditVector": 1,
+  "引数未対応: SdfNamespaceEdit": 1,
+  "戻り値未対応: SdfNamespaceEditVector": 1,
+  "引数未対応: SdfNamespaceEditVector*": 1,
+  "戻り値未対応: SummaryStats": 1,
+  "戻り値未対応: SdfDataRefPtr": 1,
+  "戻り値未対応: SdfLayerHints": 1,
+  "戻り値未対応: SdfLayerHandleSet": 1,
+  "戻り値未対応: ArResolvedPath": 1,
+  "引数未対応: TraversalFunction": 1,
+  "戻り値未対応: RootPrimsView": 1,
+  "引数未対応: SdfSpec": 1,
+  "戻り値未対応: SdfNameOrderProxy": 1,
+  "戻り値未対応: SdfSubLayerProxy": 1,
+  "戻り値未対応: SdfRelocates": 1,
+  "引数未対応: SdfRelocates": 1,
+  "引数未対応: DetachedLayerRules": 1,
+  "戻り値未対応: DetachedLayerRules": 1,
+  "戻り値未対応: SdfLayerStateDelegateBasePtr": 1,
+  "引数未対応: SdfLayerStateDelegateBaseRefPtr": 1,
+  "戻り値未対応: SdfChangeList": 1,
+  "引数未対応: FnCall": 1,
+  "戻り値未対応: SdfTargetsProxy": 1,
+  "引数未対応: SdfUnregisteredValueListOp": 1,
+  "引数未対応: FileFormatArguments": 1,
+  "戻り値未対応: SdfTupleDimensions": 1,
+  "戻り値未対応: Result": 1,
+  "引数未対応: Builder": 1,
+  "戻り値未対応: Node*": 1,
+  "戻り値未対応: SdfVariantView": 1,
+  "戻り値未対応: SdfVariantSpecHandleVector": 1,
+  "引数未対応: shared_ptr": 1,
+  "引数未対応: SdfStringListOp*": 1,
+  "引数未対応: SdfStringListOp": 1,
+  "引数未対応: SdfLayerHandleVector": 1,
+  "戻り値未対応: UsdCollectionMembershipQuery": 1,
+  "引数未対応: UsdCollectionMembershipQuery*": 1,
+  "戻り値未対応: GfColorSpace": 1,
+  "戻り値未対応: PcpMapFunction": 1,
+  "戻り値未対応: GfCamera": 1,
+  "引数未対応: GfCamera": 1,
+  "引数未対応: UsdStageRefPtrVector": 1,
+  "戻り値未対応: CanApplyResult": 1,
+  "戻り値未対応: SdfPrimSpecHandleVector": 1,
+  "引数未対応: Filter": 1,
+  "戻り値未対応: Filter": 1,
+  "戻り値未対応: Property": 1,
+  "戻り値未対応: Attribute": 1,
+  "戻り値未対応: Relationship": 1,
+  "引数未対応: iterator": 1,
+  "戻り値未対応: PcpPrimIndex*": 1,
+  "戻り値未対応: UsdSchemaRegistry&(コピー不可)": 1,
+  "戻り値未対応: unique_ptr": 1,
+  "引数未対応: PcpPrimIndex": 1,
+  "戻り値未対応: DirectBinding": 1,
+  "戻り値未対応: CollectionBindingVector": 1,
+  "引数未対応: BindingsCache*": 1,
+  "戻り値未対応: SdrShaderNodeDiscoveryResultVec": 1,
+  "戻り値未対応: SdrShaderPropertyUniquePtrVec": 1,
+  "戻り値未対応: UsdSkelAnimMapper": 1,
+  "戻り値未対応: ArResolverContext": 1,
+  "戻り値未対応: PcpErrorVector": 1,
+  "引数未対応: UsdStageCacheRequest": 1
+ },
+ "per_class": {
+  "SdfAttributeSpec": {
+   "methods": 103,
+   "ctors": 2,
+   "generated": 89
+  },
+  "SdfBatchNamespaceEdit": {
+   "methods": 4,
+   "ctors": 2,
+   "generated": 2
+  },
+  "SdfChangeBlock": {
+   "methods": 0,
+   "ctors": 1,
+   "generated": 1
+  },
+  "SdfCrateInfo": {
+   "methods": 5,
+   "ctors": 0,
+   "generated": 3
+  },
+  "SdfFileFormat": {
+   "methods": 45,
+   "ctors": 0,
+   "generated": 26
+  },
+  "SdfLayer": {
+   "methods": 197,
+   "ctors": 0,
+   "generated": 164
+  },
+  "SdfLayerOffset": {
+   "methods": 8,
+   "ctors": 1,
+   "generated": 9
+  },
+  "SdfLayerTree": {
+   "methods": 11,
+   "ctors": 0,
+   "generated": 8
+  },
+  "SdfNotice": {
+   "methods": 0,
+   "ctors": 0,
+   "generated": 0
+  },
+  "SdfOpaqueValue": {
+   "methods": 0,
+   "ctors": 0,
+   "generated": 0
+  },
+  "SdfPathExpression": {
+   "methods": 27,
+   "ctors": 2,
+   "generated": 20
+  },
+  "SdfPathPattern": {
+   "methods": 25,
+   "ctors": 3,
+   "generated": 23
+  },
+  "SdfPayload": {
+   "methods": 6,
+   "ctors": 1,
+   "generated": 7
+  },
+  "SdfPredicateExpression": {
+   "methods": 8,
+   "ctors": 2,
+   "generated": 7
+  },
+  "SdfPredicateFunctionResult": {
+   "methods": 8,
+   "ctors": 3,
+   "generated": 11
+  },
+  "SdfPrimSpec": {
+   "methods": 128,
+   "ctors": 2,
+   "generated": 105
+  },
+  "SdfPropertySpec": {
+   "methods": 65,
+   "ctors": 2,
+   "generated": 58
+  },
+  "SdfPseudoRootSpec": {
+   "methods": 128,
+   "ctors": 2,
+   "generated": 105
+  },
+  "SdfReference": {
+   "methods": 11,
+   "ctors": 1,
+   "generated": 12
+  },
+  "SdfRelationshipSpec": {
+   "methods": 73,
+   "ctors": 2,
+   "generated": 65
+  },
+  "SdfSpec": {
+   "methods": 23,
+   "ctors": 2,
+   "generated": 20
+  },
+  "SdfUnregisteredValue": {
+   "methods": 1,
+   "ctors": 4,
+   "generated": 4
+  },
+  "SdfUsdFileFormat": {
+   "methods": 46,
+   "ctors": 0,
+   "generated": 26
+  },
+  "SdfValueTypeName": {
+   "methods": 15,
+   "ctors": 1,
+   "generated": 12
+  },
+  "SdfVariableExpression": {
+   "methods": 13,
+   "ctors": 3,
+   "generated": 6
+  },
+  "SdfVariableExpressionAST": {
+   "methods": 3,
+   "ctors": 3,
+   "generated": 5
+  },
+  "SdfVariantSetSpec": {
+   "methods": 31,
+   "ctors": 2,
+   "generated": 26
+  },
+  "SdfVariantSpec": {
+   "methods": 30,
+   "ctors": 2,
+   "generated": 26
+  },
+  "SdfZipFile": {
+   "methods": 8,
+   "ctors": 1,
+   "generated": 3
+  },
+  "SdfZipFileWriter": {
+   "methods": 4,
+   "ctors": 1,
+   "generated": 5
+  },
+  "UsdAPISchemaBase": {
+   "methods": 10,
+   "ctors": 2,
+   "generated": 9
+  },
+  "UsdAttribute": {
+   "methods": 122,
+   "ctors": 1,
+   "generated": 120
+  },
+  "UsdAttributeLimits": {
+   "methods": 19,
+   "ctors": 2,
+   "generated": 21
+  },
+  "UsdAttributeQuery": {
+   "methods": 19,
+   "ctors": 4,
+   "generated": 22
+  },
+  "UsdClipsAPI": {
+   "methods": 64,
+   "ctors": 2,
+   "generated": 62
+  },
+  "UsdCollectionAPI": {
+   "methods": 52,
+   "ctors": 2,
+   "generated": 49
+  },
+  "UsdColorSpaceAPI": {
+   "methods": 21,
+   "ctors": 2,
+   "generated": 19
+  },
+  "UsdColorSpaceDefinitionAPI": {
+   "methods": 36,
+   "ctors": 2,
+   "generated": 36
+  },
+  "UsdEditContext": {
+   "methods": 0,
+   "ctors": 3,
+   "generated": 3
+  },
+  "UsdEditTarget": {
+   "methods": 12,
+   "ctors": 5,
+   "generated": 13
+  },
+  "UsdFlattenResolveAssetPathContext": {
+   "methods": 0,
+   "ctors": 0,
+   "generated": 0
+  },
+  "UsdGeomBBoxCache": {
+   "methods": 25,
+   "ctors": 1,
+   "generated": 24
+  },
+  "UsdGeomBackPlateAPI": {
+   "methods": 51,
+   "ctors": 2,
+   "generated": 52
+  },
+  "UsdGeomBasisCurves": {
+   "methods": 145,
+   "ctors": 2,
+   "generated": 146
+  },
+  "UsdGeomBoundable": {
+   "methods": 97,
+   "ctors": 2,
+   "generated": 98
+  },
+  "UsdGeomCamera": {
+   "methods": 132,
+   "ctors": 2,
+   "generated": 131
+  },
+  "UsdGeomCapsule": {
+   "methods": 118,
+   "ctors": 2,
+   "generated": 119
+  },
+  "UsdGeomCapsule_1": {
+   "methods": 120,
+   "ctors": 2,
+   "generated": 121
+  },
+  "UsdGeomCone": {
+   "methods": 118,
+   "ctors": 2,
+   "generated": 119
+  },
+  "UsdGeomConstraintTarget": {
+   "methods": 9,
+   "ctors": 2,
+   "generated": 11
+  },
+  "UsdGeomCube": {
+   "methods": 114,
+   "ctors": 2,
+   "generated": 115
+  },
+  "UsdGeomCurves": {
+   "methods": 133,
+   "ctors": 2,
+   "generated": 134
+  },
+  "UsdGeomCylinder": {
+   "methods": 118,
+   "ctors": 2,
+   "generated": 119
+  },
+  "UsdGeomCylinder_1": {
+   "methods": 120,
+   "ctors": 2,
+   "generated": 121
+  },
+  "UsdGeomGprim": {
+   "methods": 109,
+   "ctors": 2,
+   "generated": 110
+  },
+  "UsdGeomHermiteCurves": {
+   "methods": 136,
+   "ctors": 2,
+   "generated": 137
+  },
+  "UsdGeomImageable": {
+   "methods": 34,
+   "ctors": 2,
+   "generated": 35
+  },
+  "UsdGeomLinearUnits": {
+   "methods": 0,
+   "ctors": 0,
+   "generated": 0
+  },
+  "UsdGeomMesh": {
+   "methods": 152,
+   "ctors": 2,
+   "generated": 153
+  },
+  "UsdGeomModelAPI": {
+   "methods": 43,
+   "ctors": 2,
+   "generated": 44
+  },
+  "UsdGeomMotionAPI": {
+   "methods": 22,
+   "ctors": 2,
+   "generated": 23
+  },
+  "UsdGeomNurbsCurves": {
+   "methods": 142,
+   "ctors": 2,
+   "generated": 143
+  },
+  "UsdGeomNurbsPatch": {
+   "methods": 159,
+   "ctors": 2,
+   "generated": 160
+  },
+  "UsdGeomPlane": {
+   "methods": 118,
+   "ctors": 2,
+   "generated": 119
+  },
+  "UsdGeomPointBased": {
+   "methods": 124,
+   "ctors": 2,
+   "generated": 125
+  },
+  "UsdGeomPointInstancer": {
+   "methods": 142,
+   "ctors": 2,
+   "generated": 143
+  },
+  "UsdGeomPoints": {
+   "methods": 134,
+   "ctors": 2,
+   "generated": 135
+  },
+  "UsdGeomPrimvar": {
+   "methods": 38,
+   "ctors": 2,
+   "generated": 40
+  },
+  "UsdGeomPrimvarsAPI": {
+   "methods": 28,
+   "ctors": 2,
+   "generated": 29
+  },
+  "UsdGeomScope": {
+   "methods": 35,
+   "ctors": 2,
+   "generated": 36
+  },
+  "UsdGeomSphere": {
+   "methods": 114,
+   "ctors": 2,
+   "generated": 115
+  },
+  "UsdGeomSubset": {
+   "methods": 29,
+   "ctors": 2,
+   "generated": 30
+  },
+  "UsdGeomTetMesh": {
+   "methods": 131,
+   "ctors": 2,
+   "generated": 132
+  },
+  "UsdGeomVisibilityAPI": {
+   "methods": 20,
+   "ctors": 2,
+   "generated": 21
+  },
+  "UsdGeomXform": {
+   "methods": 93,
+   "ctors": 2,
+   "generated": 94
+  },
+  "UsdGeomXformCache": {
+   "methods": 11,
+   "ctors": 2,
+   "generated": 13
+  },
+  "UsdGeomXformCommonAPI": {
+   "methods": 26,
+   "ctors": 2,
+   "generated": 25
+  },
+  "UsdGeomXformOp": {
+   "methods": 25,
+   "ctors": 4,
+   "generated": 27
+  },
+  "UsdGeomXformable": {
+   "methods": 92,
+   "ctors": 2,
+   "generated": 93
+  },
+  "UsdInherits": {
+   "methods": 6,
+   "ctors": 0,
+   "generated": 6
+  },
+  "UsdLuxBoundableLightBase": {
+   "methods": 120,
+   "ctors": 2,
+   "generated": 121
+  },
+  "UsdLuxCylinderLight": {
+   "methods": 127,
+   "ctors": 2,
+   "generated": 128
+  },
+  "UsdLuxDiskLight": {
+   "methods": 123,
+   "ctors": 2,
+   "generated": 124
+  },
+  "UsdLuxDistantLight": {
+   "methods": 118,
+   "ctors": 2,
+   "generated": 119
+  },
+  "UsdLuxDomeLight": {
+   "methods": 125,
+   "ctors": 2,
+   "generated": 126
+  },
+  "UsdLuxDomeLight_1": {
+   "methods": 126,
+   "ctors": 2,
+   "generated": 127
+  },
+  "UsdLuxGeometryLight": {
+   "methods": 118,
+   "ctors": 2,
+   "generated": 119
+  },
+  "UsdLuxLightAPI": {
+   "methods": 47,
+   "ctors": 3,
+   "generated": 49
+  },
+  "UsdLuxLightFilter": {
+   "methods": 106,
+   "ctors": 3,
+   "generated": 108
+  },
+  "UsdLuxLightListAPI": {
+   "methods": 20,
+   "ctors": 2,
+   "generated": 21
+  },
+  "UsdLuxListAPI": {
+   "methods": 20,
+   "ctors": 2,
+   "generated": 21
+  },
+  "UsdLuxMeshLightAPI": {
+   "methods": 13,
+   "ctors": 2,
+   "generated": 14
+  },
+  "UsdLuxNonboundableLightBase": {
+   "methods": 115,
+   "ctors": 2,
+   "generated": 116
+  },
+  "UsdLuxPluginLight": {
+   "methods": 94,
+   "ctors": 2,
+   "generated": 95
+  },
+  "UsdLuxPluginLightFilter": {
+   "methods": 107,
+   "ctors": 2,
+   "generated": 108
+  },
+  "UsdLuxPortalLight": {
+   "methods": 125,
+   "ctors": 2,
+   "generated": 126
+  },
+  "UsdLuxRectLight": {
+   "methods": 127,
+   "ctors": 2,
+   "generated": 128
+  },
+  "UsdLuxShadowAPI": {
+   "methods": 30,
+   "ctors": 3,
+   "generated": 32
+  },
+  "UsdLuxShapingAPI": {
+   "methods": 34,
+   "ctors": 3,
+   "generated": 36
+  },
+  "UsdLuxSphereLight": {
+   "methods": 125,
+   "ctors": 2,
+   "generated": 126
+  },
+  "UsdLuxVolumeLightAPI": {
+   "methods": 13,
+   "ctors": 2,
+   "generated": 14
+  },
+  "UsdModelAPI": {
+   "methods": 26,
+   "ctors": 2,
+   "generated": 27
+  },
+  "UsdNamespaceEditor": {
+   "methods": 19,
+   "ctors": 3,
+   "generated": 17
+  },
+  "UsdNotice": {
+   "methods": 0,
+   "ctors": 0,
+   "generated": 0
+  },
+  "UsdObject": {
+   "methods": 52,
+   "ctors": 1,
+   "generated": 53
+  },
+  "UsdPayloads": {
+   "methods": 8,
+   "ctors": 0,
+   "generated": 8
+  },
+  "UsdPrim": {
+   "methods": 212,
+   "ctors": 1,
+   "generated": 186
+  },
+  "UsdPrimCompositionQuery": {
+   "methods": 6,
+   "ctors": 1,
+   "generated": 4
+  },
+  "UsdPrimDefinition": {
+   "methods": 17,
+   "ctors": 0,
+   "generated": 14
+  },
+  "UsdPrimRange": {
+   "methods": 13,
+   "ctors": 3,
+   "generated": 9
+  },
+  "UsdPrimTypeInfo": {
+   "methods": 6,
+   "ctors": 0,
+   "generated": 3
+  },
+  "UsdProperty": {
+   "methods": 71,
+   "ctors": 1,
+   "generated": 71
+  },
+  "UsdReferences": {
+   "methods": 8,
+   "ctors": 0,
+   "generated": 8
+  },
+  "UsdRelationship": {
+   "methods": 78,
+   "ctors": 1,
+   "generated": 78
+  },
+  "UsdResolveInfo": {
+   "methods": 8,
+   "ctors": 1,
+   "generated": 8
+  },
+  "UsdResolveTarget": {
+   "methods": 6,
+   "ctors": 1,
+   "generated": 4
+  },
+  "UsdSchemaBase": {
+   "methods": 10,
+   "ctors": 1,
+   "generated": 10
+  },
+  "UsdSchemaRegistry": {
+   "methods": 47,
+   "ctors": 0,
+   "generated": 20
+  },
+  "UsdShadeConnectableAPI": {
+   "methods": 66,
+   "ctors": 2,
+   "generated": 59
+  },
+  "UsdShadeCoordSysAPI": {
+   "methods": 40,
+   "ctors": 2,
+   "generated": 35
+  },
+  "UsdShadeInput": {
+   "methods": 47,
+   "ctors": 2,
+   "generated": 45
+  },
+  "UsdShadeMaterial": {
+   "methods": 53,
+   "ctors": 2,
+   "generated": 52
+  },
+  "UsdShadeMaterialBindingAPI": {
+   "methods": 37,
+   "ctors": 2,
+   "generated": 35
+  },
+  "UsdShadeNodeDefAPI": {
+   "methods": 29,
+   "ctors": 2,
+   "generated": 28
+  },
+  "UsdShadeNodeGraph": {
+   "methods": 22,
+   "ctors": 3,
+   "generated": 23
+  },
+  "UsdShadeOutput": {
+   "methods": 37,
+   "ctors": 2,
+   "generated": 35
+  },
+  "UsdShadeShader": {
+   "methods": 42,
+   "ctors": 3,
+   "generated": 43
+  },
+  "UsdShadeShaderDefParserPlugin": {
+   "methods": 8,
+   "ctors": 1,
+   "generated": 5
+  },
+  "UsdShadeShaderDefUtils": {
+   "methods": 3,
+   "ctors": 0,
+   "generated": 1
+  },
+  "UsdShadeUdimUtils": {
+   "methods": 4,
+   "ctors": 0,
+   "generated": 3
+  },
+  "UsdShadeUtils": {
+   "methods": 7,
+   "ctors": 0,
+   "generated": 3
+  },
+  "UsdSkelAnimMapper": {
+   "methods": 5,
+   "ctors": 4,
+   "generated": 5
+  },
+  "UsdSkelAnimQuery": {
+   "methods": 15,
+   "ctors": 1,
+   "generated": 16
+  },
+  "UsdSkelAnimation": {
+   "methods": 26,
+   "ctors": 2,
+   "generated": 27
+  },
+  "UsdSkelBinding": {
+   "methods": 2,
+   "ctors": 2,
+   "generated": 4
+  },
+  "UsdSkelBindingAPI": {
+   "methods": 41,
+   "ctors": 2,
+   "generated": 41
+  },
+  "UsdSkelBlendShape": {
+   "methods": 24,
+   "ctors": 2,
+   "generated": 24
+  },
+  "UsdSkelBlendShapeQuery": {
+   "methods": 16,
+   "ctors": 2,
+   "generated": 14
+  },
+  "UsdSkelCache": {
+   "methods": 8,
+   "ctors": 1,
+   "generated": 6
+  },
+  "UsdSkelInbetweenShape": {
+   "methods": 12,
+   "ctors": 2,
+   "generated": 14
+  },
+  "UsdSkelRoot": {
+   "methods": 99,
+   "ctors": 2,
+   "generated": 100
+  },
+  "UsdSkelSkeleton": {
+   "methods": 106,
+   "ctors": 2,
+   "generated": 107
+  },
+  "UsdSkelSkeletonQuery": {
+   "methods": 10,
+   "ctors": 1,
+   "generated": 10
+  },
+  "UsdSkelSkinningQuery": {
+   "methods": 25,
+   "ctors": 2,
+   "generated": 27
+  },
+  "UsdSkelTopology": {
+   "methods": 6,
+   "ctors": 4,
+   "generated": 8
+  },
+  "UsdSpecializes": {
+   "methods": 5,
+   "ctors": 0,
+   "generated": 5
+  },
+  "UsdStage": {
+   "methods": 111,
+   "ctors": 0,
+   "generated": 92
+  },
+  "UsdStageCache": {
+   "methods": 26,
+   "ctors": 1,
+   "generated": 16
+  },
+  "UsdStageLoadRules": {
+   "methods": 16,
+   "ctors": 1,
+   "generated": 14
+  },
+  "UsdStagePopulationMask": {
+   "methods": 15,
+   "ctors": 3,
+   "generated": 17
+  },
+  "UsdTyped": {
+   "methods": 11,
+   "ctors": 2,
+   "generated": 12
+  },
+  "UsdUIAccessibilityAPI": {
+   "methods": 28,
+   "ctors": 2,
+   "generated": 29
+  },
+  "UsdUIAttributeHints": {
+   "methods": 16,
+   "ctors": 2,
+   "generated": 18
+  },
+  "UsdUIBackdrop": {
+   "methods": 14,
+   "ctors": 2,
+   "generated": 15
+  },
+  "UsdUINodeGraphNodeAPI": {
+   "methods": 27,
+   "ctors": 2,
+   "generated": 28
+  },
+  "UsdUIObjectHints": {
+   "methods": 5,
+   "ctors": 2,
+   "generated": 7
+  },
+  "UsdUIPrimHints": {
+   "methods": 14,
+   "ctors": 2,
+   "generated": 16
+  },
+  "UsdUIPropertyHints": {
+   "methods": 10,
+   "ctors": 2,
+   "generated": 12
+  },
+  "UsdUISceneGraphPrimAPI": {
+   "methods": 17,
+   "ctors": 2,
+   "generated": 18
+  },
+  "UsdVariantSet": {
+   "methods": 13,
+   "ctors": 0,
+   "generated": 13
+  },
+  "UsdVariantSets": {
+   "methods": 8,
+   "ctors": 0,
+   "generated": 8
+  },
+  "UsdVolField3DAsset": {
+   "methods": 105,
+   "ctors": 2,
+   "generated": 106
+  },
+  "UsdVolFieldAsset": {
+   "methods": 102,
+   "ctors": 2,
+   "generated": 103
+  },
+  "UsdVolFieldBase": {
+   "methods": 92,
+   "ctors": 2,
+   "generated": 93
+  },
+  "UsdVolOpenVDBAsset": {
+   "methods": 105,
+   "ctors": 2,
+   "generated": 106
+  },
+  "UsdVolParticleField": {
+   "methods": 110,
+   "ctors": 2,
+   "generated": 111
+  },
+  "UsdVolParticleField3DGaussianSplat": {
+   "methods": 152,
+   "ctors": 2,
+   "generated": 153
+  },
+  "UsdVolParticleFieldKernelBaseAPI": {
+   "methods": 13,
+   "ctors": 2,
+   "generated": 14
+  },
+  "UsdVolParticleFieldKernelConstantSurfletAPI": {
+   "methods": 14,
+   "ctors": 2,
+   "generated": 15
+  },
+  "UsdVolParticleFieldKernelGaussianEllipsoidAPI": {
+   "methods": 14,
+   "ctors": 2,
+   "generated": 15
+  },
+  "UsdVolParticleFieldKernelGaussianSurfletAPI": {
+   "methods": 14,
+   "ctors": 2,
+   "generated": 15
+  },
+  "UsdVolParticleFieldOpacityAttributeAPI": {
+   "methods": 17,
+   "ctors": 2,
+   "generated": 18
+  },
+  "UsdVolParticleFieldOrientationAttributeAPI": {
+   "methods": 17,
+   "ctors": 2,
+   "generated": 18
+  },
+  "UsdVolParticleFieldPositionAttributeAPI": {
+   "methods": 18,
+   "ctors": 2,
+   "generated": 19
+  },
+  "UsdVolParticleFieldPositionBaseAPI": {
+   "methods": 13,
+   "ctors": 2,
+   "generated": 14
+  },
+  "UsdVolParticleFieldRadianceBaseAPI": {
+   "methods": 13,
+   "ctors": 2,
+   "generated": 14
+  },
+  "UsdVolParticleFieldScaleAttributeAPI": {
+   "methods": 17,
+   "ctors": 2,
+   "generated": 18
+  },
+  "UsdVolParticleFieldSphericalHarmonicsAttributeAPI": {
+   "methods": 20,
+   "ctors": 2,
+   "generated": 21
+  },
+  "UsdVolVolume": {
+   "methods": 115,
+   "ctors": 2,
+   "generated": 116
+  },
+  "UsdVolVolumeFieldAsset": {
+   "methods": 102,
+   "ctors": 2,
+   "generated": 103
+  },
+  "UsdVolVolumeFieldBase": {
+   "methods": 92,
+   "ctors": 2,
+   "generated": 93
+  }
+ },
+ "storage": {
+  "SdfAttributeSpec": "SdfAttributeSpecHandle",
+  "SdfFileFormat": "SdfFileFormatRefPtr",
+  "SdfLayer": "SdfLayerRefPtr",
+  "SdfLayerTree": "SdfLayerTreeHandle",
+  "SdfPrimSpec": "SdfPrimSpecHandle",
+  "SdfPropertySpec": "SdfPropertySpecHandle",
+  "SdfPseudoRootSpec": "SdfPseudoRootSpecHandle",
+  "SdfRelationshipSpec": "SdfRelationshipSpecHandle",
+  "SdfSpec": "SdfSpecHandle",
+  "SdfVariantSetSpec": "SdfVariantSetSpecHandle",
+  "SdfVariantSpec": "SdfVariantSpecHandle",
+  "UsdSkelAnimMapper": "UsdSkelAnimMapperRefPtr",
+  "UsdStage": "UsdStageRefPtr"
+ }
+}

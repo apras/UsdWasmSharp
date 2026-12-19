@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>UsdWasmSharp</RootNamespace>
+    <AssemblyName>UsdWasmSharp</AssemblyName>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+
+    <!-- Provisional package metadata: name/license/distribution are
+         pending the project owner's decision. -->
+    <PackageId>UsdWasmSharp</PackageId>
+    <Version>0.1.0</Version>
+    <Authors>UsdWasmSharp contributors</Authors>
+    <Description>Experimental generated typed C# bindings for OpenUSD 26.11.1 compiled to WebAssembly and hosted via Wasmtime. Not an official Pixar or AOUSD project.</Description>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageLicenseFile>LICENSE</PackageLicenseFile>
+    <GeneratePackageOnBuild>false</GeneratePackageOnBuild>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Wasmtime" Version="50.0.1" />
+  </ItemGroup>
+
+  <!-- Package contents (used only when packing; module binary is not
+       tracked in git, see native/usd_fullapi.wasm.sha256). -->
+  <ItemGroup>
+    <None Include="../../README.md" Pack="true" PackagePath="/" />
+    <None Include="../../LICENSE" Pack="true" PackagePath="/" />
+    <None Include="../../NOTICE" Pack="true" PackagePath="/" />
+    <None Include="../../licenses/**" Pack="true" PackagePath="licenses/" />
+    <None Include="../../native/usd_fullapi.wasm" Pack="true"
+          PackagePath="runtimes/any/native/"
+          Condition="Exists('../../native/usd_fullapi.wasm')" />
+    <None Include="../../native/usd_fullapi.wasm.sha256" Pack="true"
+          PackagePath="runtimes/any/native/" />
+  </ItemGroup>
+</Project>

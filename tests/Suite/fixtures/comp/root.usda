@@ -1,0 +1,80 @@
+#usda 1.0
+(
+    defaultPrim = "World"
+    subLayers = [
+        @./sub.usda@
+    ]
+)
+
+def Xform "World"
+{
+    def Xform "shared"
+    {
+    }
+
+    def Xform "RefPrim" (
+        prepend references = @./ref.usda@</RefRoot>
+    )
+    {
+    }
+
+    def Xform "PayloadPrim" (
+        prepend payload = @./payload.usda@</PayloadRoot>
+    )
+    {
+    }
+
+    def Xform "VariantPrim" (
+        prepend variantSets = "detail"
+        variants = {
+            string detail = "low"
+        }
+    )
+    {
+        variantSet "detail" = {
+            "low" {
+                double value = 77
+            }
+            "high" {
+                double value = 88
+
+                def Xform "HighChild"
+                {
+                    double value = 99
+                }
+            }
+        }
+    }
+
+    def Xform "InheritPrim" (
+        prepend inherits = </_class_Base>
+    )
+    {
+    }
+
+    def Xform "BasePrim"
+    {
+        double value = 111
+
+        def Xform "BaseChild"
+        {
+            double value = 112
+        }
+    }
+
+    def Xform "SpecializePrim" (
+        prepend specializes = </World/BasePrim>
+    )
+    {
+    }
+}
+
+class Xform "_class_Base"
+{
+    double value = 100
+
+    def Xform "ClassChild"
+    {
+        double value = 101
+    }
+}

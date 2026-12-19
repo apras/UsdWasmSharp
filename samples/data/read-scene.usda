@@ -1,0 +1,31 @@
+#usda 1.0
+(
+    defaultPrim = "World"
+    doc = "UsdWasmSharp ReadScene sample"
+)
+
+def Xform "World"
+{
+    def Cube "Cube"
+    {
+        double size = 2.5
+        float3[] extent = [(-1.25, -1.25, -1.25), (1.25, 1.25, 1.25)]
+        custom double score = 12.5
+        custom token label = "hero-cube"
+    }
+
+    def Sphere "Sphere"
+    {
+        double radius = 1.5
+        float3[] extent = [(-1.5, -1.5, -1.5), (1.5, 1.5, 1.5)]
+    }
+
+    def Mesh "Quad"
+    {
+        point3f[] points = [(0, 0, 0), (1, 0, 0), (1, 1, 0), (0, 1, 0)]
+        int[] faceVertexCounts = [4]
+        int[] faceVertexIndices = [0, 1, 2, 3]
+        float3[] extent = [(0, 0, 0), (1, 1, 0)]
+        uniform token subdivisionScheme = "none"
+    }
+}

@@ -1,0 +1,875 @@
+{
+  "version": 1,
+  "notes": [
+    "Real open-source USD assets for differential testing, fetched by fetch_assets.py into a cache outside the repo (default ~/.cache/usdwasmsharp-test-assets). Never commit the downloaded files.",
+    "Licenses verified 2026-12-19 from each asset's official repo README/LICENSE (see licenseEvidence per entry). All entries pinned to a commit; every downloaded file/archive is sha256-verified.",
+    "EXCLUDED as not open source: Pixar Kitchen Set, City Set and UsdSkel Examples are under the Pixar USD Asset EULA (personal, non-commercial testing only, no distribution; https://openusd.org/release/dl_usdskel_examples.html). They are intentionally absent from the default set. If ever needed, add them as entries with \"restricted\": true so they are only fetched with --include-restricted, and do not redistribute them.",
+    "EXCLUDED: McUsd (license statements conflict: repo declares CC-BY-SA-4.0 while the usd-wg copy's README says CC-NC-BY-SA for the JG-RTX textures; also ~126 MB repo), Moana Island / Animal Logic ALab (multi-GB), NVIDIA Omniverse packs (proprietary asset license), Remedy USDBook (MIT but contains no .usd sample files, only book text/code).",
+    "usd-wg/assets entries use per-file raw downloads at the pinned commit because the whole-repo tarball is ~321 MB; preview cards/thumbnails/screenshots are omitted, USD layers, MaterialX and textures are kept."
+  ],
+  "assets": [
+    {
+      "id": "usd-museum",
+      "kind": "archive",
+      "description": "USD Museum: one composed scene (museum.usda) with exhibits for composition, animation, rigging, physics, instancing, materials, lights, cameras. Whole-repo tarball at pinned commit.",
+      "license": "CC0-1.0",
+      "licenseEvidence": "Repo LICENSE is the CC0 1.0 Universal legal code; README: 'everything is CC0' (https://github.com/beersandrew/usd-museum/blob/main/README.md).",
+      "source": "https://github.com/beersandrew/usd-museum",
+      "pinnedCommit": "b76fc5a5a6aedd040e7d1cbcef0c3761e3890bc9",
+      "archive": {
+        "url": "https://codeload.github.com/beersandrew/usd-museum/tar.gz/b76fc5a5a6aedd040e7d1cbcef0c3761e3890bc9",
+        "sha256": "7412c44e2f120f49adf737c6cca96688f0ca4069f5c75199513dc43a0d2d1338",
+        "sizeBytes": 23011447,
+        "filenameSuffix": ".tar.gz",
+        "stripComponents": 1
+      },
+      "rootSubpath": "museum.usda",
+      "sizeBytes": 23011447
+    },
+    {
+      "id": "usdwg-teapot",
+      "kind": "files",
+      "description": "ASWF USD WG Teapot: payload + modelVariant (Utah/Fancy), materials, textures.",
+      "license": "CC0-1.0",
+      "licenseEvidence": "full_assets/Teapot/README.md 'License: Public Domain - CC0' (PolyHaven tea_set_01). Preview cards/screenshots/thumbnails excluded from the file list.",
+      "source": "https://github.com/usd-wg/assets/tree/main/full_assets/Teapot",
+      "pinnedCommit": "091bb5c6f8eb665ad4cf9d6c10025cecc07eda88",
+      "baseUrl": "https://raw.githubusercontent.com/usd-wg/assets/091bb5c6f8eb665ad4cf9d6c10025cecc07eda88/full_assets/Teapot/",
+      "rootSubpath": "Teapot.usd",
+      "sizeBytes": 5014999,
+      "files": [
+        {
+          "path": "DrawModes.usd",
+          "sha256": "9122cc47b94f3b2cf3b30cf19f03e821eb2df2bcfe384941f145782c1bbc58d6",
+          "sizeBytes": 18522
+        },
+        {
+          "path": "README.md",
+          "sha256": "ed445f84c6d3eef131d21d62e5ac34aabaeebf11ca1e3a3816deb55191104008",
+          "sizeBytes": 2585
+        },
+        {
+          "path": "Teapot.usd",
+          "sha256": "b68a0116493ad6a8cdcd23a9009a8708f317981c00fdf246e38e1a4d3e8ddfde",
+          "sizeBytes": 1978
+        },
+        {
+          "path": "Teapot_Geometry.usd",
+          "sha256": "8de827942e85a69ebf155f0ec61c979839920e2223e849385bd7a5b06bd2a448",
+          "sizeBytes": 547
+        },
+        {
+          "path": "Teapot_Materials.usd",
+          "sha256": "a6e2bee550c8605a7d68203fe4fef1adbfa15463f7614802a04aad5b72a3109a",
+          "sizeBytes": 12759
+        },
+        {
+          "path": "Teapot_Payload.usd",
+          "sha256": "2a38b7be2a8c984f7eacfcf0085232befc2c00d1644645d2744ccacd3e9780ca",
+          "sizeBytes": 191
+        },
+        {
+          "path": "geo/FancyTeapot.usd",
+          "sha256": "4628feff054fb4ca2382a30394b8b9283ba049b702a1ca1ccb7219b6c6d13149",
+          "sizeBytes": 1300334
+        },
+        {
+          "path": "geo/UtahTeapot.usd",
+          "sha256": "7f64b77cd959e8c2b6760bb63ef40a880b6d5daa0f501251294069839ec9f4d4",
+          "sizeBytes": 259621
+        },
+        {
+          "path": "textures/tea_set_01_arm_2k.jpg",
+          "sha256": "f74ea16141becbcea8ab9aad02dd7e077c8acab307d126ff73750cf127e62bc7",
+          "sizeBytes": 1741151
+        },
+        {
+          "path": "textures/tea_set_01_diff_2k.jpg",
+          "sha256": "3ee0b64baddfe9fe19883a323629785a4914d64313a0b9eb4375058f4786fcc4",
+          "sizeBytes": 1677311
+        }
+      ]
+    },
+    {
+      "id": "usdwg-vehicles",
+      "kind": "files",
+      "description": "RYStorm/Kenney mini car kit: nested variant sets (vehicle + wheels) over referenced assets.",
+      "license": "CC0-1.0",
+      "licenseEvidence": "full_assets/Vehicles/readme.md 'License (Creative Commons Zero, CC0)'. Screenshots/cards/thumbnails excluded.",
+      "source": "https://github.com/usd-wg/assets/tree/main/full_assets/Vehicles",
+      "pinnedCommit": "091bb5c6f8eb665ad4cf9d6c10025cecc07eda88",
+      "baseUrl": "https://raw.githubusercontent.com/usd-wg/assets/091bb5c6f8eb665ad4cf9d6c10025cecc07eda88/full_assets/Vehicles/",
+      "rootSubpath": "USD_Mini_Car_Kit/assets/vehicles/vehicleVariants.usda",
+      "sizeBytes": 815592,
+      "files": [
+        {
+          "path": "USD_Mini_Car_Kit/assets/vehicles/4wd/asset/4wdBodyAsset.usda",
+          "sha256": "1beaebd13a0bc100dac53bf61571c5f6a27ef9e02b62e8960f7446e5c09c98b5",
+          "sizeBytes": 1880
+        },
+        {
+          "path": "USD_Mini_Car_Kit/assets/vehicles/4wd/asset/4wdFullAsset.usda",
+          "sha256": "f4f79842bd5c4c76f329c1e5e00856c642be5a23fc922a69dcc3cce7f6d622b2",
+          "sizeBytes": 1547
+        },
+        {
+          "path": "USD_Mini_Car_Kit/assets/vehicles/4wd/geo/4wdGeo.usd",
+          "sha256": "bde08797ff2bef95540f932a61b41fc7e3aaf512ad7e8b2aa9af17ea494ab836",
+          "sizeBytes": 81447
+        },
+        {
+          "path": "USD_Mini_Car_Kit/assets/vehicles/ambulance/asset/ambulanceBodyAsset.usda",
+          "sha256": "67b831f2d2b8e4f017906c13d26d524d2b4f72906e0eba140609141bde4c41e9",
+          "sizeBytes": 2159
+        },
+        {
+          "path": "USD_Mini_Car_Kit/assets/vehicles/ambulance/asset/ambulanceFullAsset.usda",
+          "sha256": "0a7d1fda3336fe042e8ce55f36a09dfae3a13d5cc6fbb1060bb5e09bac3e27d1",
+          "sizeBytes": 1603
+        },
+        {
+          "path": "USD_Mini_Car_Kit/assets/vehicles/ambulance/geo/ambulanceGeo.usd",
+          "sha256": "eb3e82a7c9a15c77ac04bec859fd90a2f349023a0123613954c06f56ad17cd1e",
+          "sizeBytes": 77107
+        },
+        {
+          "path": "USD_Mini_Car_Kit/assets/vehicles/formula/asset/formulaBodyAsset.usda",
+          "sha256": "d06068e69866f1c750a2cb84fdff6d7330c8881395de54f1707397c16a25ef46",
+          "sizeBytes": 1388
+        },
+        {
+          "path": "USD_Mini_Car_Kit/assets/vehicles/formula/asset/formulaFullAsset.usda",
+          "sha256": "1bedff64f42737152a61d9903a9cc5f3badfdd71fb01b67dfb6a123fe1ad1c47",
+          "sizeBytes": 1847
+        },
+        {
+          "path": "USD_Mini_Car_Kit/assets/vehicles/formula/geo/formulaGeo.usda",
+          "sha256": "1133ed13c243c4afd8f5f5717f66421a009d55bc0859999c03520accf3558e69",
+          "sizeBytes": 37067
+        },
+        {
+          "path": "USD_Mini_Car_Kit/assets/vehicles/sedan/asset/sedanBodyAsset.usda",
+          "sha256": "1a79a20cb2255062d94950f41d0aaa4ff8fc20c8d63b49518f0a1e36357a12d5",
+          "sizeBytes": 1628
+        },
+        {
+          "path": "USD_Mini_Car_Kit/assets/vehicles/sedan/asset/sedanFullAsset.usda",
+          "sha256": "938ae9794df07510b63499d32630a40a5483abc532a5ef113d04112204f6b4e5",
+          "sizeBytes": 1855
+        },
+        {
+          "path": "USD_Mini_Car_Kit/assets/vehicles/sedan/geo/sedanGeo.usda",
+          "sha256": "c1c2c8f6d9b2d62563bfd5fb90dcc89c7a886f9d6728a95e7e25f9b9f1a878eb",
+          "sizeBytes": 56011
+        },
+        {
+          "path": "USD_Mini_Car_Kit/assets/vehicles/tractor/asset/tractorBodyAsset.usda",
+          "sha256": "78e4e2210a8ba43d05401bb9d734f066dea655702e2e83b8ab3583dec39e6cca",
+          "sizeBytes": 2291
+        },
+        {
+          "path": "USD_Mini_Car_Kit/assets/vehicles/tractor/asset/tractorFullAsset.usda",
+          "sha256": "411842d2f757275b1b2210f1511dfae4357f3e3ff1d9f734e62aa36cbabd2445",
+          "sizeBytes": 1713
+        },
+        {
+          "path": "USD_Mini_Car_Kit/assets/vehicles/tractor/geo/tractorGeo.usd",
+          "sha256": "5552667ef37f3b9f143192ffda6b534658ba0c9d9068eb20d52b923185805e06",
+          "sizeBytes": 93096
+        },
+        {
+          "path": "USD_Mini_Car_Kit/assets/vehicles/truckFlat/asset/truckFlatBodyAsset.usda",
+          "sha256": "ed38897c6aa9f3b62585d909a7449712c917c958d5792576e8139ab2652b2a1e",
+          "sizeBytes": 1932
+        },
+        {
+          "path": "USD_Mini_Car_Kit/assets/vehicles/truckFlat/asset/truckFlatFullAsset.usda",
+          "sha256": "0127714fef406f9c1f25b540dd5b15388fdef7eed1ef941c38162192bd59578d",
+          "sizeBytes": 1883
+        },
+        {
+          "path": "USD_Mini_Car_Kit/assets/vehicles/truckFlat/geo/flatTruckGeo.usd",
+          "sha256": "0742c0f264f33f7c16b07b62c4abe05afc68ae0a76867a43e2d978c944086b4a",
+          "sizeBytes": 64207
+        },
+        {
+          "path": "USD_Mini_Car_Kit/assets/vehicles/van/asset/vanBodyAsset.usda",
+          "sha256": "c3644952fe248061e4d13541b094d977065023f5e595c9bc82d00c34f3ac428e",
+          "sizeBytes": 1869
+        },
+        {
+          "path": "USD_Mini_Car_Kit/assets/vehicles/van/asset/vanFullAsset.usda",
+          "sha256": "f805d213080ab3271ed84c669b40ef5780f4ea205147de4aca6ebd2c0a9a0b97",
+          "sizeBytes": 1841
+        },
+        {
+          "path": "USD_Mini_Car_Kit/assets/vehicles/van/geo/vanGeo.usd",
+          "sha256": "bede140dd4c7464d31fb36fd4db221221366f1296e8c1c7edc9980bdec5a943c",
+          "sizeBytes": 71944
+        },
+        {
+          "path": "USD_Mini_Car_Kit/assets/vehicles/vehicleVariants.usda",
+          "sha256": "a43447c1152127a45b079a791a966aaef75dadab0029170d7fb457f4dfd2fa1f",
+          "sizeBytes": 1632
+        },
+        {
+          "path": "USD_Mini_Car_Kit/assets/wheels/wheelBlack/asset/wheelBlackAsset.usda",
+          "sha256": "60da7398e455b61cdb5c086f92aea2496f6cea00c6b7be3aa142d7f7dd773a56",
+          "sizeBytes": 1164
+        },
+        {
+          "path": "USD_Mini_Car_Kit/assets/wheels/wheelBlack/geo/wheelBlackGeo.usd",
+          "sha256": "29a3371f311ee674418a2362e065205ff6d23492f60a49fbbee9d4a70c76fa44",
+          "sizeBytes": 59138
+        },
+        {
+          "path": "USD_Mini_Car_Kit/assets/wheels/wheelLargeRim/asset/wheelLargeRimAsset.usda",
+          "sha256": "c2a2fbba7c6dd7bdb98e31e5d5fc84233ab39000e50c8e7b447c1047b66e49b3",
+          "sizeBytes": 1185
+        },
+        {
+          "path": "USD_Mini_Car_Kit/assets/wheels/wheelLargeRim/geo/wheelLargeRimGeo.usd",
+          "sha256": "37979c5de9273204b87b31e91859eb2d021c251247ccd99d0c2f55be35abe7a1",
+          "sizeBytes": 43562
+        },
+        {
+          "path": "USD_Mini_Car_Kit/assets/wheels/wheelNormal/asset/wheelNormalAsset.usda",
+          "sha256": "fb94634645d96b25b9fff7f33255042f69b83c9e7a733208fef644b372acc113",
+          "sizeBytes": 1172
+        },
+        {
+          "path": "USD_Mini_Car_Kit/assets/wheels/wheelNormal/geo/wheelNormalGeo.usda",
+          "sha256": "6e5c2863a1089e22517ccaba271ec52852e733151eafd65288996bd3f0746f6c",
+          "sizeBytes": 39022
+        },
+        {
+          "path": "USD_Mini_Car_Kit/assets/wheels/wheelRed/asset/wheelRedAsset.usda",
+          "sha256": "800983b7c20ffc3ff4a9a97f311052a62d19def4712091f6e8bf3c65bd160121",
+          "sizeBytes": 1490
+        },
+        {
+          "path": "USD_Mini_Car_Kit/assets/wheels/wheelRed/geo/wheelRedGeo.usd",
+          "sha256": "5af662c95fe9c7481a6b4e8edb13c1c5b7b697b9270cf2b0d52247155934753b",
+          "sizeBytes": 44384
+        },
+        {
+          "path": "USD_Mini_Car_Kit/assets/wheels/wheelVariants.usda",
+          "sha256": "ebebea2fcd865b1a4aff5403bcbf7e369738b365c1e76de5c7d4f71e196aaa1a",
+          "sizeBytes": 1557
+        },
+        {
+          "path": "USD_Mini_Car_Kit/assets/wheels/wheelVintage/asset/wheelVintageAsset.usda",
+          "sha256": "bbb22feac1e56e2b795c70f33a1e807eb173ab52f50ada137c6c7d7e7720460a",
+          "sizeBytes": 1532
+        },
+        {
+          "path": "USD_Mini_Car_Kit/assets/wheels/wheelVintage/geo/wheelVintageGeo.usd",
+          "sha256": "bd372dbfd5ff0f202fce1f5820882553254e51ee98acb7fd58ae63b17cb8d08f",
+          "sizeBytes": 39531
+        },
+        {
+          "path": "USD_Mini_Car_Kit/assets/wheels/wheelWide/asset/wheelWideAsset.usda",
+          "sha256": "a4108ff7c9152e2d2e9d14a89d0c510dfef25efd96de274c94e5be5480a53a42",
+          "sizeBytes": 1157
+        },
+        {
+          "path": "USD_Mini_Car_Kit/assets/wheels/wheelWide/geo/wheelWideGeo.usd",
+          "sha256": "ff42c35a3d434f32fccd6bb5b6ef233af59a107c8b9447f3ed6226e3fae8ea83",
+          "sizeBytes": 58991
+        },
+        {
+          "path": "USD_Mini_Car_Kit/materials/backLight.usda",
+          "sha256": "245f463ce1770380fecc1f9a79d0e437391876b427bbc07c3704736c4522f8f8",
+          "sizeBytes": 987
+        },
+        {
+          "path": "USD_Mini_Car_Kit/materials/blue.usda",
+          "sha256": "ac24e104fda0d1f9ef1da94c5b7ea5c9469f603cdf261d6c0899e5b751bdc400",
+          "sizeBytes": 935
+        },
+        {
+          "path": "USD_Mini_Car_Kit/materials/frontLight.usda",
+          "sha256": "1480cbc625f626c277946b9dd80a8d831474dda224e9172315a4074a351e01b0",
+          "sizeBytes": 997
+        },
+        {
+          "path": "USD_Mini_Car_Kit/materials/green.usda",
+          "sha256": "b912afbccb7c31e82f05c5c8a8452ba9839feda3709947d80a31ab47add1120b",
+          "sizeBytes": 945
+        },
+        {
+          "path": "USD_Mini_Car_Kit/materials/lightGrey.usda",
+          "sha256": "419a38edbad134e5c9461f6d224622663b6309dda1a2984697671dff15d143d2",
+          "sizeBytes": 985
+        },
+        {
+          "path": "USD_Mini_Car_Kit/materials/mediumGrey.usda",
+          "sha256": "efa91a89420a3bbe37549e020c52297779eed3e54635fad83e17842f64f9476d",
+          "sizeBytes": 995
+        },
+        {
+          "path": "USD_Mini_Car_Kit/materials/red.usda",
+          "sha256": "49dbe6bc8fbbf50f9ca4f813f4d9f8dff5fa0a07bfef11787f6bd9057ce7c49f",
+          "sizeBytes": 925
+        },
+        {
+          "path": "USD_Mini_Car_Kit/materials/white.usda",
+          "sha256": "445b68c12126ae9a5bd25d90b6a326d9b5272be8602dfda3312bd9b076fc5de1",
+          "sizeBytes": 945
+        },
+        {
+          "path": "USD_Mini_Car_Kit/materials/window.usda",
+          "sha256": "8730a07f634906f039d7cc6f6734bee635968f8ff59b21b82640cfa4c05b8c17",
+          "sizeBytes": 957
+        },
+        {
+          "path": "USD_Mini_Car_Kit/textures/global-colors/blue.jpg",
+          "sha256": "3702e6456f3e0f5f3325d8c220925c63d8aee7322f44067aa139d923868cb665",
+          "sizeBytes": 293
+        },
+        {
+          "path": "USD_Mini_Car_Kit/textures/global-colors/green.jpg",
+          "sha256": "5a9b65b2e13a4bd056c194191992e6a84098f37abe2c691a51631402345700d7",
+          "sizeBytes": 293
+        },
+        {
+          "path": "USD_Mini_Car_Kit/textures/global-colors/greydark.jpg",
+          "sha256": "b1dfeb360b90b4610df5d69109bf2b5986227b869f6898d8b3575b980c7f281d",
+          "sizeBytes": 289
+        },
+        {
+          "path": "USD_Mini_Car_Kit/textures/global-colors/greylight.jpg",
+          "sha256": "de59b4f85bf97f35419c260e76fb20d02c3d6fad398f3df8e8144b207a31cd10",
+          "sizeBytes": 289
+        },
+        {
+          "path": "USD_Mini_Car_Kit/textures/global-colors/greymedium.jpg",
+          "sha256": "de059c0c2e145eb16d4f92fcaafcf9e9d1f8b0249545712a1080cb9f40930d7c",
+          "sizeBytes": 289
+        },
+        {
+          "path": "USD_Mini_Car_Kit/textures/global-colors/red.jpg",
+          "sha256": "d43eca47fd6e86ef634922fbd986be76d88e8a099c830f29b76b6376cf24c4a0",
+          "sizeBytes": 293
+        },
+        {
+          "path": "USD_Mini_Car_Kit/textures/global-colors/white.jpg",
+          "sha256": "2dfaf8032c02edb631811c9943a1173ca829fbce9c84773b7eb96f46af9bd6d3",
+          "sizeBytes": 289
+        },
+        {
+          "path": "USD_Mini_Car_Kit/textures/global-colors/yellow.jpg",
+          "sha256": "7217390fae0f01953c7f9f7eaa57b5c91322cf1ef4ed5ca2e423b106191b0151",
+          "sizeBytes": 293
+        },
+        {
+          "path": "USD_Mini_Car_Kit/textures/global-textures/backlight.jpg",
+          "sha256": "5270b4bf9dba4672248c216fe8925a98aa59ace5a0671cafab2e4ee67103ec8f",
+          "sizeBytes": 293
+        },
+        {
+          "path": "USD_Mini_Car_Kit/textures/global-textures/frontlight.jpg",
+          "sha256": "415f1d48a4f4277f1c492fe4ef54dba3ad3b2d80ca1f26acce79dddbe156733c",
+          "sizeBytes": 293
+        },
+        {
+          "path": "USD_Mini_Car_Kit/textures/global-textures/window.jpg",
+          "sha256": "550aac1ab51ab05aa54330d95d19d14efcf9e6861194d8155db50e09a8f25305",
+          "sizeBytes": 291
+        },
+        {
+          "path": "readme.md",
+          "sha256": "8f9cb49f8e898e8a61bde597f2eea73a6f3b86db49f15d5c3cacb8a02b5a154a",
+          "sizeBytes": 1884
+        }
+      ]
+    },
+    {
+      "id": "usdwg-subdivision",
+      "kind": "files",
+      "description": "Subdivision creases (edge/corner/none), instanceable references, payload, animated spinning (time samples).",
+      "license": "Apache-2.0",
+      "licenseEvidence": "No per-asset license in its README; usd-wg/assets README states everything without a per-asset license is under the repository license (Apache-2.0, repo LICENSE). Media/thumbnail excluded.",
+      "source": "https://github.com/usd-wg/assets/tree/main/full_assets/SubdivisionSurfaces",
+      "pinnedCommit": "091bb5c6f8eb665ad4cf9d6c10025cecc07eda88",
+      "baseUrl": "https://raw.githubusercontent.com/usd-wg/assets/091bb5c6f8eb665ad4cf9d6c10025cecc07eda88/full_assets/SubdivisionSurfaces/",
+      "rootSubpath": "Creases_SpinningPyramids.usda",
+      "sizeBytes": 105988,
+      "files": [
+        {
+          "path": "Creases_SpinningPyramids.usda",
+          "sha256": "6c1464b109e3f9222d0f53aa29cbcb98dce0876a3455adbdfd851c08abfe7be7",
+          "sizeBytes": 87487
+        },
+        {
+          "path": "Pyramid/Pyramid.usd",
+          "sha256": "bf938a9d1eba0f86cc30a2e4f17c4faeb1324e5f7227e0acdd1327a94f5a4cda",
+          "sizeBytes": 1086
+        },
+        {
+          "path": "Pyramid/geo.usda",
+          "sha256": "0d7622a9c22e058611bf8c31f88dac30710b272a0158e0ca247879494bbb00ff",
+          "sizeBytes": 15095
+        },
+        {
+          "path": "Pyramid/mtl.usda",
+          "sha256": "e0f20027d1329fb5800f78a6174ee0dc998827d4a6de76c04d11b9694bd178d0",
+          "sizeBytes": 1603
+        },
+        {
+          "path": "Pyramid/payload.usda",
+          "sha256": "8962bccc77b3779acc619da2320a6921e51ffd78bb4213dd89bbe4a35bbb58fa",
+          "sizeBytes": 257
+        },
+        {
+          "path": "README.md",
+          "sha256": "035fb0532262df415ae1ec5893a2c50f04bbe8de161159c304a7b425089bedcb",
+          "sizeBytes": 460
+        }
+      ]
+    },
+    {
+      "id": "usdwg-references",
+      "kind": "files",
+      "description": "Overriding internal references of a referenced component; sublayered environment.",
+      "license": "Apache-2.0",
+      "licenseEvidence": "test_assets/References/README.md 'These assets are provided under the Apache 2.0 license.' Screenshots excluded.",
+      "source": "https://github.com/usd-wg/assets/tree/main/test_assets/References",
+      "pinnedCommit": "091bb5c6f8eb665ad4cf9d6c10025cecc07eda88",
+      "baseUrl": "https://raw.githubusercontent.com/usd-wg/assets/091bb5c6f8eb665ad4cf9d6c10025cecc07eda88/test_assets/References/",
+      "rootSubpath": "OverridingReferencedInternalReferencesTest.usda",
+      "sizeBytes": 99418,
+      "files": [
+        {
+          "path": "OverridingReferencedInternalReferencesTest.usda",
+          "sha256": "e28cd6163afe778df7721170f39ca323f510347278ba0b5723be79560ec6619b",
+          "sizeBytes": 969
+        },
+        {
+          "path": "OverridingReferencedInternalReferencesTest/ComponentWithInternalReferences.usda",
+          "sha256": "89031d41f7b8ca82a38b70b284e1e544cc1971b58f8daf0f6ab7b3ebb6c90717",
+          "sizeBytes": 83921
+        },
+        {
+          "path": "README.md",
+          "sha256": "36453f596e9608a8efb2d24c65d677e85092ac8515e137869eea670fa3ca5a19",
+          "sizeBytes": 4606
+        },
+        {
+          "path": "utils/Environment.usda",
+          "sha256": "f248fae8e0de8e248006514b320381e7167c08963604b03594573390f3c2cf06",
+          "sizeBytes": 9922
+        }
+      ]
+    },
+    {
+      "id": "usdwg-chess-set",
+      "kind": "files",
+      "description": "Open Chess Set: inherits class prim, references, shading variants, payloads, MaterialX .mtlx materials + textures.",
+      "license": "CC-BY-4.0",
+      "licenseEvidence": "full_assets/OpenChessSet/README.md 'licensed under CC BY 4.0 by the Academy Software Foundation' (attribution required; keep README.md with the files). Cards/thumbnails/teaser excluded.",
+      "source": "https://github.com/usd-wg/assets/tree/main/full_assets/OpenChessSet",
+      "pinnedCommit": "091bb5c6f8eb665ad4cf9d6c10025cecc07eda88",
+      "baseUrl": "https://raw.githubusercontent.com/usd-wg/assets/091bb5c6f8eb665ad4cf9d6c10025cecc07eda88/full_assets/OpenChessSet/",
+      "rootSubpath": "chess_set.usda",
+      "sizeBytes": 26746284,
+      "files": [
+        {
+          "path": "README.md",
+          "sha256": "5fdd155b8eb3643b8eefe91120018d494bd6948fe604207a9beead011d732e3e",
+          "sizeBytes": 1602
+        },
+        {
+          "path": "assets/Bishop/Bishop.usd",
+          "sha256": "ef8d9df0acc7b3e580c5b0bb2a333a97eaf314947832ab4671394cc4d2141a79",
+          "sizeBytes": 727
+        },
+        {
+          "path": "assets/Bishop/Bishop_geom.usd",
+          "sha256": "0c02b1a701226ec7b88cd357412801ceca7d639082ab946e67a28e4bca083449",
+          "sizeBytes": 1864024
+        },
+        {
+          "path": "assets/Bishop/Bishop_look.usd",
+          "sha256": "4d3607dbad4361801100afdc1772cc7d4e57e818803bcfb392581bffec1e70cf",
+          "sizeBytes": 959
+        },
+        {
+          "path": "assets/Bishop/Bishop_mat.mtlx",
+          "sha256": "447168abe086076990cf68b81242ffce036060414e860e628756b1f3ff954d0b",
+          "sizeBytes": 3618
+        },
+        {
+          "path": "assets/Bishop/Bishop_payload.usd",
+          "sha256": "4f93b4c32108d5b6664457430fae32c2bdb084c9f555faeb92b22d7782305023",
+          "sizeBytes": 162
+        },
+        {
+          "path": "assets/Bishop/tex/bishop_black_base_color.jpg",
+          "sha256": "901242ed2c253be3cc798845e292a5894e8e76199e11f17fcf5a5dc2b0a11ce2",
+          "sizeBytes": 407812
+        },
+        {
+          "path": "assets/Bishop/tex/bishop_black_normal.jpg",
+          "sha256": "5b916d99260b6778e4022e06febd54195a20c5d6bd879b0cf86ab59e5e40ec31",
+          "sizeBytes": 878703
+        },
+        {
+          "path": "assets/Bishop/tex/bishop_black_roughness.jpg",
+          "sha256": "b5a6393e33f4a2d8fb1e804f9d4ea4e8aec5472850ae1eebc6dc81d09df5a25e",
+          "sizeBytes": 426005
+        },
+        {
+          "path": "assets/Bishop/tex/bishop_shared_metallic.jpg",
+          "sha256": "bd9a147942f97a15232553a0b01519e8d5ef4fd14f050b4a20c0c40acff9ace9",
+          "sizeBytes": 29410
+        },
+        {
+          "path": "assets/Bishop/tex/bishop_white_base_color.jpg",
+          "sha256": "3b964c4376b7c074e50f357886f313ae79807316de8df2e79d928df024edc5de",
+          "sizeBytes": 364949
+        },
+        {
+          "path": "assets/Bishop/tex/bishop_white_normal.jpg",
+          "sha256": "7b862b242c5d39164a516364b379d54277fac06b5e017d9aa2743ee64c2eb1e2",
+          "sizeBytes": 685452
+        },
+        {
+          "path": "assets/Bishop/tex/bishop_white_roughness.jpg",
+          "sha256": "8f3d7d9e0073a17ab0226a172fb1ee0c4dc8a1a3350a44a184508dec63ea9846",
+          "sizeBytes": 438057
+        },
+        {
+          "path": "assets/Chessboard/Chessboard.usd",
+          "sha256": "4db66d67a2a53e177e83ea6f8485849928e3ad9bcbcfdc8eb44ecbe6fd647a7e",
+          "sizeBytes": 543
+        },
+        {
+          "path": "assets/Chessboard/Chessboard_geom.usd",
+          "sha256": "5ec1e1b7aa7603cd2d12d0597d7de873c3f764841cee02f1428a6d23d66ee184",
+          "sizeBytes": 2337677
+        },
+        {
+          "path": "assets/Chessboard/Chessboard_look.usd",
+          "sha256": "6f3f3e690f0edbc3da4e838ab822e326cd173c49cdb8a802f7465d3e300c1407",
+          "sizeBytes": 432
+        },
+        {
+          "path": "assets/Chessboard/Chessboard_mat.mtlx",
+          "sha256": "d9e1079b7105e3b4b3ccd64a56d9d830243843ac8a2e6411731b5f5ea4dde0db",
+          "sizeBytes": 1923
+        },
+        {
+          "path": "assets/Chessboard/Chessboard_payload.usd",
+          "sha256": "45358ae7a855b96207215529f767fc77690a4768ba72d584a6652d2df14ff05a",
+          "sizeBytes": 174
+        },
+        {
+          "path": "assets/Chessboard/tex/chessboard_base_color.jpg",
+          "sha256": "4b274c4e582caad0696b9f56f8b578a41efd44ddc385d67f64f078fc13a87426",
+          "sizeBytes": 536146
+        },
+        {
+          "path": "assets/Chessboard/tex/chessboard_metallic.jpg",
+          "sha256": "236f8a0c74f6a052626b558cd81a536ba56a346aaf0a1f01091f048d288997e2",
+          "sizeBytes": 50234
+        },
+        {
+          "path": "assets/Chessboard/tex/chessboard_normal.jpg",
+          "sha256": "ac855385708a1cf53937f5913ce94ee5865bd10379639f99afe46ce8801a44db",
+          "sizeBytes": 730120
+        },
+        {
+          "path": "assets/Chessboard/tex/chessboard_roughness.jpg",
+          "sha256": "e1d698f75634d4b12f9c6bd58a813d283b9f0fb664a0d37db1ce20c7b60cf1bf",
+          "sizeBytes": 436255
+        },
+        {
+          "path": "assets/King/King.usd",
+          "sha256": "a6e728a3ede487cb6e4a1411659990b2031b84bc166493de761c93202b786c18",
+          "sizeBytes": 711
+        },
+        {
+          "path": "assets/King/King_geom.usd",
+          "sha256": "f5b0c49f58394807b54c8be2a30d774639625c04b1315d5b9fef420dc17f5abe",
+          "sizeBytes": 1005583
+        },
+        {
+          "path": "assets/King/King_look.usd",
+          "sha256": "780f69605ac5a064d14a19ccb1e390fc963590c39ec1f2e9cded0d3fd0e1907a",
+          "sizeBytes": 945
+        },
+        {
+          "path": "assets/King/King_mat.mtlx",
+          "sha256": "e223398ed05f2516861657cd14e852bd6e42d070eec900b9cdea7d2dc003bff2",
+          "sizeBytes": 4766
+        },
+        {
+          "path": "assets/King/King_payload.usd",
+          "sha256": "6c91f879bbce82d68f7dbe107b4f9e945cb5e59554386309a4469656b1c1f911",
+          "sizeBytes": 156
+        },
+        {
+          "path": "assets/King/tex/king_black_base_color.jpg",
+          "sha256": "efa8377019a2937da014c52c2f7dc6c04c7aaf56ac78f30e03c2bbd70a4cd507",
+          "sizeBytes": 370038
+        },
+        {
+          "path": "assets/King/tex/king_black_normal.jpg",
+          "sha256": "2fdf5d40f38cac95175f2e685476e28f12c7e0555fb4345df34cc05420cef66e",
+          "sizeBytes": 764089
+        },
+        {
+          "path": "assets/King/tex/king_black_roughness.jpg",
+          "sha256": "a8ee9067df7cf2ac121caa859316f84d3242a3d57ec00fe9b975de12aaa708e3",
+          "sizeBytes": 565282
+        },
+        {
+          "path": "assets/King/tex/king_shared_metallic.jpg",
+          "sha256": "361ff6c9a9785d193172583c7c220890927194648a8437bed4661ad7254223c9",
+          "sizeBytes": 45075
+        },
+        {
+          "path": "assets/King/tex/king_shared_scattering.jpg",
+          "sha256": "5fb13279cb55531982bebae78ff5f3dbc5c5406c701e0c73685775b96cb7ea1d",
+          "sizeBytes": 66628
+        },
+        {
+          "path": "assets/King/tex/king_white_base_color.jpg",
+          "sha256": "dfff4b9be172b4169bc5375ed41335b2ddca001ab755d7a601bb54361ef5ae8f",
+          "sizeBytes": 398960
+        },
+        {
+          "path": "assets/King/tex/king_white_normal.jpg",
+          "sha256": "9e9630daee38e7eb3e7188540a1a7be1f49187a13cd4b72588ec709f53ce0cea",
+          "sizeBytes": 961725
+        },
+        {
+          "path": "assets/King/tex/king_white_roughness.jpg",
+          "sha256": "a78133da7ae25403c036404f46cc28548a43da4deb753ba12686ba822f637d03",
+          "sizeBytes": 566526
+        },
+        {
+          "path": "assets/Knight/Knight.usd",
+          "sha256": "af7b01399d9fddb2b0de3eb4ec1eb60b2080a835ea99e88b29a03379422c4b23",
+          "sizeBytes": 722
+        },
+        {
+          "path": "assets/Knight/Knight_geom.usd",
+          "sha256": "ceab2217c9a646883ee72bb123b4040f66c0884a46ead020ffb3022305ed4a9f",
+          "sizeBytes": 798831
+        },
+        {
+          "path": "assets/Knight/Knight_look.usd",
+          "sha256": "3b4d8b235385d35601597b27953e58f4a61588faf410cd0b0a4e1647132c65d9",
+          "sizeBytes": 959
+        },
+        {
+          "path": "assets/Knight/Knight_mat.mtlx",
+          "sha256": "aa15618b60ab6bbfff397196cfa484d51caf3022b5ecdb1ca1142798cf2e4336",
+          "sizeBytes": 3008
+        },
+        {
+          "path": "assets/Knight/Knight_payload.usd",
+          "sha256": "129c5c08c530c38e6cb7551467cf5dcdf9b459a99fc3489cc6eabf3a72a38796",
+          "sizeBytes": 162
+        },
+        {
+          "path": "assets/Knight/tex/knight_black_base_color.jpg",
+          "sha256": "bfd225b30fba1d61dd01296079300afe181d57fa4acd8eed999e520b50cced47",
+          "sizeBytes": 248821
+        },
+        {
+          "path": "assets/Knight/tex/knight_black_roughness.jpg",
+          "sha256": "0db945b761c41c8cb059669fa18190c43293ff1fbcfd71ebd4e0104f03a8b661",
+          "sizeBytes": 262924
+        },
+        {
+          "path": "assets/Knight/tex/knight_shared_normal.jpg",
+          "sha256": "28d817c0e3179b1bd76c99a8b634ab17cbdd55b9594ef4ec5843ff8cb2811f9f",
+          "sizeBytes": 215780
+        },
+        {
+          "path": "assets/Knight/tex/knight_white_base_color.jpg",
+          "sha256": "e141200bb0f34abd71666627525a3de4386f1efdc276b8bf8c7af1dcaba92fb8",
+          "sizeBytes": 399467
+        },
+        {
+          "path": "assets/Knight/tex/knight_white_roughness.jpg",
+          "sha256": "b40ae65e8f6ebddffb5d522febf29d7e1518b23a836d4d1bd1fbcc79df877a54",
+          "sizeBytes": 274425
+        },
+        {
+          "path": "assets/Pawn/Pawn.usd",
+          "sha256": "842dcd7f70d004ec85bafeca66c3cea4e80621495d309da6db296fbd5374e930",
+          "sizeBytes": 711
+        },
+        {
+          "path": "assets/Pawn/Pawn_geom.usd",
+          "sha256": "51885fc79d79d186b5300ecbe82da60c7284d64fdab81664ed469a515b6dee31",
+          "sizeBytes": 1110645
+        },
+        {
+          "path": "assets/Pawn/Pawn_look.usd",
+          "sha256": "66b0709b219c6068aca1e7239777b77e1dac26b71538bf0defd29f2b534804f2",
+          "sizeBytes": 1511
+        },
+        {
+          "path": "assets/Pawn/Pawn_mat.mtlx",
+          "sha256": "49478625c898d3253d8a02f5833811ed23f451c507697b88ff190c325176c8cc",
+          "sizeBytes": 6214
+        },
+        {
+          "path": "assets/Pawn/Pawn_payload.usd",
+          "sha256": "5e0b5c0ad4e4a02227dab24c73c6ca63ba651613a1ab94f84db207301d4bfc58",
+          "sizeBytes": 156
+        },
+        {
+          "path": "assets/Pawn/tex/pawn_black_base_color.jpg",
+          "sha256": "b27fbdf6377551cfb819c397cc93f96af670feb43667e023a68effbf1de47932",
+          "sizeBytes": 321149
+        },
+        {
+          "path": "assets/Pawn/tex/pawn_shared_metallic.jpg",
+          "sha256": "be35a5d16eecf4cfa29c851823e3fa69ee3f07c343be19351ab67db96f1b36d0",
+          "sizeBytes": 41428
+        },
+        {
+          "path": "assets/Pawn/tex/pawn_shared_normal.jpg",
+          "sha256": "c1e2e201efcdc9184da793f6fe98bc54dace592274842dd7e42427a9294277c3",
+          "sizeBytes": 750313
+        },
+        {
+          "path": "assets/Pawn/tex/pawn_shared_roughness.jpg",
+          "sha256": "8d6f3ddc61f9de06c864c16f42b0b8e1cc9f8a4d5a64192f7dd265006d75e7f6",
+          "sizeBytes": 852950
+        },
+        {
+          "path": "assets/Pawn/tex/pawn_white_base_color.jpg",
+          "sha256": "854eb5799badb981436c0a4b8c91c4593a85a4718411d4f1f18f0759f7e1305a",
+          "sizeBytes": 307629
+        },
+        {
+          "path": "assets/Queen/Queen.usd",
+          "sha256": "f73b2a59357149cbec481afc7113e2cf55d90665ecde2d15e83fb4a2f032ed5c",
+          "sizeBytes": 715
+        },
+        {
+          "path": "assets/Queen/Queen_geom.usd",
+          "sha256": "f9cdfbb95f9d6a9ed49c512a7ae0b29007e9ccfff524f4c75faf9493f50a3c5a",
+          "sizeBytes": 854481
+        },
+        {
+          "path": "assets/Queen/Queen_look.usd",
+          "sha256": "48dbd767bac470635f92e60497be067dd3f3038e45fb85e5e6e71c61931c9640",
+          "sizeBytes": 952
+        },
+        {
+          "path": "assets/Queen/Queen_mat.mtlx",
+          "sha256": "f15fa487dd30cc4ab0a95dbc698e6b9b96b1cdb08e760d3ff5b7a5013c411d07",
+          "sizeBytes": 4736
+        },
+        {
+          "path": "assets/Queen/Queen_payload.usd",
+          "sha256": "095cd375167fe70235a16c490c4b87c1f7d561faab9f2e0a4d92be8d30c1dfc5",
+          "sizeBytes": 159
+        },
+        {
+          "path": "assets/Queen/tex/queen_black_base_color.jpg",
+          "sha256": "9afb2e8671a6375da2cd4077ef3a65c28120eb53c650ffc789fe67ef3390ec80",
+          "sizeBytes": 300396
+        },
+        {
+          "path": "assets/Queen/tex/queen_black_normal.jpg",
+          "sha256": "b2dfb93933b47ff4589eca6acd8c96b9b17521e024060e7e0fca1a7f95a9401e",
+          "sizeBytes": 777060
+        },
+        {
+          "path": "assets/Queen/tex/queen_black_roughness.jpg",
+          "sha256": "4c24fc066d05b4e308f74c4f3d17e63c47d55db337533d94af4af7e37dcc63d5",
+          "sizeBytes": 525461
+        },
+        {
+          "path": "assets/Queen/tex/queen_shared_metallic.jpg",
+          "sha256": "11b5d9d5e6f5dd039f8e856f7f99796875591498c48738c410ec5612ad0714cc",
+          "sizeBytes": 40558
+        },
+        {
+          "path": "assets/Queen/tex/queen_shared_scattering.jpg",
+          "sha256": "be9ceb1adc6461236a1a8e213a0c608360fbdcb8eb217d43345d9495d7f3ce14",
+          "sizeBytes": 46980
+        },
+        {
+          "path": "assets/Queen/tex/queen_white_base_color.jpg",
+          "sha256": "07ec0cbcad86f3698cf57d66d3035dbb6e21eeff8d86bc6b2d4a40bf5b9cda6d",
+          "sizeBytes": 313013
+        },
+        {
+          "path": "assets/Queen/tex/queen_white_normal.jpg",
+          "sha256": "5270859cd49784272da97b92d9aeef4d6008033d654014b34328c7ea961cb282",
+          "sizeBytes": 662916
+        },
+        {
+          "path": "assets/Queen/tex/queen_white_roughness.jpg",
+          "sha256": "c96dd19445664606491216b839ff23c3c7a49f486187b104c7e0920cfdbb23d3",
+          "sizeBytes": 508904
+        },
+        {
+          "path": "assets/Rook/Rook.usd",
+          "sha256": "f0bd4b2f1cea0f6199eb4613a0a7f083d5694bc4e0ea91b6ba2416e22ed90445",
+          "sizeBytes": 712
+        },
+        {
+          "path": "assets/Rook/Rook_geom.usd",
+          "sha256": "fcf759f6e05b0c3751486fc535d7bd5deb110f8d20f86b7cbb8bdb536240b668",
+          "sizeBytes": 759475
+        },
+        {
+          "path": "assets/Rook/Rook_look.usd",
+          "sha256": "90334ba6ff3d055a92174eac067066ebc7703ab40f549e824a4a30b07072d302",
+          "sizeBytes": 945
+        },
+        {
+          "path": "assets/Rook/Rook_mat.mtlx",
+          "sha256": "e5bff5c2001e07e983b8e81351fc09a95a80f4c4b0b5203927372b1172b7c703",
+          "sizeBytes": 3570
+        },
+        {
+          "path": "assets/Rook/Rook_payload.usd",
+          "sha256": "05f21dd80b42d011748ed67c47a4b0ceba15110597e1416f065fdb715668d513",
+          "sizeBytes": 156
+        },
+        {
+          "path": "assets/Rook/tex/rook_black_base_color.jpg",
+          "sha256": "e817154b08c40980ca73919edbeb91e54bcad7c065dc662e63a33ef3da35bdc8",
+          "sizeBytes": 402736
+        },
+        {
+          "path": "assets/Rook/tex/rook_shared_metallic.jpg",
+          "sha256": "cde52ddcecaf76bc2cc8622440972e0ef59d7681c925181cb989e0ad237fe058",
+          "sizeBytes": 40053
+        },
+        {
+          "path": "assets/Rook/tex/rook_shared_normal.jpg",
+          "sha256": "91342101f6e3fdced973c247165d4e244c4410e647a524d23a763b122e9881ed",
+          "sizeBytes": 491396
+        },
+        {
+          "path": "assets/Rook/tex/rook_shared_roughness.jpg",
+          "sha256": "0612b0139c3cb013405ab54386c2456ec0e3c7cd8ffec180ef28c61a3bac7041",
+          "sizeBytes": 1120693
+        },
+        {
+          "path": "assets/Rook/tex/rook_white_base_color.jpg",
+          "sha256": "54b455a784d0d34fd0ec1b591f8a233a7ef61b998bb08a65494bcd437f09f69a",
+          "sizeBytes": 338074
+        },
+        {
+          "path": "chess_set.usda",
+          "sha256": "30afeb2cf5045e579f8dd7f5513e5e72d3bc17e122de7cfee943ea2c42b4efe9",
+          "sizeBytes": 8870
+        }
+      ]
+    }
+  ]
+}

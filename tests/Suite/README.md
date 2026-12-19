@@ -1,0 +1,47 @@
+# UsdWasmSharp tests
+
+Self-contained console test runner (no test-framework dependency) plus a
+Python pxr differential oracle.
+
+## Run
+
+```bash
+./run_tests.sh            # everything, incl. OSS assets
+SKIP_ASSETS=1 ./run_tests.sh
+```
+
+Requirements: .NET 8 SDK, the WASM module (default
+`../../native/usd_fullapi.wasm`; fetch or build it first),
+`test.usdc`/`big_test.usdc` in `../Verification/data`, and a Python
+with `pxr` (`pip install usd-core`, override interpreter with
+`PYTHON=`). The differential oracle needs pxr; without it, use
+`scripts/verify.sh` + `samples/run_samples.sh` (no Python needed),
+which is also what the cross-platform CI matrix runs. The Linux CI
+job installs usd-core and runs this suite with `SKIP_ASSETS=1`. First run compiles the WASM module
+(~16 s) and caches it in `work/module-<name>.cwasm`.
+
+## What is tested
+
+- **Differential vs pxr** (`oracle.py` + `compare.py`): both sides perform
+  equivalent operations and emit canonical JSON observations; every leaf
+  is compared. Areas: existing scenes, value types (scalars/vectors/
+  matrices/quats/arrays incl. empty and 50k-element), schema modules
+  (UsdGeom/UsdShade/UsdLux/UsdSkel/UsdVol/UsdUI), Sdf layer/spec/metadata,
+  composition (sublayers/references/payloads/variants/inherits/
+  specializes, payload load/unload), time samples + interpolation,
+  relationships, authoring round-trips (USDA string/file, USDC, and
+  cross-reading each other's exports).
+- **Real OSS assets** (`fetch_assets.py`, `assets.json`,
+  `asset_oracle.py`): pinned, sha256-verified downloads from official
+  sources into a cache outside the repo (never committed). Per asset:
+  open, traverse, type histogram, composition counts, attribute stats
+  incl. time-sampled, representative values, largest array checksum,
+  flatten round-trip — differentially vs pxr.
+- **Error paths**: stale/double dispose, missing prim/attribute,
+  wrong-type Set, invalid paths/targets, C++ exception containment
+  (clean `UsdException`, runtime survives), half/uchar degradation.
+- **Fuzz-lite**: seeded random VtValue round-trips (exact equality),
+  seeded random scene exported and verified by pxr.
+
+`coverage.py` estimates exercised generated-API surface from test
+sources (see its output for method and caveats).

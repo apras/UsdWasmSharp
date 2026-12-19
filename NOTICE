@@ -1,0 +1,115 @@
+UsdWasmSharp
+Copyright 2026 Chikuwa
+
+This product includes software developed by third parties, as described
+below. The full license texts are included in the licenses/ directory
+of this distribution. This file is the NOTICE file for the purposes of
+the licenses that require one.
+
+========================================================================
+OpenUSD
+========================================================================
+
+The WebAssembly module in this distribution contains OpenUSD v26.11.1
+(pxr/base and pxr/usd libraries, including schema and plugin resource
+files embedded in the module), with minor local build-configuration
+patches for single-threaded WebAssembly hosting.
+
+Universal Scene Description
+Copyright 2016 Pixar
+
+All rights reserved.
+
+This product includes software developed at:
+Pixar (http://www.pixar.com/).
+
+OpenUSD is licensed under the Tomorrow Open Source Technology
+License 1.0. See licenses/OpenUSD-LICENSE.txt and
+licenses/OpenUSD-NOTICE.txt.
+
+OpenUSD is a trademark of Pixar. This project is not affiliated with,
+endorsed by, or sponsored by Pixar or the Alliance for OpenUSD.
+
+The OpenUSD source tree also contains the following third-party
+components, which are compiled into the module. Their license texts
+are included in licenses/OpenUSD-LICENSE.txt:
+
+  - RapidJSON (MIT License; msinttypes portion under the BSD License)
+    Copyright (C) 2015 THL A29 Limited, a Tencent company, and Milo Yip.
+  - double-conversion (BSD 3-Clause License)
+    Copyright 2006-2011, the V8 project authors.
+  - LZ4 (BSD 2-Clause License)
+    Copyright (C) 2011-present, Yann Collet.
+  - OpenEXR/IlmBase Half (BSD 3-Clause License)
+    Copyright (c) 2002, Industrial Light & Magic, a division of Lucas
+    Digital Ltd. LLC.
+  - PEGTL (MIT License)
+    Copyright (c) 2007-2022 Dr. Colin Hirsch and Daniel Frey.
+  - Tessil robin-map (MIT License)
+    Copyright (c) 2017 Thibaut Goetghebuer-Planchon.
+
+========================================================================
+oneTBB
+========================================================================
+
+The WebAssembly module contains oneAPI Threading Building Blocks
+(oneTBB) 2021.12.0, with a minor local build-compatibility patch to
+one header. oneTBB is licensed under the Apache License, Version 2.0.
+See licenses/oneTBB-LICENSE.txt.
+
+The Intel Instrumentation and Tracing Technology (ITT) portion is
+licensed under the BSD 3-Clause License. See
+licenses/oneTBB-third-party-programs.txt.
+
+========================================================================
+Emscripten runtime
+========================================================================
+
+The WebAssembly module was built with Emscripten 7.0.5 and contains
+portions of its runtime libraries, including WASMFS and the
+standalone WebAssembly support libraries.
+
+Emscripten is available under the MIT License and the University of
+Illinois/NCSA Open Source License. See
+licenses/Emscripten-LICENSE.txt.
+
+========================================================================
+musl libc
+========================================================================
+
+The WebAssembly module contains portions of musl libc.
+
+Copyright (c) 2005-2020 Rich Felker, et al.
+
+musl is licensed under the MIT License. See
+licenses/musl-COPYRIGHT.txt.
+
+========================================================================
+LLVM runtime libraries (libc++, libc++abi, compiler-rt, libunwind)
+========================================================================
+
+The WebAssembly module contains portions of the LLVM project's
+runtime libraries. These are licensed under the Apache License,
+Version 2.0, with LLVM Exceptions. See
+licenses/LLVM-libcxx-LICENSE.txt,
+licenses/LLVM-libcxxabi-LICENSE.txt,
+licenses/LLVM-compiler-rt-LICENSE.txt,
+licenses/LLVM-libunwind-LICENSE.txt, and
+licenses/LLVM-llvm-libc-LICENSE.txt.
+
+========================================================================
+dlmalloc
+========================================================================
+
+The WebAssembly module contains dlmalloc 2.8.6 by Doug Lea, which
+has been released to the public domain. See
+licenses/dlmalloc-public-domain-excerpt.txt.
+
+========================================================================
+Runtime dependency (not bundled)
+========================================================================
+
+The .NET library in this distribution depends on the Wasmtime NuGet
+package (version 50.0.1), which is not bundled with this distribution
+and is obtained separately under its own license
+(Apache-2.0 WITH LLVM-exception).

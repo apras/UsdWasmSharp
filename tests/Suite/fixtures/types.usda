@@ -1,0 +1,12 @@
+#usda 1.0
+(
+    defaultPrim = "Types"
+)
+
+def Xform "Types"
+{
+    half halfVal = 1.5
+    half3 half3Val = (1.5, -2.5, 3.25)
+    uchar ucharVal = 200
+    uchar[] ucharArray = [1, 2, 255]
+}

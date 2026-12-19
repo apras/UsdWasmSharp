@@ -1,0 +1,18 @@
+<Project>
+  <!-- samples/ 配下の各サンプル共通設定。 -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <RootNamespace>UsdWasmSharp.Samples</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="$(MSBuildThisFileDirectory)../src/UsdWasmSharp/UsdWasmSharp.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- 初期化・検証・値表示の共通コード。各サンプル本体は1ファイルで完結する。 -->
+    <Compile Include="$(MSBuildThisFileDirectory)Shared/*.cs"
+             Link="Shared/%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

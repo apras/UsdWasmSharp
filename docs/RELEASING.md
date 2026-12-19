@@ -1,0 +1,77 @@
+# Releasing UsdWasmSharp
+
+Distribution form (decided 2026-12-19): **GitHub public repo for
+sources + GitHub Releases for the module binary**. The `.wasm` is
+never committed to git history (`.gitignore` excludes
+`native/usd_fullapi.wasm`); each release attaches the
+brotli-compressed module with its sha256. NuGet packaging is
+deferred until after initial feedback. The first-run compile +
+per-user cache is the confirmed default (see README).
+
+## Repository description and topics (set at creation)
+
+When creating the GitHub repository, set:
+
+- **Description:** OpenUSD for C# / .NET, powered by WebAssembly — generated typed bindings (94.8% API coverage), no Python required
+- **Topics:** `csharp`, `dotnet`, `openusd`, `usd`, `webassembly`, `wasmtime`, `3d`, `scene-description`
+
+## Version correspondence
+
+| UsdWasmSharp | OpenUSD | Wasmtime (.NET) | Emscripten | .NET |
+|---|---|---|---|---|
+| 0.1.0 | 26.11.1 | 50.0.1 | 7.0.5 | 8.0 |
+
+A new OpenUSD version means a new minor version here, regenerated
+bindings (`scripts/generate-bindings.sh`), a reviewed patch under
+`patches/`, and an updated row above and in README.
+
+## Cutting a release
+
+1. **Build the module** from a clean checkout:
+   `bash scripts/build-module.sh`
+   (OpenUSD lib -O3 + shim -Oz; see BUILDING.md. A rebuild is not
+   guaranteed byte-identical to the previous release module — that
+   is expected; record the new hash.)
+2. **Verify**: `bash scripts/verify.sh` (cold + cached),
+   `bash samples/run_samples.sh`, and the test suite
+   (`bash tests/Suite/run_tests.sh`, needs a Python with pxr;
+   `SKIP_ASSETS=1` skips the OSS-asset downloads). All checks
+   must PASS, live handles 0.
+3. **Update the recorded hash**: `scripts/build-module.sh` writes
+   `native/usd_fullapi.wasm.sha256` next to the module; make sure the
+   committed copy matches the module being released, and update the
+   size/hash figures in README.md / BUILDING.md if they changed.
+4. **Compress**: brotli quality 11.
+   - `brotli -q 11 -o usd_fullapi.wasm.br native/usd_fullapi.wasm`, or
+   - `python3 -c "import brotli; open('usd_fullapi.wasm.br','wb').write(brotli.compress(open('native/usd_fullapi.wasm','rb').read(), quality=11))"`
+   (0.1.0 module: 15,841,297 bytes → 2,169,369 bytes.)
+5. **Tag and create the GitHub Release** `vX.Y.Z` with assets:
+   - `usd_fullapi.wasm.br`
+   - `usd_fullapi.wasm.sha256` (hash of the *uncompressed* module)
+   - optionally `NOTICE` + `licenses/` for convenience (they are
+     also in the repo at the tag).
+6. **Release notes** must include: version correspondence table,
+   module size + sha256, cold-compile/cache behaviour, known
+   limitations summary, link to README's Development section
+   (LLM-development disclosure), and third-party license pointers
+   (NOTICE). Do not claim cross-platform verification beyond what
+   CI actually ran.
+7. **Smoke-test the fetch path** against the published release:
+   `bash scripts/fetch-module.sh vX.Y.Z` (defaults to
+   `apras/UsdWasmSharp`; `USD_WASM_SHARP_REPO` overrides)
+   in a clean clone, then `bash scripts/verify.sh`.
+
+Cache-upgrade note: the default per-user cache file name is
+version-keyed, but an explicit `ModuleCachePath` is not. When a
+release changes the engine configuration or cache format,
+release notes must tell users with an explicit `ModuleCachePath`
+to delete the old cache file (it may still deserialize, in which
+case the new configuration's benefits do not apply). Also note
+that a first-run-compile process can retain ~250 MiB more RSS
+than a cache-hit process; restarting after first run or
+generating the cache in a subprocess avoids that.
+
+CI (`.github/workflows/ci.yml`) rebuilds the module from source and
+verifies on Linux/Windows/macOS, but does **not** upload releases —
+publishing is a manual step by the maintainer, with their own
+GitHub credentials. No credentials live in this repo.

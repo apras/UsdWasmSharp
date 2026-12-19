@@ -1,0 +1,14 @@
+#usda 1.0
+(
+    defaultPrim = "RefRoot"
+)
+
+def Xform "RefRoot"
+{
+    double value = 33
+
+    def Xform "RefChild"
+    {
+        double value = 44
+    }
+}
