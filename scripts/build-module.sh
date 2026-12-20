@@ -48,6 +48,7 @@ INSTALL_DIR="${INSTALL_DIR:-$REPO_ROOT/.deps/openusd-install}"
 OUT="${OUT:-$REPO_ROOT/native/usd_fullapi.wasm}"
 JOBS="${JOBS:-$(nproc 2>/dev/null || echo 4)}"
 PATCH_FILE="$REPO_ROOT/patches/openusd-${OPENUSD_VERSION}-wasm.patch"
+TBB_PATCH_FILE="$REPO_ROOT/patches/onetbb-2021.12.0-concurrent-queue.patch"
 
 log() { printf '\n=== %s ===\n' "$*"; }
 
@@ -98,13 +99,20 @@ fi
 # present; the build step below retries once after patching if the first
 # attempt downloaded it and then failed to compile it.
 patch_onetbb() {
-  local hdr
+  local hdr root
   for hdr in "$INSTALL_DIR"/src/oneTBB-*/include/oneapi/tbb/concurrent_queue.h; do
     [ -f "$hdr" ] || continue
     if grep -q '#include <algorithm>' "$hdr"; then
       echo "oneTBB <algorithm> fix already present: $hdr"
     else
-      sed -i 's|#include "cache_aligned_allocator.h"|#include "cache_aligned_allocator.h"\n#include <algorithm> // LOCAL PATCH (UsdWasmSharp)|' "$hdr"
+      # Apply the shipped patch file itself (single source of truth);
+      # it produces exactly the line the old inline sed used to insert
+      # (verified byte-identical against the sed-patched header).
+      root="${hdr%/include/oneapi/tbb/concurrent_queue.h}"
+      if ! patch -p1 --batch -d "$root" < "$TBB_PATCH_FILE"; then
+        echo "error: failed to apply $TBB_PATCH_FILE under $root" >&2
+        return 1
+      fi
       grep -q '#include <algorithm>' "$hdr" || {
         echo "error: failed to patch $hdr" >&2; return 1; }
       echo "oneTBB <algorithm> fix applied: $hdr"

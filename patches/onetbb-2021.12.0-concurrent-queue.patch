@@ -3,18 +3,17 @@
 # This patches the dependency sources that build_usd.py downloads into
 # <INSTALL_DIR>/src/oneTBB-2021.12.0/ -- it is NOT part of the OpenUSD
 # checkout, so it cannot be applied before the first build_usd.py run
-# downloads it. scripts/build-module.sh therefore applies the equivalent
-# one-line insertion itself (idempotently, before the build if the file
+# downloads it. scripts/build-module.sh therefore applies this file
+# itself with patch -p1 (idempotently, before the build if the file
 # already exists, otherwise after a failed first attempt and then
-# retries the build once). This file documents the exact change; it can
-# also be applied manually from <INSTALL_DIR>/src/oneTBB-2021.12.0 with:
+# retries the build once). It can also be applied manually from
+# <INSTALL_DIR>/src/oneTBB-2021.12.0 with:
 #   patch -p1 < onetbb-2021.12.0-concurrent-queue.patch
 #
-# Note: the original stage3 script's sed also tried to add <cstddef> and
-# replace the cache_aligned_allocator.h line, but the header as actually
-# built contains only the added <algorithm> line below (verified against
-# the baseline install tree; its comment tag reads "(usd-wasm-spike)").
-# This patch matches the as-built state apart from that tag.
+# History: build-module.sh used to insert the same line with an inline
+# sed; the two were verified byte-identical and the sed was retired so
+# this file is the single source of truth. The as-built install tree
+# matches this patch exactly.
 --- a/include/oneapi/tbb/concurrent_queue.h
 +++ b/include/oneapi/tbb/concurrent_queue.h
 @@ -23,6 +23,7 @@

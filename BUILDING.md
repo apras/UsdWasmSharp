@@ -25,6 +25,12 @@ Most users never need half 1: obtain a released module (check its
 sha256 against `native/usd_fullapi.wasm.sha256`; fetch it with
 `scripts/fetch-module.sh`) and go straight to "Verify".
 
+Design principle: the pipeline is assembled from standard, documented
+mechanisms wherever one exists, and every remaining project-specific
+part is enumerated with its reason. The full map — including the
+proposals for retiring the special parts that are left — is in
+[docs/standard-parts.md](docs/standard-parts.md).
+
 ## Version pins
 
 | Component | Version | Notes |
