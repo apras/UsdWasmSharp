@@ -161,7 +161,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, windows-2022, macos-14]
+        os: [ubuntu-24.04, windows-2022, macos-15]
     steps:
       - uses: actions/checkout@v4
 
@@ -209,14 +209,31 @@ jobs:
           WASM: ${{ github.workspace }}/native/usd_fullapi.wasm
           DATA_DIR: ${{ github.workspace }}/tests/Verification/data
           CACHE_FILE: ${{ github.workspace }}/.cache/usd_fullapi.cwasm
-        run: bash scripts/verify.sh
+        run: |
+          set -o pipefail
+          bash scripts/verify.sh 2>&1 | tee verify.log
 
       - name: Run samples
         shell: bash
         env:
           WASM: ${{ github.workspace }}/native/usd_fullapi.wasm
           CACHE: ${{ github.workspace }}/.cache/usd_fullapi.cwasm
-        run: bash samples/run_samples.sh
+        run: |
+          set -o pipefail
+          bash samples/run_samples.sh 2>&1 | tee samples.log
+
+      # Same log-surfacing trick as build-module: job logs need a
+      # login, annotations do not.
+      - name: Surface verify logs on failure
+        if: failure()
+        shell: bash
+        run: |
+          for f in verify.log samples.log; do
+            [ -f "$f" ] || continue
+            echo "::error::--- tail of $f ---"
+            tail -n 50 "$f" | sed "s/%/%25/g" | cut -c1-230 | \
+              while IFS= read -r line; do printf "::error::%s\n" "$line"; done
+          done
 
   test-suite:
     # Full differential suite vs Python pxr (Linux only; the pxr
