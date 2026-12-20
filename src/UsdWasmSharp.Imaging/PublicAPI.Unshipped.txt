@@ -182,7 +182,6 @@ static UsdWasmSharp.Imaging.ImagingConvenience.FindMaterial(this UsdWasmSharp.Im
 static UsdWasmSharp.Imaging.ImagingConvenience.PreviewSurface(this UsdWasmSharp.Imaging.ExtractedMaterial! material) -> UsdWasmSharp.Imaging.PreviewSurfaceParameters?
 static UsdWasmSharp.Imaging.ImagingRuntime.Initialize() -> void
 static UsdWasmSharp.Imaging.ImagingRuntime.Initialize(UsdWasmSharp.Imaging.ImagingOptions! options) -> void
-static UsdWasmSharp.Imaging.ImagingRuntime.Initialize(string! wasmPath, string? moduleCachePath = null) -> void
 static UsdWasmSharp.Imaging.ImagingRuntime.IsInitialized.get -> bool
 static UsdWasmSharp.Imaging.ImagingRuntime.ModuleCacheFilePath.get -> string?
 static UsdWasmSharp.Imaging.ImagingRuntime.ModuleLoadMs.get -> long
