@@ -108,12 +108,23 @@ jobs:
             hashFiles('patches/**') }}${{ inputs.bust_cache }}
 
       - name: Build module
-        run: bash scripts/build-module.sh
+        run: |
+          set -o pipefail
+          bash scripts/build-module.sh 2>&1 | tee build-module.log
         env:
           EMSDK_DIR: ${{ github.workspace }}/.deps/emsdk
           OPENUSD_DIR: ${{ github.workspace }}/.deps/OpenUSD
           INSTALL_DIR: ${{ github.workspace }}/.deps/openusd-install
           OUT: ${{ github.workspace }}/native/usd_fullapi.wasm
+
+      # Logs need a login to read; on failure, mirror the tail of the
+      # build log into check annotations (readable via the API) so a
+      # failed run is diagnosable from outside.
+      - name: Surface build log on failure
+        if: failure()
+        run: |
+          tail -n 60 build-module.log | sed "s/%/%25/g" | cut -c1-230 | \
+            while IFS= read -r line; do printf "::error::%s\n" "$line"; done
 
       - name: Upload module artifact
         uses: actions/upload-artifact@v4
