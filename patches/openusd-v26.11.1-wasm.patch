@@ -17,6 +17,10 @@
 #     (-fwasm-exceptions -sWASM_LEGACY_EXCEPTIONS=0 -sSUPPORT_LONGJMP=wasm).
 #  2. pxr/base/trace/event.h: <type_traits> for std::aligned_storage,
 #     no longer pulled in transitively by the newer libc++.
+#  3. build_usd.py: -msimd128 in the wasm compileFlags (added
+#     2026-12-20; WASM SIMD is enabled by default in Wasmtime, and the
+#     measured effect was a small net gain -- see SIMD-ENABLE.md in the
+#     project records; the module now requires a SIMD-capable runtime).
 #
 # Apply from the OpenUSD checkout root:  git apply <this file>
 # scripts/build-module.sh does this idempotently.
@@ -33,7 +37,7 @@ index ea5e7aa..bb8d21f 100644
 +    # LOCAL PATCH (usd-wasm-spike): single-thread + new Wasm exceptions
 +    # so the module can be hosted by Wasmtime/WASI (no env.* JS imports,
 +    # no shared memory). See probe results.
-+    compileFlags = '--use-port=zlib -fwasm-exceptions -sWASM_LEGACY_EXCEPTIONS=0 -sSUPPORT_LONGJMP=wasm'
++    compileFlags = '--use-port=zlib -fwasm-exceptions -sWASM_LEGACY_EXCEPTIONS=0 -sSUPPORT_LONGJMP=wasm -msimd128'
 +    linkerFlags = '-fwasm-exceptions -sWASM_LEGACY_EXCEPTIONS=0 -sSUPPORT_LONGJMP=wasm'
  
      if buildTarget == TARGET_WASM64:

@@ -13,8 +13,8 @@ UsdWasmSharp is a typed C# layer over a single WebAssembly module
 containing OpenUSD v26.11.1, hosted via Wasmtime 50.0.1 on .NET 8.
 There are two independent halves:
 
-1. **The WASM module** (`native/usd_fullapi.wasm`, ~15.8 MB;
-   ~2.17 MB brotli-compressed for distribution) — built on Linux
+1. **The WASM module** (`native/usd_fullapi.wasm`, ~15.9 MB;
+   ~2.18 MB brotli-compressed for distribution) — built on Linux
    with Emscripten. The result is platform-independent.
 2. **The C# library + verification program** — builds and runs anywhere
    .NET 8 + Wasmtime run (Linux/Windows/macOS; only Linux x64 has
@@ -45,6 +45,21 @@ cold compile 14.9 s, attribute Get +11%; lib -Oz + shim -Oz =
 11.5 MB, attribute Get +27%. Cold compile floors at ~15-16 s
 regardless of module size, so first-run cache generation is the
 mitigation either way. The default above keeps steady-state speed.
+
+SIMD (current build, since 2026-12-20): the module is built with
+`-msimd128` (OpenUSD libs via the patch's `compileFlags`, the shim at
+link time). Current module: **15,900,369 bytes** (brotli-11:
+2,175,025 bytes), sha256
+`570b6a168f661ecf998a05e94131e3f7289806dd7bd4d6b2d2360f0ebf64c3b7`,
+12,869 generated exports. The module now **requires a SIMD-capable
+runtime**; Wasmtime enables WASM SIMD by default, so no host change
+is needed. Measured effect vs the identical non-SIMD build
+(interleaved A/B, median of 10 rounds, same machine): mesh-points
+processing on the chess set -10%, authoring and museum
+open+traverse -3%, bulk/traverse -1%, scalar micro-Get +2%, most
+other workloads within noise. Correctness re-verified in full
+(verification demo, 8 samples, full test suite incl. the 1,654-leaf
+pxr differential -- all passing).
 
 A rebuild is **not** guaranteed byte-identical (embedded paths and
 similar may differ); equivalence is judged by size/export count and,
@@ -105,7 +120,7 @@ That single command, in order:
    build script regenerates and overwrites it.
 5. Links `native/shim/shim_runtime.cpp` + `native/shim_generated.cpp`
    against the whole-archive `libusd_m.a` and `libtbb.a` with
-   `-Oz -fwasm-exceptions -sWASM_LEGACY_EXCEPTIONS=0
+   `-Oz -msimd128 -fwasm-exceptions -sWASM_LEGACY_EXCEPTIONS=0
    -sSUPPORT_LONGJMP=wasm --use-port=zlib -sSTANDALONE_WASM=1
    -sWASMFS=1 --no-entry -sALLOW_MEMORY_GROWTH=1
    -sSTACK_SIZE=8388608`, the hand-written export list, and
@@ -234,7 +249,7 @@ coverage is mentioned.
 ## What is / isn't verified
 
 Verified (baseline, Linux x64): the exact flag/patch sequence above
-produces a working 15.8 MB module; the demo passes cold and cached;
+produces a working 15.9 MB module; the demo passes cold and cached;
 coverage 181 classes, 8,850/9,335 methods (94.8%), 12,868 generated
 exports.
 

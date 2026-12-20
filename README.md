@@ -82,8 +82,8 @@ pxr との差分テスト・実 OSS アセット・エラー系・ファズ的
   `UsdRuntime.Initialize(wasmPath, dataDir, moduleCachePath)`。
   `dataDir` は WASI プリオープン（ゲスト `/data`）として
   `UsdStage.OpenWasi(relativePath)` から使えます。
-- **キャッシュ方針**: 初回実行時にモジュール（約15.8MB、
-  Brotli 圧縮で約2.17MB）をコンパイル（約16.5秒）し、
+- **キャッシュ方針**: 初回実行時にモジュール（約15.9MB、
+  Brotli 圧縮で約2.18MB）をコンパイル（約16.5秒）し、
   シリアライズ済みキャッシュ（約61.3MB）をユーザーキャッシュ
   ディレクトリに保存します。2回目以降の初期化は約90ms です
   （dataDir のミラー分を含む。ミラー代償は dataDir 総量に比例）。
@@ -102,7 +102,7 @@ pxr との差分テスト・実 OSS アセット・エラー系・ファズ的
   起動してください。
 - **配布形態**: ソースは GitHub リポジトリ
   [apras/UsdWasmSharp](https://github.com/apras/UsdWasmSharp)、
-  モジュール本体は GitHub Releases で配布します（Brotli 圧縮 約2.17MB + sha256）。
+  モジュール本体は GitHub Releases で配布します（Brotli 圧縮 約2.18MB + sha256）。
   モジュール本体は git 履歴に入れず、
   [`native/usd_fullapi.wasm.sha256`](native/usd_fullapi.wasm.sha256)
   にハッシュを記録しています。取得は
@@ -354,7 +354,7 @@ pythonnet ファサード比較では定常読み取りで全面優位でした
 |---|---|---|
 | API カバレッジ | 全 API（imaging/Hydra・ツール含む） | コア生成 94.8%（imaging/Hydra・MaterialX 無し） |
 | スレッド | TBB 並列合成・並列処理可 | 1ランタイムは単一スレッド（直列化）。独立作業は UsdRuntimePool でマルチインスタンス並列可 |
-| 配布 | プラットフォーム別ネイティブライブラリ＋プラグインツリー（実測 lib 約79MB / .so 65個） | 単一 .wasm 15.8MB（Brotli 約2.17MB）＋ Wasmtime NuGet |
+| 配布 | プラットフォーム別ネイティブライブラリ＋プラグインツリー（実測 lib 約79MB / .so 65個） | 単一 .wasm 15.9MB（Brotli 約2.18MB）＋ Wasmtime NuGet |
 | サンドボックス | プロセス内実行、フルファイルアクセス | WASM 内実行、アクセスは WASI プリオープンとバッファのみ |
 | 起動 | 即時 | 冷間約16.5秒 → キャッシュ後約90ms |
 | メモリ | ベンチ peak RSS 約62MB | after_init RSS 約112MiB、open_big 約118MiB、チェス bulk 後 約160MiB（予約上限既定32MiB/予約） |
@@ -416,7 +416,7 @@ delete the old cache file after upgrading when the engine
 configuration changes. Coverage: native full API incl.
 imaging/Hydra vs generated core 94.8% (no imaging/MaterialX).
 Deployment: per-platform native libs + plugin tree (~79 MB,
-65 .so measured) vs a single 15.8 MB .wasm (~2.17 MB brotli) +
+65 .so measured) vs a single 15.9 MB .wasm (~2.18 MB brotli) +
 Wasmtime NuGet. Sandbox: native runs in-process with full
 filesystem access; WASM confines access to the WASI preopen and
 host-passed buffers. External references outside the data
@@ -489,7 +489,7 @@ sandbox safety, and a typed C# API.
 - `timecode` / `timecode[]` 値の codec に既知の劣化があります
   （読みは `UsdUnknownValue("GfTimeCode")`、`timecode[]` の Set は
   false。最適化前からの既存問題）。
-- モジュール約15.8MB（Brotli 約2.17MB）、冷間コンパイル約16.5秒、
+- モジュール約15.9MB（Brotli 約2.18MB）、冷間コンパイル約16.5秒、
   キャッシュ約61.3MB。代替構成: OpenUSD 本体 -Os で13.1MB
   （冷間14.9秒、属性Get +11%）、本体 -Oz で11.5MB（属性Get +27%）。
 - 動作確認済みは現時点で **Linux x64 のみ**です。Windows / macOS は

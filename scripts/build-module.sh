@@ -163,7 +163,10 @@ else
 fi
 
 # ----------------------------------------------------------------- link
-# Flags are exactly those of the baseline build. The --wrap,mmap/
+# Flags are exactly those of the baseline build, plus -msimd128
+# (added 2026-12-20; the OpenUSD libs get it via the patch's
+# compileFlags, the shim here -- the module requires a SIMD-capable
+# runtime, which Wasmtime enables by default). The --wrap,mmap/
 # munmap/mprotect flags are REQUIRED for the virtual-memory reserve
 # cap (SdfPath node pools): without them the memory fix silently
 # does nothing and RSS returns to ~710 MB. The generated exports
@@ -173,6 +176,7 @@ log "linking $OUT"
 time em++ "$REPO_ROOT/native/shim/shim_runtime.cpp" \
           "$REPO_ROOT/native/shim_generated.cpp" \
   -Oz -std=c++17 -ferror-limit=0 \
+  -msimd128 \
   -I "$REPO_ROOT/native/shim" -I "$REPO_ROOT/native" \
   -I "$INSTALL_DIR/include" \
   -fwasm-exceptions -sWASM_LEGACY_EXCEPTIONS=0 -sSUPPORT_LONGJMP=wasm \
