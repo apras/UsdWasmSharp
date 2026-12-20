@@ -14,7 +14,7 @@ containing OpenUSD v26.11.1, hosted via Wasmtime 51.0.2 on .NET 8.
 There are two independent halves:
 
 1. **The WASM module** (`native/usd_fullapi.wasm`, ~15.9 MB;
-   ~2.18 MB brotli-compressed for distribution) — built on Linux
+   ~2.17 MB brotli-compressed for distribution) — built on Linux
    with Emscripten. The result is platform-independent.
 2. **The C# library + verification program** — builds and runs anywhere
    .NET 8 + Wasmtime run (Linux/Windows/macOS; only Linux x64 has
@@ -213,7 +213,7 @@ coverage is mentioned.
 ## Imaging module (optional)
 
 `scripts/build-imaging-module.sh` builds the separate imaging module
-`native/usd_imaging.wasm` (14,179,350 bytes; brotli-11: 2,335,291 bytes). The core module and its
+`native/usd_imaging.wasm` (14,177,192 bytes; brotli-11: 2,335,624 bytes). The core module and its
 build are untouched. Differences from the core build:
 
 - `build_usd.py` refuses imaging for the wasm target, so the script

@@ -25,6 +25,49 @@ A new OpenUSD version means a new minor version here, regenerated
 bindings (`scripts/generate-bindings.sh`), a reviewed patch under
 `patches/`, and an updated row above and in README.
 
+## Version stamp set
+
+Version and size figures are recorded in more places than the
+version table. This is the complete set: when any source of truth
+changes (a version bump, a module rebuild), **every** row below
+must be updated, and `bash scripts/check-version-stamps.sh` must
+pass. (Added after a 2026-12-20 audit found the set itself had
+never been enumerated, and several stamps had silently gone stale.)
+
+Sources of truth:
+
+- **Wasmtime version** — `src/UsdWasmSharp/UsdWasmSharp.csproj`
+  (Wasmtime `PackageReference`)
+- **Library version / target frameworks** — same csproj
+  (`<Version>`, `<TargetFrameworks>`)
+- **Module sizes and hashes** — the module files themselves
+  (`native/usd_fullapi.wasm`, `native/usd_imaging.wasm`) and the
+  committed `native/*.wasm.sha256` files
+
+| # | Location | Stamp |
+|---|---|---|
+| 1 | `src/UsdWasmSharp/UsdWasmSharp.csproj` | Wasmtime pin (source of truth), `<Version>`, `<TargetFrameworks>` |
+| 2 | `src/UsdWasmSharp.Imaging/UsdWasmSharp.Imaging.csproj` | Wasmtime pin (must equal #1) |
+| 3 | `.github/workflows/ci.yml` | `WASMTIME_VERSION` env + header comment |
+| 4 | `README.md` | バージョン対応 table (Wasmtime, .NET); 基準モジュール size; Imaging section size + brotli; brotli approximations (約2.17MB / ~2.17 MB) |
+| 5 | `BUILDING.md` | Intro line + pinned-versions table (Wasmtime); Imaging module section (size + brotli); intro brotli approximation |
+| 6 | `docs/RELEASING.md` | Version correspondence table (all five columns) |
+| 7 | `docs/third-party-inventory.md` | Wasmtime mentions (3 places, incl. the csproj path reference) |
+| 8 | `NOTICE` | Wasmtime version, runtime-dependency section |
+| 9 | `scripts/fetch-module.sh` / `.ps1`, `scripts/fetch-imaging-module.sh` / `.ps1` | Default release version (`v<Version>`) |
+| 10 | `native/usd_fullapi.wasm.sha256`, `native/usd_imaging.wasm.sha256` | Recorded module hashes (written by the build scripts) |
+| 11 | `samples-godot/README.md` | Wasmtime version required for the Android path (functional requirement, not just a pin) |
+
+Not stamps — do **not** "fix" these when versions move:
+
+- Dated build records in `BUILDING.md` (the baseline and SIMD
+  build entries, with their own sizes and hashes): history.
+- The 0.1.0 example figures in the release steps above: history.
+- `samples-godot/README.md`'s note that Wasmtime 50.0.1 aborted
+  during initialization on Android: a fact about that version.
+- The Wasmtime **CLI** version in `docs/third-party-inventory.md`:
+  a separate spike tool, not the NuGet pin.
+
 ## Cutting a release
 
 1. **Build the module** from a clean checkout:
@@ -39,8 +82,9 @@ bindings (`scripts/generate-bindings.sh`), a reviewed patch under
    must PASS, live handles 0.
 3. **Update the recorded hash**: `scripts/build-module.sh` writes
    `native/usd_fullapi.wasm.sha256` next to the module; make sure the
-   committed copy matches the module being released, and update the
-   size/hash figures in README.md / BUILDING.md if they changed.
+   committed copy matches the module being released, and update
+   every size/hash stamp in the "Version stamp set" below, then
+   run `bash scripts/check-version-stamps.sh` (must pass).
 4. **Compress**: brotli quality 11.
    - `brotli -q 11 -o usd_fullapi.wasm.br native/usd_fullapi.wasm`, or
    - `python3 -c "import brotli; open('usd_fullapi.wasm.br','wb').write(brotli.compress(open('native/usd_fullapi.wasm','rb').read(), quality=11))"`

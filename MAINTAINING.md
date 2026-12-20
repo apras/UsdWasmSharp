@@ -8,8 +8,9 @@ issue 対応・バージョン追随の範囲は未確定です。
 1. OpenUSD 新版: `patches/` のローカルパッチが当たるか確認 →
    WASM ビルド → `tools/gen_fullapi.py` で再生成 →
    カバレッジ差分（`docs/coverage.json`）確認 → 検証デモ →
-   チェックサム・ベンチ再計測 → README のバージョン対応表と
-   モジュール SHA-256 を更新。
+   チェックサム・ベンチ再計測 → バージョン刻印集合
+   （docs/RELEASING.md の "Version stamp set"）を全て更新し、
+   `scripts/check-version-stamps.sh` で全一致を確認。
    新しい型パターンでカバレッジが落ちる可能性と、意味的変更の
    再検証が必要（他バージョンでの実証は未実施）。
 2. Wasmtime 新版: NuGet 参照を更新 → キャッシュ互換性は
@@ -22,6 +23,7 @@ issue 対応・バージョン追随の範囲は未確定です。
 
 - [ ] 検証デモ全 PASS（Linux、可能なら Windows/macOS CI）
 - [ ] モジュール SHA-256 とサイズを README / リリースノートに記録
+- [ ] `scripts/check-version-stamps.sh` が全一致で PASS
 - [ ] NOTICE / licenses/ が同梱コンポーネントと一致
 - [ ] 個人パス・秘密情報の混入 grep
 - [ ] 制限事項・検証範囲の記述が現状と一致

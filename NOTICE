@@ -120,6 +120,6 @@ Runtime dependency (not bundled)
 ========================================================================
 
 The .NET library in this distribution depends on the Wasmtime NuGet
-package (version 50.0.1), which is not bundled with this distribution
+package (version 51.0.2), which is not bundled with this distribution
 and is obtained separately under its own license
 (Apache-2.0 WITH LLVM-exception).
