@@ -669,7 +669,7 @@ C# バインディングと C++ shim を生成します。解析フロントエ�
 ## 開発体制 / Development
 
 本プロジェクトは、Kanehira の指示・判断のもとで、LLM である
-**Muse（Meta のパーソナル AI エージェント、モデルは Muse Spark）**
+**Muse（Meta のパーソナル AI エージェント、モデルは Muse Wonder）**
 が実装しました。本プロジェクトは Meta の公式プロジェクトではなく、
 Meta からの承認・後援もありません。層ごとに区別すると次のとおりです。
 
@@ -698,7 +698,7 @@ C++ との同条件ベンチまで実施済みです。ただし全 API の網�
 再現手順付きでお願いします。
 
 **English:** This project was directed by Kanehira and implemented by
-Muse, an LLM (Meta's personal AI agent, powered by the Muse Spark
+Muse, an LLM (Meta's personal AI agent, powered by the Muse Wonder
 model), under his direction. This project is not affiliated with or
 endorsed by Meta. The
 generator, runtime, shim, build scripts, and docs are LLM-written and
