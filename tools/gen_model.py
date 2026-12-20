@@ -114,6 +114,21 @@ class JsonDecl:
         return self._node["spelling"]
 
     @property
+    def enumerators(self) -> list[SimpleNamespace] | None:
+        """Enumerator views (spelling + enum_value) for enum decls.
+
+        None when the model carries no member list for this decl
+        (non-enum declarations, or an extractor that predates member
+        emission); an empty list means an enum with no enumerators.
+        """
+        members = self._node.get("members")
+        if members is None:
+            return None
+        return [SimpleNamespace(spelling=m["name"],
+                                enum_value=m["value"])
+                for m in members]
+
+    @property
     def underlying_typedef_type(self) -> JsonType:
         """The type a typedef/alias refers to."""
         return JsonType(self._node.get("underlying"), self._model)

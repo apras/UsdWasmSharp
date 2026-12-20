@@ -311,7 +311,7 @@ internal static class Differential
             Program.Check("schemas", "SetScale",
                 common.SetScale(new Vec3f(2, 3, 4)));
             common.GetXformVectors(out Vec3d t, out Vec3f r, out Vec3f s,
-                out Vec3f _, out int _, UsdTimeCode.Default);
+                out Vec3f _, out UsdGeomXformCommonAPIRotationOrder _, UsdTimeCode.Default);
             xformObs["translate"] = Program.Canon(t);
             xformObs["rotate"] = Program.Canon(r);
             xformObs["scale"] = Program.Canon(s);
@@ -351,8 +351,8 @@ internal static class Differential
                 matOut.ConnectToSource(surfaceOut));
             bool has = matOut.GetConnectedSource(
                 out UsdShadeConnectableAPI src, out string srcName,
-                out int srcType);
-            shade["materialSurface"] = SourceObs(has, src, srcName, srcType);
+                out UsdShadeAttributeType srcType);
+            shade["materialSurface"] = SourceObs(has, src, srcName, (int)srcType);
 
             SetAndObs(tex.CreateIdAttr(), new UsdToken("UsdUVTexture"));
             using var float3Type = SdfValueTypeName.FromToken("float3");
@@ -363,9 +363,9 @@ internal static class Differential
                 specular.ConnectToSource(texOut));
             bool has2 = specular.GetConnectedSource(
                 out UsdShadeConnectableAPI src2, out string srcName2,
-                out int srcType2);
+                out UsdShadeAttributeType srcType2);
             shade["inputConnection"] =
-                SourceObs(has2, src2, srcName2, srcType2);
+                SourceObs(has2, src2, srcName2, (int)srcType2);
 
             // Material binding (direct checks; not in oracle schema).
             using var cubePrim = stage.GetPrimAtPath("/Schemas/Cube");
@@ -743,7 +743,7 @@ internal static class Differential
     {
         var obs = D();
         using var stage = UsdStage.CreateInMemory();
-        stage.SetInterpolationType(1); // UsdInterpolationTypeLinear=1
+        stage.SetInterpolationType(UsdInterpolationType.UsdInterpolationTypeLinear);
         stage.SetStartTimeCode(0);
         stage.SetEndTimeCode(20);
         stage.SetTimeCodesPerSecond(24);
@@ -756,7 +756,9 @@ internal static class Differential
         tokenAttr.Set(new UsdToken("a"), new UsdTimeCode(0));
         tokenAttr.Set(new UsdToken("b"), new UsdTimeCode(10));
 
-        obs["interpolation"] = stage.GetInterpolationType() == 1
+        obs["interpolation"] =
+            stage.GetInterpolationType()
+                == UsdInterpolationType.UsdInterpolationTypeLinear
             ? "linear" : "held";
         var values = D();
         foreach (double t in new[] { -5.0, 0, 5, 10, 15, 20, 25 })
@@ -781,7 +783,7 @@ internal static class Differential
         Program.Check("time", "held interpolation at 5 == 0",
             attr.Get(out object? hv, new UsdTimeCode(5)) &&
             Convert.ToDouble(hv) == 0.0);
-        stage.SetInterpolationType(1);
+        stage.SetInterpolationType(UsdInterpolationType.UsdInterpolationTypeLinear);
         Program.Obs["time"] = obs;
     }
 

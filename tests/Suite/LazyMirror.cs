@@ -71,7 +71,7 @@ internal static class LazyMirror
                   "SyncDirectory copies files the init manifest left out",
                   $"copied={altFiles}");
 
-            using (var stage = UsdStage.Open("/data/root.usda", 1))
+            using (var stage = UsdStage.Open("/data/root.usda", UsdStageInitialLoadSet.LoadNone))
             {
                 Check(PrimPaths(stage).SetEquals(SkeletonPaths),
                       "LoadNone opens the skeleton from the init set only");
@@ -80,7 +80,7 @@ internal static class LazyMirror
                 // is composed. (IsLoaded() is not the observable here:
                 // it reports the stage's load state, and a payload that
                 // failed to open still reads as loaded — content is.)
-                using (var miss = stage.Load("/Root/Thing", 0))
+                using (var miss = stage.Load("/Root/Thing", UsdLoadPolicy.UsdLoadWithDescendants))
                     Check(miss.IsValid(),
                           "Load with unmirrored payload returns the prim, no throw");
                 Check(ReadDouble(stage, "/Root/Thing", "myVal") == null,
@@ -103,7 +103,7 @@ internal static class LazyMirror
                 // a bare Load retry does NOT revisit the file...
                 Check(UsdRuntime.SyncFile("sub/payload.usda") == 0,
                       "SyncFile copies one payload file");
-                using (var retry = stage.Load("/Root/Thing", 0))
+                using (var retry = stage.Load("/Root/Thing", UsdLoadPolicy.UsdLoadWithDescendants))
                     Check(retry.IsValid(),
                           "bare Load retry returns the prim");
                 Check(!PrimPaths(stage).Contains("/Root/Thing/Cube") &&
@@ -111,7 +111,7 @@ internal static class LazyMirror
                       "bare Load retry after SyncFile still composes nothing (cached miss)");
                 // ...until an Unload clears the cached miss.
                 stage.Unload("/Root/Thing");
-                using (var thing = stage.Load("/Root/Thing", 0))
+                using (var thing = stage.Load("/Root/Thing", UsdLoadPolicy.UsdLoadWithDescendants))
                     Check(thing.IsLoaded(),
                           "Unload -> Load loads the copied-in payload");
                 Check(PrimPaths(stage).Contains("/Root/Thing/Cube"),
@@ -148,12 +148,12 @@ internal static class LazyMirror
             void Check(bool cond, string label, string detail = "") =>
                 Program.Check(area, label, cond, detail);
 
-            using (var stage = UsdStage.Open("/data/root.usda", 1))
+            using (var stage = UsdStage.Open("/data/root.usda", UsdStageInitialLoadSet.LoadNone))
             {
                 Check(PrimPaths(stage).SetEquals(SkeletonPaths),
                       "LoadNone opens the skeleton from the options init set");
 
-                using (var miss = stage.Load("/Root/Thing", 0))
+                using (var miss = stage.Load("/Root/Thing", UsdLoadPolicy.UsdLoadWithDescendants))
                     Check(miss.IsValid() &&
                           ReadDouble(stage, "/Root/Thing", "myVal") == null,
                           "Load with unmirrored payload composes nothing, no throw");
@@ -171,7 +171,7 @@ internal static class LazyMirror
                       "SyncDataDir writes nothing before any edit");
                 string hostPayload =
                     Path.Combine(dataDir, "sub", "payload.usda");
-                using (var pstage = UsdStage.Open("/data/sub/payload.usda", 0))
+                using (var pstage = UsdStage.Open("/data/sub/payload.usda", UsdStageInitialLoadSet.LoadAll))
                 {
                     using var prim = pstage.GetPrimAtPath("/Payload");
                     using var attr = prim.GetAttribute("myVal");
@@ -213,9 +213,9 @@ internal static class LazyMirror
             void Check(bool cond, string label, string detail = "") =>
                 Program.Check(area, label, cond, detail);
 
-            using (var stage = UsdStage.Open("/data/root.usda", 1))
+            using (var stage = UsdStage.Open("/data/root.usda", UsdStageInitialLoadSet.LoadNone))
             {
-                using var thing = stage.Load("/Root/Thing", 0);
+                using var thing = stage.Load("/Root/Thing", UsdLoadPolicy.UsdLoadWithDescendants);
                 Check(thing.IsLoaded(),
                       "default init mirror: payload loads with no Sync calls");
                 Check(PrimPaths(stage).Contains("/Root/Thing/Cube"),
@@ -257,7 +257,7 @@ internal static class LazyMirror
             // unusable — its first real use throws UsdException.
             // (The library's pre-existing failed-open behavior,
             // unchanged by lazy mirroring.)
-            using (var dead = UsdStage.Open("/data/root.usda", 1))
+            using (var dead = UsdStage.Open("/data/root.usda", UsdStageInitialLoadSet.LoadNone))
                 Program.CheckThrows<UsdException>(area,
                     "Open of an unmirrored file yields an unusable stage",
                     () =>
@@ -268,11 +268,11 @@ internal static class LazyMirror
 
             Check(UsdRuntime.SyncFile("root.usda") == 0,
                   "SyncFile brings the root layer in");
-            using (var stage = UsdStage.Open("/data/root.usda", 1))
+            using (var stage = UsdStage.Open("/data/root.usda", UsdStageInitialLoadSet.LoadNone))
             {
                 Check(PrimPaths(stage).SetEquals(SkeletonPaths),
                       "stage opens after SyncFile");
-                using var miss = stage.Load("/Root/Thing", 0);
+                using var miss = stage.Load("/Root/Thing", UsdLoadPolicy.UsdLoadWithDescendants);
                 Check(miss.IsValid() &&
                       ReadDouble(stage, "/Root/Thing", "myVal") == null,
                       "payload still unmirrored composes nothing");

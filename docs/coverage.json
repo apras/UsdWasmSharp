@@ -1069,5 +1069,33 @@
   "SdfVariantSpec": "SdfVariantSpecHandle",
   "UsdSkelAnimMapper": "UsdSkelAnimMapperRefPtr",
   "UsdStage": "UsdStageRefPtr"
+ },
+ "enums": {
+  "SdfNamespaceEditDetail::Result": "SdfNamespaceEditDetailResult",
+  "SdfPathExpression::Op": "SdfPathExpressionOp",
+  "SdfPermission": "SdfPermission",
+  "SdfPredicateExpression::Op": "SdfPredicateExpressionOp",
+  "SdfPredicateFunctionResult::Constancy": "SdfPredicateFunctionResultConstancy",
+  "SdfSpecType": "SdfSpecType",
+  "SdfSpecifier": "SdfSpecifier",
+  "SdfVariability": "SdfVariability",
+  "UsdGeomPointInstancer::MaskApplication": "UsdGeomPointInstancerMaskApplication",
+  "UsdGeomPointInstancer::ProtoXformInclusion": "UsdGeomPointInstancerProtoXformInclusion",
+  "UsdGeomXformCommonAPI::OpFlags": "UsdGeomXformCommonAPIOpFlags",
+  "UsdGeomXformCommonAPI::RotationOrder": "UsdGeomXformCommonAPIRotationOrder",
+  "UsdGeomXformOp::Precision": "UsdGeomXformOpPrecision",
+  "UsdGeomXformOp::Type": "UsdGeomXformOpType",
+  "UsdInterpolationType": "UsdInterpolationType",
+  "UsdListPosition": "UsdListPosition",
+  "UsdLoadPolicy": "UsdLoadPolicy",
+  "UsdLuxLightListAPI::ComputeMode": "UsdLuxLightListAPIComputeMode",
+  "UsdLuxListAPI::ComputeMode": "UsdLuxListAPIComputeMode",
+  "UsdModelAPI::KindValidation": "UsdModelAPIKindValidation",
+  "UsdResolveInfoSource": "UsdResolveInfoSource",
+  "UsdSchemaKind": "UsdSchemaKind",
+  "UsdSchemaRegistry::VersionPolicy": "UsdSchemaRegistryVersionPolicy",
+  "UsdShadeAttributeType": "UsdShadeAttributeType",
+  "UsdStage::InitialLoadSet": "UsdStageInitialLoadSet",
+  "UsdStageLoadRules::Rule": "UsdStageLoadRulesRule"
  }
 }

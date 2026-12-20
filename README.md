@@ -79,8 +79,9 @@ pxr との差分テスト・実 OSS アセット・エラー系・ファズ的
   `runtimes/any/native/` 配下 → カレントディレクトリ → 親方向への探索。
   見つからない場合は探索したパス一覧を含む例外を投げます。
 - 明示指定も可能です:
-  `UsdRuntime.Initialize(wasmPath, dataDir, moduleCachePath)`。
-  `dataDir` は WASI プリオープン（ゲスト `/data`）として
+  `UsdRuntime.Initialize(new UsdOptions { WasmPath = ..., `
+  `DataDirectory = ..., ModuleCachePath = ... })`。
+  `DataDirectory` は WASI プリオープン（ゲスト `/data`）として
   `UsdStage.OpenWasi(relativePath)` から使えます。
 - **キャッシュ方針**: 初回実行時にモジュール（約15.9MB、
   Brotli 圧縮で約2.18MB）をコンパイル（約16.5秒）し、
@@ -611,8 +612,17 @@ sandbox safety, and a typed C# API.
   181 / 8,247 unique (class, method) pairs = **2.19%**
   （クラス 38/181）。代表操作の意味論一致は強く保証できますが、
   8,850メソッドの大半（特にスキーマ属性対）は未実行です。
-- enum は C# enum でなく `int`。`TfToken` / `SdfPath` の引数・
-  戻り値は `string`（VtValue 内では `UsdToken` / `SdfPath` struct）。
+- enum は対応する C# enum 型として生成されます（26種:
+  `UsdStageInitialLoadSet`、`SdfVariability`、`UsdListPosition`
+  など。ワイヤ形式は従来どおり整数のまま）。`TfToken` /
+  `SdfPath` の引数・戻り値は `string`（VtValue 内では
+  `UsdToken` / `SdfPath` struct）。
+- 生成 API のパス引数（`UsdStage.Open(string)` など）は
+  **ホストのファイルパスではなくゲスト内のパス**です。
+  ホストのファイルを開くには `UsdOptions.DataDirectory` 配下に
+  置き、`UsdStage.OpenWasi("data/...")`（DataDirectory からの
+  相対）か `UsdStage.Open("/data/...")`（ゲスト絶対パス）を
+  使ってください。
 - callback / listener、`TfType`、stream、span、proxy/view/iterator 系は
   生成対象外です（内訳は coverage.json）。
 - オブジェクト同一性: 同じ実体でも経路が違えば別ハンドル/別ラッパーに
@@ -685,8 +695,12 @@ sandbox safety, and a typed C# API.
   CI マトリクスで確認するまで「クロスプラットフォーム」とは言いません。
 - OpenUSD 本体オブジェクトは内部 `-pthread` コンパイルのまま
   単一スレッドリンク/ホストで動作確認しています。
-- WASM の `long` は32bitのため、C# `long`（64bit）との変換で
-  切り捨てが起こり得ます（USD API の long 引数は稀）。
+- WASM の `long` は32bitのため、C++ `long` を取る API では
+  C# `long`（64bit）との変換で切り捨てが起こり得ますが、
+  現行の生成対象181クラスのメソッド署名に C++ `long` /
+  `unsigned long` を取るものは **0件** です（抽出モデルから
+  列挙・確認済み、2026-12-20）。将来の OpenUSD で追加された
+  場合はこの限りではありません。
 
 ## セキュリティ上の利点
 
@@ -710,7 +724,7 @@ WASI プリオープンで明示したディレクトリと、ホストから渡
 > （50.0.1 は Android 上で初期化中にネイティブ abort することを実測。
 > 条件の詳細は `samples-godot/README.md` を参照）。
 
-基準モジュール: `usd_fullapi.wasm` 15,842,233 bytes
+基準モジュール: `usd_fullapi.wasm` 15,902,119 bytes
 （OpenUSD 本体 -O3 + shim -Oz リンク）、
 SHA-256 は [`native/usd_fullapi.wasm.sha256`](native/usd_fullapi.wasm.sha256)
 を参照。

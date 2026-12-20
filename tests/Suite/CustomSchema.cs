@@ -85,14 +85,14 @@ internal static class CustomSchema
         Check(UsdSchemaRegistry.IsAppliedAPISchema("MyTaggingAPI")
                   == expectReg,
               $"IsAppliedAPISchema(\"MyTaggingAPI\") == {expectReg}");
-        int kind = UsdSchemaRegistry.GetSchemaKind("MyWidget");
-        Check((kind != 0) == expectReg,
-              "GetSchemaKind(\"MyWidget\") non-zero iff registered",
+        var kind = UsdSchemaRegistry.GetSchemaKind("MyWidget");
+        Check((kind != UsdSchemaKind.Invalid) == expectReg,
+              "GetSchemaKind(\"MyWidget\") non-Invalid iff registered",
               $"raw={kind}");
         if (expectReg)
-            Check(kind == 3,
-                  "GetSchemaKind(\"MyWidget\") == 3 (ConcreteTyped, " +
-                  "matches native)", $"raw={kind}");
+            Check(kind == UsdSchemaKind.ConcreteTyped,
+                  "GetSchemaKind(\"MyWidget\") == ConcreteTyped " +
+                  "(matches native)", $"raw={kind}");
 
         // ------------------------------------------------ authoring
         using (var stage = UsdStage.CreateInMemory())

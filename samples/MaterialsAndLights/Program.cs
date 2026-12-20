@@ -45,7 +45,7 @@ return SampleHost.Run("MaterialsAndLights", args, () =>
                      "specularColor connect to texture");
     bool hasSpecular = specular.GetConnectedSource(
         out UsdShadeConnectableAPI specularSource,
-        out string specularName, out int specularType);
+        out string specularName, out UsdShadeAttributeType specularType);
     using (specularSource)
     {
         SampleCheck.That(hasSpecular, "specularColor has source");
@@ -54,7 +54,7 @@ return SampleHost.Run("MaterialsAndLights", args, () =>
                           "specular source prim");
         SampleCheck.Equal("rgb", specularName, "specular source name");
         // UsdShadeAttributeType: Input=1, Output=2 (enum は int で返る)
-        SampleCheck.Equal(2, specularType, "specular source type is Output");
+        SampleCheck.Equal(UsdShadeAttributeType.Output, specularType, "specular source type is Output");
     }
 
     // Material の surface 出力を Shader へつなぐ。
@@ -65,7 +65,7 @@ return SampleHost.Run("MaterialsAndLights", args, () =>
                      "material surface connect");
     bool hasSurface = materialSurface.GetConnectedSource(
         out UsdShadeConnectableAPI surfaceSource,
-        out string surfaceName, out int surfaceType);
+        out string surfaceName, out UsdShadeAttributeType surfaceType);
     using (surfaceSource)
     {
         SampleCheck.That(hasSurface, "material surface has source");
@@ -73,7 +73,7 @@ return SampleHost.Run("MaterialsAndLights", args, () =>
         SampleCheck.Equal("/World/Mat/Shader", sourcePrim.GetPath(),
                           "surface source prim");
         SampleCheck.Equal("surface", surfaceName, "surface source name");
-        SampleCheck.Equal(2, surfaceType, "surface source type is Output");
+        SampleCheck.Equal(UsdShadeAttributeType.Output, surfaceType, "surface source type is Output");
     }
 
     // Cube へマテリアルを割り当て、解決結果を読み戻す。

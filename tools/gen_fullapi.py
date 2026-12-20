@@ -69,6 +69,12 @@ STORAGE: dict[str, str] = {}  # cpp class -> canonical storage spelling
 DECODE_SPECS: dict[str, str] = {}  # cpp type spelling -> impl template
 COVERAGE: Counter = Counter()
 EXCLUDED: Counter = Counter()
+# C++ enum (qualified spelling) -> {"cs": C# enum name,
+# "members": [(enumerator spelling, value), ...]} for every enum
+# that classify() decided to surface as a real C# enum. The wire
+# format stays the raw integer; only the C# surface is typed.
+ENUM_DEFS: dict[str, dict[str, Any]] = {}
+ENUM_CS_NAMES: dict[str, str] = {}  # C# enum name -> C++ spelling
 
 # A classify() result: keys cs, kind, cpp, plus kind-specific entries
 # (wr/rd writer/reader names, elem/key/val sub-infos, cls for handles).
@@ -797,6 +803,88 @@ def _classify_template(s: str, bn: str, depth: int) -> tuple[bool, Info | None]:
     return False, None
 
 
+def _enum_members(decl: Any) -> list[tuple[str, int]] | None:
+    """Enumerator (name, value) pairs for an enum declaration.
+
+    Works with both front-ends: the ClangSharp model exposes
+    decl.enumerators; a cindex decl is walked via get_children().
+    None when no member list is available.
+    """
+    enumerators = getattr(decl, "enumerators", None)
+    if enumerators is not None:
+        return [(e.spelling, int(e.enum_value)) for e in enumerators]
+    get_children = getattr(decl, "get_children", None)
+    if get_children is None:
+        return None
+    out = []
+    for child in get_children():
+        if child.kind == CursorKind.ENUM_CONSTANT_DECL:
+            out.append((child.spelling, int(child.enum_value)))
+    return out
+
+
+def _register_enum(decl: Any, cpp: str, parent: Any) -> str | None:
+    """Register a C# enum for a C++ enum decl; return its C# name.
+
+    The C# name is the decl spelling, prefixed with the parent
+    class name for class-scoped enums (UsdStage::InitialLoadSet ->
+    UsdStageInitialLoadSet). Returns None (caller keeps the plain
+    int mapping) when the enumerators are unavailable or the C#
+    name is already taken by a different enum.
+    """
+    if cpp in ENUM_DEFS:
+        return ENUM_DEFS[cpp]["cs"]
+    members = _enum_members(decl)
+    if not members:
+        return None
+    if parent is not None and parent.kind in (
+            CursorKind.CLASS_DECL, CursorKind.STRUCT_DECL):
+        cs = f"{parent.spelling}{decl.spelling}"
+    else:
+        cs = decl.spelling
+    if ENUM_CS_NAMES.get(cs, cpp) != cpp:
+        return None
+    ENUM_DEFS[cpp] = {"cs": cs, "members": members}
+    ENUM_CS_NAMES[cs] = cpp
+    return cs
+
+
+def _emit_enum(cpp: str) -> str:
+    """Render one registered C# enum definition."""
+    info = ENUM_DEFS[cpp]
+    values = [v for _n, v in info["members"]]
+    underlying = "int" if all(-2**31 <= v < 2**31 for v in values) \
+        else "long"
+    summary = (f"/// <summary>Typed form of the C++ enum {cpp}; "
+               "values match the C++ enumerators exactly.</summary>")
+    lines = [summary, f"public enum {info['cs']} : {underlying}", "{"]
+    for name, value in info["members"]:
+        member = f"@{name}" if name in CS_KEYWORDS else name
+        lines.append(f"    {member} = {value},")
+    lines.append("}")
+    return "\n".join(lines)
+
+
+def _classify_enum(s: str, ctype: Any) -> Info:
+    """Classify an enum type: typed C# enum when registerable.
+
+    Falls back to the plain int mapping when the enumerators are
+    unavailable or the C# name is taken (see _register_enum).
+    """
+    decl = ctype.get_declaration()
+    parent = decl.semantic_parent if decl else None
+    if parent is not None and parent.kind in (
+            CursorKind.CLASS_DECL, CursorKind.STRUCT_DECL):
+        cpp = f"{parent.spelling}::{decl.spelling}"
+    else:
+        cpp = s
+    cs_enum = _register_enum(decl, cpp, parent) if decl else None
+    if cs_enum is not None:
+        return {"cs": cs_enum, "kind": "enum", "cpp": cpp,
+                "csenum": cs_enum}
+    return {"cs": "int", "kind": "enum", "cpp": cpp}
+
+
 def classify_spelling(spelling: str, ctype: Any = None,
                       depth: int = 0) -> Info | None:
     """Classify a type spelling into a marshalling info dict, or None."""
@@ -832,14 +920,7 @@ def classify_spelling(spelling: str, ctype: Any = None,
     bn = base_name(s)
 
     if ctype is not None and is_enum(ctype):
-        decl = ctype.get_declaration()
-        parent = decl.semantic_parent if decl else None
-        if parent is not None and parent.kind in (
-                CursorKind.CLASS_DECL, CursorKind.STRUCT_DECL):
-            cpp = f"{parent.spelling}::{decl.spelling}"
-        else:
-            cpp = s
-        return {"cs": "int", "kind": "enum", "cpp": cpp}
+        return _classify_enum(s, ctype)
     if bn in SCALARS and "<" not in s:
         cs, cpp, wr, rd = SCALARS[bn]
         return {"cs": cs, "kind": "scalar", "cpp": cpp, "wr": wr, "rd": rd}
@@ -989,6 +1070,8 @@ def cs_write(info: Info, var: str, depth: int = 0) -> str:
              "timecode", "gf"):
         return f"__w.{info['wr']}({var})"
     if k == "enum":
+        if "csenum" in info:
+            return f"__w.WriteLong((long){var})"
         return f"__w.WriteLong({var})"
     if k == "value":
         return f"__w.WriteValue({var})"
@@ -1024,6 +1107,8 @@ def cs_read(info: Info, depth: int = 0) -> str:
              "timecode", "gf"):
         return f"__r.{info['rd']}()"
     if k == "enum":
+        if "csenum" in info:
+            return f"({info['csenum']})__r.ReadInt()"
         return "__r.ReadInt()"
     if k == "value":
         return "__r.ReadValue()"
@@ -1697,6 +1782,11 @@ def _write_outputs(shim_parts: list[str], cs_parts: list[str],
                 "// Typed C# wrappers for OpenUSD C++ API (WASM-backed).\n"
                 "namespace UsdWasmSharp;\n\n")
         f.write("\n".join(cs_parts))
+        if ENUM_DEFS:
+            f.write("\n\n// ---- typed enums for USD C++ enum types "
+                    "(wire format stays the raw integer) ----\n")
+            f.write("\n\n".join(_emit_enum(cpp)
+                                  for cpp in sorted(ENUM_DEFS)))
 
     coverage = {
         "classes": len(TARGETS),
@@ -1708,6 +1798,7 @@ def _write_outputs(shim_parts: list[str], cs_parts: list[str],
         "per_class": per_class,
         "storage": {c: STORAGE[c] for c in sorted(STORAGE)
                     if STORAGE[c] != c},
+        "enums": {cpp: ENUM_DEFS[cpp]["cs"] for cpp in sorted(ENUM_DEFS)},
     }
     with open(os.path.join(OUT_DIR, "coverage.json"), "w",
               encoding="utf-8") as f:

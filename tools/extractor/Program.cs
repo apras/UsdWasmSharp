@@ -32,6 +32,8 @@ using ClangSharp.Interop;
 class UsdExtractor
 {
     static CXTranslationUnit Tu;
+    static readonly Dictionary<string, List<Dictionary<string, object>>>
+        EnumMembersByUsr = new();
 
     // ---------------- type nodes (Interop CXType level) ----------------
     static Dictionary<string, object> TypeNode(CXType t, int depth)
@@ -87,6 +89,16 @@ class UsdExtractor
             d["underlying"] = TypeNode(clang.getTypedefDeclUnderlyingType(cur), depth + 1);
         else
             d["underlying"] = null;
+        if (mapped == "enum")
+            // Enumerators (name + exact value) so the generator can
+            // emit real C# enums for USD-visible enum types; values
+            // must match the C++ ones because the wire carries the
+            // raw integer. Collected in Main (EnumMembersByUsr);
+            // null when this decl has no definition in the TU.
+            d["members"] = EnumMembersByUsr.TryGetValue(
+                cur.Usr.ToString(), out var members) ? members : null;
+        else
+            d["members"] = null;
         return d;
     }
 
@@ -349,6 +361,17 @@ class UsdExtractor
         }
         var tu = TranslationUnit.GetOrCreate(Tu);
         var all = WalkAll(tu.TranslationUnitDecl).ToList();
+        foreach (var ed in all.OfType<EnumDecl>())
+        {
+            string usr = ed.Handle.Usr.ToString();
+            if (!EnumMembersByUsr.ContainsKey(usr))
+                EnumMembersByUsr[usr] = ed.Enumerators.Select(e =>
+                    new Dictionary<string, object>
+                    {
+                        ["name"] = e.Name,
+                        ["value"] = e.InitVal,
+                    }).ToList();
+        }
 
         // All record definitions by USR.
         var byUsr = new Dictionary<string, Rec>();

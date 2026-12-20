@@ -12,7 +12,7 @@ return SampleHost.Run("TimeSamples", args, () =>
     stage.SetStartTimeCode(0);
     stage.SetEndTimeCode(20);
     stage.SetTimeCodesPerSecond(24);
-    stage.SetInterpolationType(1); // UsdInterpolationTypeLinear
+    stage.SetInterpolationType(UsdInterpolationType.UsdInterpolationTypeLinear);
 
     using var prim = stage.DefinePrim("/Animated", "Xform");
     using var height = SampleUtil.CreateAttribute(prim, "height", "double");
@@ -55,7 +55,7 @@ return SampleHost.Run("TimeSamples", args, () =>
     Console.WriteLine("state @ 5 = idle (discrete values hold)");
 
     // held 補間に切り替えると、数値も直前のサンプルになる。
-    stage.SetInterpolationType(0); // UsdInterpolationTypeHeld
+    stage.SetInterpolationType(UsdInterpolationType.UsdInterpolationTypeHeld);
     SampleCheck.Near(0, HeightAt(5), "held height at 5");
     Console.WriteLine("held interpolation: height @ 5 = 0.0");
 });

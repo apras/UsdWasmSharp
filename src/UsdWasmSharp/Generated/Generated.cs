@@ -19,7 +19,7 @@ public sealed partial class SdfAttributeSpec : UsdHandleObject
             return __result;
         }
     }
-    public static SdfAttributeSpec New(SdfPrimSpec owner, string name, SdfValueTypeName typeName, int variability, bool custom)
+    public static SdfAttributeSpec New(SdfPrimSpec owner, string name, SdfValueTypeName typeName, SdfVariability variability, bool custom)
     {
         lock (UsdRuntime.Gate)
         {
@@ -27,7 +27,7 @@ public sealed partial class SdfAttributeSpec : UsdHandleObject
             __w.WriteHandle(owner);
             __w.WriteString(name);
             __w.WriteHandle(typeName);
-            __w.WriteLong(variability);
+            __w.WriteLong((long)variability);
             __w.WriteBool(custom);
             var __r = UsdRuntime.Call("usdgen_SdfAttributeSpec_New_1", 0, __w.ToArray());
             var __result = new SdfAttributeSpec(__r.ReadHandle());
@@ -569,24 +569,24 @@ public sealed partial class SdfAttributeSpec : UsdHandleObject
             __r.ReadNone();
         }
     }
-    public int GetPermission()
+    public SdfPermission GetPermission()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_SdfAttributeSpec_GetPermission_50", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (SdfPermission)__r.ReadInt();
             return __result;
         }
     }
-    public void SetPermission(int value)
+    public void SetPermission(SdfPermission value)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(value);
+            __w.WriteLong((long)value);
             var __r = UsdRuntime.Call("usdgen_SdfAttributeSpec_SetPermission_51", Handle, __w.ToArray());
             __r.ReadNone();
         }
@@ -790,14 +790,14 @@ public sealed partial class SdfAttributeSpec : UsdHandleObject
             __r.ReadNone();
         }
     }
-    public int GetVariability()
+    public SdfVariability GetVariability()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_SdfAttributeSpec_GetVariability_70", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (SdfVariability)__r.ReadInt();
             return __result;
         }
     }
@@ -812,14 +812,14 @@ public sealed partial class SdfAttributeSpec : UsdHandleObject
             return __result;
         }
     }
-    public int GetSpecType()
+    public SdfSpecType GetSpecType()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_SdfAttributeSpec_GetSpecType_72", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (SdfSpecType)__r.ReadInt();
             return __result;
         }
     }
@@ -2119,7 +2119,7 @@ public sealed partial class SdfLayer : UsdHandleObject
             return __result;
         }
     }
-    public int GetSpecType(string path)
+    public SdfSpecType GetSpecType(string path)
     {
         lock (UsdRuntime.Gate)
         {
@@ -2127,7 +2127,7 @@ public sealed partial class SdfLayer : UsdHandleObject
             var __w = new WireWriter();
             __w.WritePath(path);
             var __r = UsdRuntime.Call("usdgen_SdfLayer_GetSpecType_55", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (SdfSpecType)__r.ReadInt();
             return __result;
         }
     }
@@ -3341,7 +3341,7 @@ public sealed partial class SdfLayer : UsdHandleObject
             __r.ReadNone();
         }
     }
-    public int CanApply(SdfBatchNamespaceEdit arg0)
+    public SdfNamespaceEditDetailResult CanApply(SdfBatchNamespaceEdit arg0)
     {
         lock (UsdRuntime.Gate)
         {
@@ -3349,7 +3349,7 @@ public sealed partial class SdfLayer : UsdHandleObject
             var __w = new WireWriter();
             __w.WriteHandle(arg0);
             var __r = UsdRuntime.Call("usdgen_SdfLayer_CanApply_164", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (SdfNamespaceEditDetailResult)__r.ReadInt();
             return __result;
         }
     }
@@ -3901,12 +3901,12 @@ public sealed partial class SdfPathExpression : UsdHandleObject
             return __result;
         }
     }
-    public static SdfPathExpression MakeOp(int op, SdfPathExpression left, SdfPathExpression right)
+    public static SdfPathExpression MakeOp(SdfPathExpressionOp op, SdfPathExpression left, SdfPathExpression right)
     {
         lock (UsdRuntime.Gate)
         {
             var __w = new WireWriter();
-            __w.WriteLong(op);
+            __w.WriteLong((long)op);
             __w.WriteHandle(left);
             __w.WriteHandle(right);
             var __r = UsdRuntime.Call("usdgen_SdfPathExpression_MakeOp_8", 0, __w.ToArray());
@@ -4510,12 +4510,12 @@ public sealed partial class SdfPredicateExpression : UsdHandleObject
             return __result;
         }
     }
-    public static SdfPredicateExpression MakeOp(int op, SdfPredicateExpression left, SdfPredicateExpression right)
+    public static SdfPredicateExpression MakeOp(SdfPredicateExpressionOp op, SdfPredicateExpression left, SdfPredicateExpression right)
     {
         lock (UsdRuntime.Gate)
         {
             var __w = new WireWriter();
-            __w.WriteLong(op);
+            __w.WriteLong((long)op);
             __w.WriteHandle(left);
             __w.WriteHandle(right);
             var __r = UsdRuntime.Call("usdgen_SdfPredicateExpression_MakeOp_4", 0, __w.ToArray());
@@ -4581,13 +4581,13 @@ public sealed partial class SdfPredicateFunctionResult : UsdHandleObject
             SetHandle(__r.ReadHandle());
         }
     }
-    public SdfPredicateFunctionResult(bool value, int constancy)
+    public SdfPredicateFunctionResult(bool value, SdfPredicateFunctionResultConstancy constancy)
     {
         lock (UsdRuntime.Gate)
         {
             var __w = new WireWriter();
             __w.WriteBool(value);
-            __w.WriteLong(constancy);
+            __w.WriteLong((long)constancy);
             var __r = UsdRuntime.Call("usdgen_SdfPredicateFunctionResult_ctor_2", 0, __w.ToArray());
             SetHandle(__r.ReadHandle());
         }
@@ -4649,14 +4649,14 @@ public sealed partial class SdfPredicateFunctionResult : UsdHandleObject
             return __result;
         }
     }
-    public int GetConstancy()
+    public SdfPredicateFunctionResultConstancy GetConstancy()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_SdfPredicateFunctionResult_GetConstancy_8", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (SdfPredicateFunctionResultConstancy)__r.ReadInt();
             return __result;
         }
     }
@@ -4688,54 +4688,54 @@ public sealed partial class SdfPredicateFunctionResult : UsdHandleObject
 public sealed partial class SdfPrimSpec : UsdHandleObject
 {
     internal SdfPrimSpec(int handle) : base(handle) { }
-    public static SdfPrimSpec New(SdfLayer parentLayer, string name, int spec)
+    public static SdfPrimSpec New(SdfLayer parentLayer, string name, SdfSpecifier spec)
     {
         lock (UsdRuntime.Gate)
         {
             var __w = new WireWriter();
             __w.WriteHandle(parentLayer);
             __w.WriteString(name);
-            __w.WriteLong(spec);
+            __w.WriteLong((long)spec);
             var __r = UsdRuntime.Call("usdgen_SdfPrimSpec_New_0", 0, __w.ToArray());
             var __result = new SdfPrimSpec(__r.ReadHandle());
             return __result;
         }
     }
-    public static SdfPrimSpec New(SdfLayer parentLayer, string name, int spec, string typeName)
+    public static SdfPrimSpec New(SdfLayer parentLayer, string name, SdfSpecifier spec, string typeName)
     {
         lock (UsdRuntime.Gate)
         {
             var __w = new WireWriter();
             __w.WriteHandle(parentLayer);
             __w.WriteString(name);
-            __w.WriteLong(spec);
+            __w.WriteLong((long)spec);
             __w.WriteString(typeName);
             var __r = UsdRuntime.Call("usdgen_SdfPrimSpec_New_1", 0, __w.ToArray());
             var __result = new SdfPrimSpec(__r.ReadHandle());
             return __result;
         }
     }
-    public static SdfPrimSpec New(SdfPrimSpec parentPrim, string name, int spec)
+    public static SdfPrimSpec New(SdfPrimSpec parentPrim, string name, SdfSpecifier spec)
     {
         lock (UsdRuntime.Gate)
         {
             var __w = new WireWriter();
             __w.WriteHandle(parentPrim);
             __w.WriteString(name);
-            __w.WriteLong(spec);
+            __w.WriteLong((long)spec);
             var __r = UsdRuntime.Call("usdgen_SdfPrimSpec_New_2", 0, __w.ToArray());
             var __result = new SdfPrimSpec(__r.ReadHandle());
             return __result;
         }
     }
-    public static SdfPrimSpec New(SdfPrimSpec parentPrim, string name, int spec, string typeName)
+    public static SdfPrimSpec New(SdfPrimSpec parentPrim, string name, SdfSpecifier spec, string typeName)
     {
         lock (UsdRuntime.Gate)
         {
             var __w = new WireWriter();
             __w.WriteHandle(parentPrim);
             __w.WriteString(name);
-            __w.WriteLong(spec);
+            __w.WriteLong((long)spec);
             __w.WriteString(typeName);
             var __r = UsdRuntime.Call("usdgen_SdfPrimSpec_New_3", 0, __w.ToArray());
             var __result = new SdfPrimSpec(__r.ReadHandle());
@@ -5456,46 +5456,46 @@ public sealed partial class SdfPrimSpec : UsdHandleObject
             __r.ReadNone();
         }
     }
-    public int GetSpecifier()
+    public SdfSpecifier GetSpecifier()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_SdfPrimSpec_GetSpecifier_67", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (SdfSpecifier)__r.ReadInt();
             return __result;
         }
     }
-    public void SetSpecifier(int value)
+    public void SetSpecifier(SdfSpecifier value)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(value);
+            __w.WriteLong((long)value);
             var __r = UsdRuntime.Call("usdgen_SdfPrimSpec_SetSpecifier_68", Handle, __w.ToArray());
             __r.ReadNone();
         }
     }
-    public int GetPermission()
+    public SdfPermission GetPermission()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_SdfPrimSpec_GetPermission_69", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (SdfPermission)__r.ReadInt();
             return __result;
         }
     }
-    public void SetPermission(int value)
+    public void SetPermission(SdfPermission value)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(value);
+            __w.WriteLong((long)value);
             var __r = UsdRuntime.Call("usdgen_SdfPrimSpec_SetPermission_70", Handle, __w.ToArray());
             __r.ReadNone();
         }
@@ -5728,14 +5728,14 @@ public sealed partial class SdfPrimSpec : UsdHandleObject
             __r.ReadNone();
         }
     }
-    public int GetSpecType()
+    public SdfSpecType GetSpecType()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_SdfPrimSpec_GetSpecType_92", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (SdfSpecType)__r.ReadInt();
             return __result;
         }
     }
@@ -6172,24 +6172,24 @@ public sealed partial class SdfPropertySpec : UsdHandleObject
             __r.ReadNone();
         }
     }
-    public int GetPermission()
+    public SdfPermission GetPermission()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_SdfPropertySpec_GetPermission_17", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (SdfPermission)__r.ReadInt();
             return __result;
         }
     }
-    public void SetPermission(int value)
+    public void SetPermission(SdfPermission value)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(value);
+            __w.WriteLong((long)value);
             var __r = UsdRuntime.Call("usdgen_SdfPropertySpec_SetPermission_18", Handle, __w.ToArray());
             __r.ReadNone();
         }
@@ -6393,14 +6393,14 @@ public sealed partial class SdfPropertySpec : UsdHandleObject
             __r.ReadNone();
         }
     }
-    public int GetVariability()
+    public SdfVariability GetVariability()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_SdfPropertySpec_GetVariability_37", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (SdfVariability)__r.ReadInt();
             return __result;
         }
     }
@@ -6415,14 +6415,14 @@ public sealed partial class SdfPropertySpec : UsdHandleObject
             return __result;
         }
     }
-    public int GetSpecType()
+    public SdfSpecType GetSpecType()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_SdfPropertySpec_GetSpecType_39", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (SdfSpecType)__r.ReadInt();
             return __result;
         }
     }
@@ -6665,54 +6665,54 @@ public sealed partial class SdfPropertySpec : UsdHandleObject
 public sealed partial class SdfPseudoRootSpec : UsdHandleObject
 {
     internal SdfPseudoRootSpec(int handle) : base(handle) { }
-    public static SdfPrimSpec New(SdfLayer parentLayer, string name, int spec)
+    public static SdfPrimSpec New(SdfLayer parentLayer, string name, SdfSpecifier spec)
     {
         lock (UsdRuntime.Gate)
         {
             var __w = new WireWriter();
             __w.WriteHandle(parentLayer);
             __w.WriteString(name);
-            __w.WriteLong(spec);
+            __w.WriteLong((long)spec);
             var __r = UsdRuntime.Call("usdgen_SdfPseudoRootSpec_New_0", 0, __w.ToArray());
             var __result = new SdfPrimSpec(__r.ReadHandle());
             return __result;
         }
     }
-    public static SdfPrimSpec New(SdfLayer parentLayer, string name, int spec, string typeName)
+    public static SdfPrimSpec New(SdfLayer parentLayer, string name, SdfSpecifier spec, string typeName)
     {
         lock (UsdRuntime.Gate)
         {
             var __w = new WireWriter();
             __w.WriteHandle(parentLayer);
             __w.WriteString(name);
-            __w.WriteLong(spec);
+            __w.WriteLong((long)spec);
             __w.WriteString(typeName);
             var __r = UsdRuntime.Call("usdgen_SdfPseudoRootSpec_New_1", 0, __w.ToArray());
             var __result = new SdfPrimSpec(__r.ReadHandle());
             return __result;
         }
     }
-    public static SdfPrimSpec New(SdfPrimSpec parentPrim, string name, int spec)
+    public static SdfPrimSpec New(SdfPrimSpec parentPrim, string name, SdfSpecifier spec)
     {
         lock (UsdRuntime.Gate)
         {
             var __w = new WireWriter();
             __w.WriteHandle(parentPrim);
             __w.WriteString(name);
-            __w.WriteLong(spec);
+            __w.WriteLong((long)spec);
             var __r = UsdRuntime.Call("usdgen_SdfPseudoRootSpec_New_2", 0, __w.ToArray());
             var __result = new SdfPrimSpec(__r.ReadHandle());
             return __result;
         }
     }
-    public static SdfPrimSpec New(SdfPrimSpec parentPrim, string name, int spec, string typeName)
+    public static SdfPrimSpec New(SdfPrimSpec parentPrim, string name, SdfSpecifier spec, string typeName)
     {
         lock (UsdRuntime.Gate)
         {
             var __w = new WireWriter();
             __w.WriteHandle(parentPrim);
             __w.WriteString(name);
-            __w.WriteLong(spec);
+            __w.WriteLong((long)spec);
             __w.WriteString(typeName);
             var __r = UsdRuntime.Call("usdgen_SdfPseudoRootSpec_New_3", 0, __w.ToArray());
             var __result = new SdfPrimSpec(__r.ReadHandle());
@@ -7433,46 +7433,46 @@ public sealed partial class SdfPseudoRootSpec : UsdHandleObject
             __r.ReadNone();
         }
     }
-    public int GetSpecifier()
+    public SdfSpecifier GetSpecifier()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_SdfPseudoRootSpec_GetSpecifier_67", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (SdfSpecifier)__r.ReadInt();
             return __result;
         }
     }
-    public void SetSpecifier(int value)
+    public void SetSpecifier(SdfSpecifier value)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(value);
+            __w.WriteLong((long)value);
             var __r = UsdRuntime.Call("usdgen_SdfPseudoRootSpec_SetSpecifier_68", Handle, __w.ToArray());
             __r.ReadNone();
         }
     }
-    public int GetPermission()
+    public SdfPermission GetPermission()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_SdfPseudoRootSpec_GetPermission_69", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (SdfPermission)__r.ReadInt();
             return __result;
         }
     }
-    public void SetPermission(int value)
+    public void SetPermission(SdfPermission value)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(value);
+            __w.WriteLong((long)value);
             var __r = UsdRuntime.Call("usdgen_SdfPseudoRootSpec_SetPermission_70", Handle, __w.ToArray());
             __r.ReadNone();
         }
@@ -7705,14 +7705,14 @@ public sealed partial class SdfPseudoRootSpec : UsdHandleObject
             __r.ReadNone();
         }
     }
-    public int GetSpecType()
+    public SdfSpecType GetSpecType()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_SdfPseudoRootSpec_GetSpecType_92", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (SdfSpecType)__r.ReadInt();
             return __result;
         }
     }
@@ -8118,7 +8118,7 @@ public sealed partial class SdfRelationshipSpec : UsdHandleObject
             return __result;
         }
     }
-    public static SdfRelationshipSpec New(SdfPrimSpec owner, string name, bool custom, int variability)
+    public static SdfRelationshipSpec New(SdfPrimSpec owner, string name, bool custom, SdfVariability variability)
     {
         lock (UsdRuntime.Gate)
         {
@@ -8126,7 +8126,7 @@ public sealed partial class SdfRelationshipSpec : UsdHandleObject
             __w.WriteHandle(owner);
             __w.WriteString(name);
             __w.WriteBool(custom);
-            __w.WriteLong(variability);
+            __w.WriteLong((long)variability);
             var __r = UsdRuntime.Call("usdgen_SdfRelationshipSpec_New_1", 0, __w.ToArray());
             var __result = new SdfRelationshipSpec(__r.ReadHandle());
             return __result;
@@ -8404,24 +8404,24 @@ public sealed partial class SdfRelationshipSpec : UsdHandleObject
             __r.ReadNone();
         }
     }
-    public int GetPermission()
+    public SdfPermission GetPermission()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_SdfRelationshipSpec_GetPermission_26", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (SdfPermission)__r.ReadInt();
             return __result;
         }
     }
-    public void SetPermission(int value)
+    public void SetPermission(SdfPermission value)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(value);
+            __w.WriteLong((long)value);
             var __r = UsdRuntime.Call("usdgen_SdfRelationshipSpec_SetPermission_27", Handle, __w.ToArray());
             __r.ReadNone();
         }
@@ -8625,14 +8625,14 @@ public sealed partial class SdfRelationshipSpec : UsdHandleObject
             __r.ReadNone();
         }
     }
-    public int GetVariability()
+    public SdfVariability GetVariability()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_SdfRelationshipSpec_GetVariability_46", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (SdfVariability)__r.ReadInt();
             return __result;
         }
     }
@@ -8647,14 +8647,14 @@ public sealed partial class SdfRelationshipSpec : UsdHandleObject
             return __result;
         }
     }
-    public int GetSpecType()
+    public SdfSpecType GetSpecType()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_SdfRelationshipSpec_GetSpecType_48", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (SdfSpecType)__r.ReadInt();
             return __result;
         }
     }
@@ -8897,14 +8897,14 @@ public sealed partial class SdfRelationshipSpec : UsdHandleObject
 public sealed partial class SdfSpec : UsdHandleObject
 {
     internal SdfSpec(int handle) : base(handle) { }
-    public int GetSpecType()
+    public SdfSpecType GetSpecType()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_SdfSpec_GetSpecType_0", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (SdfSpecType)__r.ReadInt();
             return __result;
         }
     }
@@ -9853,14 +9853,14 @@ public sealed partial class SdfVariantSetSpec : UsdHandleObject
             __r.ReadNone();
         }
     }
-    public int GetSpecType()
+    public SdfSpecType GetSpecType()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_SdfVariantSetSpec_GetSpecType_6", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (SdfSpecType)__r.ReadInt();
             return __result;
         }
     }
@@ -10171,14 +10171,14 @@ public sealed partial class SdfVariantSpec : UsdHandleObject
             return __result;
         }
     }
-    public int GetSpecType()
+    public SdfSpecType GetSpecType()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_SdfVariantSpec_GetSpecType_6", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (SdfSpecType)__r.ReadInt();
             return __result;
         }
     }
@@ -10605,14 +10605,14 @@ public sealed partial class UsdAPISchemaBase : UsdHandleObject
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdAPISchemaBase_GetSchemaKind_7", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -10653,24 +10653,24 @@ public sealed partial class UsdAttribute : UsdHandleObject
             SetHandle(__r.ReadHandle());
         }
     }
-    public int GetVariability()
+    public SdfVariability GetVariability()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdAttribute_GetVariability_1", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (SdfVariability)__r.ReadInt();
             return __result;
         }
     }
-    public bool SetVariability(int variability)
+    public bool SetVariability(SdfVariability variability)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(variability);
+            __w.WriteLong((long)variability);
             var __r = UsdRuntime.Call("usdgen_UsdAttribute_SetVariability_2", Handle, __w.ToArray());
             var __result = __r.ReadBool();
             return __result;
@@ -11028,14 +11028,14 @@ public sealed partial class UsdAttribute : UsdHandleObject
             return __result;
         }
     }
-    public bool AddConnection(string source, int position)
+    public bool AddConnection(string source, UsdListPosition position)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             __w.WritePath(source);
-            __w.WriteLong(position);
+            __w.WriteLong((long)position);
             var __r = UsdRuntime.Call("usdgen_UsdAttribute_AddConnection_33", Handle, __w.ToArray());
             var __result = __r.ReadBool();
             return __result;
@@ -13370,14 +13370,14 @@ public sealed partial class UsdClipsAPI : UsdHandleObject
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdClipsAPI_GetSchemaKind_63", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -14024,14 +14024,14 @@ public sealed partial class UsdCollectionAPI : UsdHandleObject
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdCollectionAPI_GetSchemaKind_54", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -14283,14 +14283,14 @@ public sealed partial class UsdColorSpaceAPI : UsdHandleObject
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdColorSpaceAPI_GetSchemaKind_20", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -14821,14 +14821,14 @@ public sealed partial class UsdColorSpaceDefinitionAPI : UsdHandleObject
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdColorSpaceDefinitionAPI_GetSchemaKind_43", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -16136,14 +16136,14 @@ public sealed partial class UsdGeomBackPlateAPI : UsdHandleObject
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdGeomBackPlateAPI_GetSchemaKind_65", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -17145,26 +17145,26 @@ public sealed partial class UsdGeomBasisCurves : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdGeomBasisCurves_AddXformOp_81", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType, int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType, UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
-            __w.WriteLong(precision);
+            __w.WriteLong((long)opType);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomBasisCurves_AddXformOp_82", Handle, __w.ToArray());
@@ -17172,25 +17172,25 @@ public sealed partial class UsdGeomBasisCurves : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdGeomBasisCurves_GetXformOp_83", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomBasisCurves_GetXformOp_84", Handle, __w.ToArray());
@@ -17209,13 +17209,13 @@ public sealed partial class UsdGeomBasisCurves : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomBasisCurves_AddTranslateXOp_86", Handle, __w.ToArray());
@@ -17234,13 +17234,13 @@ public sealed partial class UsdGeomBasisCurves : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomBasisCurves_AddTranslateYOp_88", Handle, __w.ToArray());
@@ -17259,13 +17259,13 @@ public sealed partial class UsdGeomBasisCurves : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomBasisCurves_AddTranslateZOp_90", Handle, __w.ToArray());
@@ -17284,13 +17284,13 @@ public sealed partial class UsdGeomBasisCurves : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomBasisCurves_AddTranslateOp_92", Handle, __w.ToArray());
@@ -17405,13 +17405,13 @@ public sealed partial class UsdGeomBasisCurves : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomBasisCurves_AddScaleXOp_102", Handle, __w.ToArray());
@@ -17430,13 +17430,13 @@ public sealed partial class UsdGeomBasisCurves : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomBasisCurves_AddScaleYOp_104", Handle, __w.ToArray());
@@ -17455,13 +17455,13 @@ public sealed partial class UsdGeomBasisCurves : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomBasisCurves_AddScaleZOp_106", Handle, __w.ToArray());
@@ -17480,13 +17480,13 @@ public sealed partial class UsdGeomBasisCurves : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomBasisCurves_AddScaleOp_108", Handle, __w.ToArray());
@@ -17601,13 +17601,13 @@ public sealed partial class UsdGeomBasisCurves : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomBasisCurves_AddRotateXOp_118", Handle, __w.ToArray());
@@ -17650,13 +17650,13 @@ public sealed partial class UsdGeomBasisCurves : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomBasisCurves_AddRotateYOp_122", Handle, __w.ToArray());
@@ -17699,13 +17699,13 @@ public sealed partial class UsdGeomBasisCurves : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomBasisCurves_AddRotateZOp_126", Handle, __w.ToArray());
@@ -17748,13 +17748,13 @@ public sealed partial class UsdGeomBasisCurves : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXYZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXYZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomBasisCurves_AddRotateXYZOp_130", Handle, __w.ToArray());
@@ -17797,13 +17797,13 @@ public sealed partial class UsdGeomBasisCurves : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXZYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXZYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomBasisCurves_AddRotateXZYOp_134", Handle, __w.ToArray());
@@ -17846,13 +17846,13 @@ public sealed partial class UsdGeomBasisCurves : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYXZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYXZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomBasisCurves_AddRotateYXZOp_138", Handle, __w.ToArray());
@@ -17895,13 +17895,13 @@ public sealed partial class UsdGeomBasisCurves : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYZXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYZXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomBasisCurves_AddRotateYZXOp_142", Handle, __w.ToArray());
@@ -17944,13 +17944,13 @@ public sealed partial class UsdGeomBasisCurves : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZXYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZXYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomBasisCurves_AddRotateZXYOp_146", Handle, __w.ToArray());
@@ -17993,13 +17993,13 @@ public sealed partial class UsdGeomBasisCurves : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZYXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZYXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomBasisCurves_AddRotateZYXOp_150", Handle, __w.ToArray());
@@ -18042,13 +18042,13 @@ public sealed partial class UsdGeomBasisCurves : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddOrientOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddOrientOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomBasisCurves_AddOrientOp_154", Handle, __w.ToArray());
@@ -18091,13 +18091,13 @@ public sealed partial class UsdGeomBasisCurves : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTransformOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTransformOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomBasisCurves_AddTransformOp_158", Handle, __w.ToArray());
@@ -18822,14 +18822,14 @@ public sealed partial class UsdGeomBasisCurves : UsdHandleObject
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdGeomBasisCurves_GetSchemaKind_219", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -19033,26 +19033,26 @@ public sealed partial class UsdGeomBoundable : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdGeomBoundable_AddXformOp_15", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType, int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType, UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
-            __w.WriteLong(precision);
+            __w.WriteLong((long)opType);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomBoundable_AddXformOp_16", Handle, __w.ToArray());
@@ -19060,25 +19060,25 @@ public sealed partial class UsdGeomBoundable : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdGeomBoundable_GetXformOp_17", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomBoundable_GetXformOp_18", Handle, __w.ToArray());
@@ -19097,13 +19097,13 @@ public sealed partial class UsdGeomBoundable : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomBoundable_AddTranslateXOp_20", Handle, __w.ToArray());
@@ -19122,13 +19122,13 @@ public sealed partial class UsdGeomBoundable : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomBoundable_AddTranslateYOp_22", Handle, __w.ToArray());
@@ -19147,13 +19147,13 @@ public sealed partial class UsdGeomBoundable : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomBoundable_AddTranslateZOp_24", Handle, __w.ToArray());
@@ -19172,13 +19172,13 @@ public sealed partial class UsdGeomBoundable : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomBoundable_AddTranslateOp_26", Handle, __w.ToArray());
@@ -19293,13 +19293,13 @@ public sealed partial class UsdGeomBoundable : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomBoundable_AddScaleXOp_36", Handle, __w.ToArray());
@@ -19318,13 +19318,13 @@ public sealed partial class UsdGeomBoundable : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomBoundable_AddScaleYOp_38", Handle, __w.ToArray());
@@ -19343,13 +19343,13 @@ public sealed partial class UsdGeomBoundable : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomBoundable_AddScaleZOp_40", Handle, __w.ToArray());
@@ -19368,13 +19368,13 @@ public sealed partial class UsdGeomBoundable : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomBoundable_AddScaleOp_42", Handle, __w.ToArray());
@@ -19489,13 +19489,13 @@ public sealed partial class UsdGeomBoundable : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomBoundable_AddRotateXOp_52", Handle, __w.ToArray());
@@ -19538,13 +19538,13 @@ public sealed partial class UsdGeomBoundable : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomBoundable_AddRotateYOp_56", Handle, __w.ToArray());
@@ -19587,13 +19587,13 @@ public sealed partial class UsdGeomBoundable : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomBoundable_AddRotateZOp_60", Handle, __w.ToArray());
@@ -19636,13 +19636,13 @@ public sealed partial class UsdGeomBoundable : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXYZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXYZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomBoundable_AddRotateXYZOp_64", Handle, __w.ToArray());
@@ -19685,13 +19685,13 @@ public sealed partial class UsdGeomBoundable : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXZYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXZYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomBoundable_AddRotateXZYOp_68", Handle, __w.ToArray());
@@ -19734,13 +19734,13 @@ public sealed partial class UsdGeomBoundable : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYXZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYXZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomBoundable_AddRotateYXZOp_72", Handle, __w.ToArray());
@@ -19783,13 +19783,13 @@ public sealed partial class UsdGeomBoundable : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYZXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYZXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomBoundable_AddRotateYZXOp_76", Handle, __w.ToArray());
@@ -19832,13 +19832,13 @@ public sealed partial class UsdGeomBoundable : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZXYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZXYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomBoundable_AddRotateZXYOp_80", Handle, __w.ToArray());
@@ -19881,13 +19881,13 @@ public sealed partial class UsdGeomBoundable : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZYXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZYXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomBoundable_AddRotateZYXOp_84", Handle, __w.ToArray());
@@ -19930,13 +19930,13 @@ public sealed partial class UsdGeomBoundable : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddOrientOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddOrientOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomBoundable_AddOrientOp_88", Handle, __w.ToArray());
@@ -19979,13 +19979,13 @@ public sealed partial class UsdGeomBoundable : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTransformOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTransformOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomBoundable_AddTransformOp_92", Handle, __w.ToArray());
@@ -20710,14 +20710,14 @@ public sealed partial class UsdGeomBoundable : UsdHandleObject
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdGeomBoundable_GetSchemaKind_153", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -21511,26 +21511,26 @@ public sealed partial class UsdGeomCamera : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCamera_AddXformOp_66", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType, int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType, UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
-            __w.WriteLong(precision);
+            __w.WriteLong((long)opType);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCamera_AddXformOp_67", Handle, __w.ToArray());
@@ -21538,25 +21538,25 @@ public sealed partial class UsdGeomCamera : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCamera_GetXformOp_68", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCamera_GetXformOp_69", Handle, __w.ToArray());
@@ -21575,13 +21575,13 @@ public sealed partial class UsdGeomCamera : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCamera_AddTranslateXOp_71", Handle, __w.ToArray());
@@ -21600,13 +21600,13 @@ public sealed partial class UsdGeomCamera : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCamera_AddTranslateYOp_73", Handle, __w.ToArray());
@@ -21625,13 +21625,13 @@ public sealed partial class UsdGeomCamera : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCamera_AddTranslateZOp_75", Handle, __w.ToArray());
@@ -21650,13 +21650,13 @@ public sealed partial class UsdGeomCamera : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCamera_AddTranslateOp_77", Handle, __w.ToArray());
@@ -21771,13 +21771,13 @@ public sealed partial class UsdGeomCamera : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCamera_AddScaleXOp_87", Handle, __w.ToArray());
@@ -21796,13 +21796,13 @@ public sealed partial class UsdGeomCamera : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCamera_AddScaleYOp_89", Handle, __w.ToArray());
@@ -21821,13 +21821,13 @@ public sealed partial class UsdGeomCamera : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCamera_AddScaleZOp_91", Handle, __w.ToArray());
@@ -21846,13 +21846,13 @@ public sealed partial class UsdGeomCamera : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCamera_AddScaleOp_93", Handle, __w.ToArray());
@@ -21967,13 +21967,13 @@ public sealed partial class UsdGeomCamera : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCamera_AddRotateXOp_103", Handle, __w.ToArray());
@@ -22016,13 +22016,13 @@ public sealed partial class UsdGeomCamera : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCamera_AddRotateYOp_107", Handle, __w.ToArray());
@@ -22065,13 +22065,13 @@ public sealed partial class UsdGeomCamera : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCamera_AddRotateZOp_111", Handle, __w.ToArray());
@@ -22114,13 +22114,13 @@ public sealed partial class UsdGeomCamera : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXYZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXYZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCamera_AddRotateXYZOp_115", Handle, __w.ToArray());
@@ -22163,13 +22163,13 @@ public sealed partial class UsdGeomCamera : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXZYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXZYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCamera_AddRotateXZYOp_119", Handle, __w.ToArray());
@@ -22212,13 +22212,13 @@ public sealed partial class UsdGeomCamera : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYXZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYXZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCamera_AddRotateYXZOp_123", Handle, __w.ToArray());
@@ -22261,13 +22261,13 @@ public sealed partial class UsdGeomCamera : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYZXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYZXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCamera_AddRotateYZXOp_127", Handle, __w.ToArray());
@@ -22310,13 +22310,13 @@ public sealed partial class UsdGeomCamera : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZXYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZXYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCamera_AddRotateZXYOp_131", Handle, __w.ToArray());
@@ -22359,13 +22359,13 @@ public sealed partial class UsdGeomCamera : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZYXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZYXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCamera_AddRotateZYXOp_135", Handle, __w.ToArray());
@@ -22408,13 +22408,13 @@ public sealed partial class UsdGeomCamera : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddOrientOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddOrientOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCamera_AddOrientOp_139", Handle, __w.ToArray());
@@ -22457,13 +22457,13 @@ public sealed partial class UsdGeomCamera : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTransformOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTransformOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCamera_AddTransformOp_143", Handle, __w.ToArray());
@@ -23188,14 +23188,14 @@ public sealed partial class UsdGeomCamera : UsdHandleObject
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdGeomCamera_GetSchemaKind_204", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -23755,26 +23755,26 @@ public sealed partial class UsdGeomCapsule : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCapsule_AddXformOp_45", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType, int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType, UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
-            __w.WriteLong(precision);
+            __w.WriteLong((long)opType);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCapsule_AddXformOp_46", Handle, __w.ToArray());
@@ -23782,25 +23782,25 @@ public sealed partial class UsdGeomCapsule : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCapsule_GetXformOp_47", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCapsule_GetXformOp_48", Handle, __w.ToArray());
@@ -23819,13 +23819,13 @@ public sealed partial class UsdGeomCapsule : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCapsule_AddTranslateXOp_50", Handle, __w.ToArray());
@@ -23844,13 +23844,13 @@ public sealed partial class UsdGeomCapsule : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCapsule_AddTranslateYOp_52", Handle, __w.ToArray());
@@ -23869,13 +23869,13 @@ public sealed partial class UsdGeomCapsule : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCapsule_AddTranslateZOp_54", Handle, __w.ToArray());
@@ -23894,13 +23894,13 @@ public sealed partial class UsdGeomCapsule : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCapsule_AddTranslateOp_56", Handle, __w.ToArray());
@@ -24015,13 +24015,13 @@ public sealed partial class UsdGeomCapsule : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCapsule_AddScaleXOp_66", Handle, __w.ToArray());
@@ -24040,13 +24040,13 @@ public sealed partial class UsdGeomCapsule : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCapsule_AddScaleYOp_68", Handle, __w.ToArray());
@@ -24065,13 +24065,13 @@ public sealed partial class UsdGeomCapsule : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCapsule_AddScaleZOp_70", Handle, __w.ToArray());
@@ -24090,13 +24090,13 @@ public sealed partial class UsdGeomCapsule : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCapsule_AddScaleOp_72", Handle, __w.ToArray());
@@ -24211,13 +24211,13 @@ public sealed partial class UsdGeomCapsule : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCapsule_AddRotateXOp_82", Handle, __w.ToArray());
@@ -24260,13 +24260,13 @@ public sealed partial class UsdGeomCapsule : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCapsule_AddRotateYOp_86", Handle, __w.ToArray());
@@ -24309,13 +24309,13 @@ public sealed partial class UsdGeomCapsule : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCapsule_AddRotateZOp_90", Handle, __w.ToArray());
@@ -24358,13 +24358,13 @@ public sealed partial class UsdGeomCapsule : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXYZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXYZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCapsule_AddRotateXYZOp_94", Handle, __w.ToArray());
@@ -24407,13 +24407,13 @@ public sealed partial class UsdGeomCapsule : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXZYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXZYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCapsule_AddRotateXZYOp_98", Handle, __w.ToArray());
@@ -24456,13 +24456,13 @@ public sealed partial class UsdGeomCapsule : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYXZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYXZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCapsule_AddRotateYXZOp_102", Handle, __w.ToArray());
@@ -24505,13 +24505,13 @@ public sealed partial class UsdGeomCapsule : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYZXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYZXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCapsule_AddRotateYZXOp_106", Handle, __w.ToArray());
@@ -24554,13 +24554,13 @@ public sealed partial class UsdGeomCapsule : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZXYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZXYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCapsule_AddRotateZXYOp_110", Handle, __w.ToArray());
@@ -24603,13 +24603,13 @@ public sealed partial class UsdGeomCapsule : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZYXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZYXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCapsule_AddRotateZYXOp_114", Handle, __w.ToArray());
@@ -24652,13 +24652,13 @@ public sealed partial class UsdGeomCapsule : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddOrientOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddOrientOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCapsule_AddOrientOp_118", Handle, __w.ToArray());
@@ -24701,13 +24701,13 @@ public sealed partial class UsdGeomCapsule : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTransformOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTransformOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCapsule_AddTransformOp_122", Handle, __w.ToArray());
@@ -25432,14 +25432,14 @@ public sealed partial class UsdGeomCapsule : UsdHandleObject
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdGeomCapsule_GetSchemaKind_183", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -26036,26 +26036,26 @@ public sealed partial class UsdGeomCapsule_1 : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCapsule_1_AddXformOp_48", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType, int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType, UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
-            __w.WriteLong(precision);
+            __w.WriteLong((long)opType);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCapsule_1_AddXformOp_49", Handle, __w.ToArray());
@@ -26063,25 +26063,25 @@ public sealed partial class UsdGeomCapsule_1 : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCapsule_1_GetXformOp_50", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCapsule_1_GetXformOp_51", Handle, __w.ToArray());
@@ -26100,13 +26100,13 @@ public sealed partial class UsdGeomCapsule_1 : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCapsule_1_AddTranslateXOp_53", Handle, __w.ToArray());
@@ -26125,13 +26125,13 @@ public sealed partial class UsdGeomCapsule_1 : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCapsule_1_AddTranslateYOp_55", Handle, __w.ToArray());
@@ -26150,13 +26150,13 @@ public sealed partial class UsdGeomCapsule_1 : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCapsule_1_AddTranslateZOp_57", Handle, __w.ToArray());
@@ -26175,13 +26175,13 @@ public sealed partial class UsdGeomCapsule_1 : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCapsule_1_AddTranslateOp_59", Handle, __w.ToArray());
@@ -26296,13 +26296,13 @@ public sealed partial class UsdGeomCapsule_1 : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCapsule_1_AddScaleXOp_69", Handle, __w.ToArray());
@@ -26321,13 +26321,13 @@ public sealed partial class UsdGeomCapsule_1 : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCapsule_1_AddScaleYOp_71", Handle, __w.ToArray());
@@ -26346,13 +26346,13 @@ public sealed partial class UsdGeomCapsule_1 : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCapsule_1_AddScaleZOp_73", Handle, __w.ToArray());
@@ -26371,13 +26371,13 @@ public sealed partial class UsdGeomCapsule_1 : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCapsule_1_AddScaleOp_75", Handle, __w.ToArray());
@@ -26492,13 +26492,13 @@ public sealed partial class UsdGeomCapsule_1 : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCapsule_1_AddRotateXOp_85", Handle, __w.ToArray());
@@ -26541,13 +26541,13 @@ public sealed partial class UsdGeomCapsule_1 : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCapsule_1_AddRotateYOp_89", Handle, __w.ToArray());
@@ -26590,13 +26590,13 @@ public sealed partial class UsdGeomCapsule_1 : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCapsule_1_AddRotateZOp_93", Handle, __w.ToArray());
@@ -26639,13 +26639,13 @@ public sealed partial class UsdGeomCapsule_1 : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXYZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXYZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCapsule_1_AddRotateXYZOp_97", Handle, __w.ToArray());
@@ -26688,13 +26688,13 @@ public sealed partial class UsdGeomCapsule_1 : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXZYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXZYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCapsule_1_AddRotateXZYOp_101", Handle, __w.ToArray());
@@ -26737,13 +26737,13 @@ public sealed partial class UsdGeomCapsule_1 : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYXZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYXZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCapsule_1_AddRotateYXZOp_105", Handle, __w.ToArray());
@@ -26786,13 +26786,13 @@ public sealed partial class UsdGeomCapsule_1 : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYZXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYZXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCapsule_1_AddRotateYZXOp_109", Handle, __w.ToArray());
@@ -26835,13 +26835,13 @@ public sealed partial class UsdGeomCapsule_1 : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZXYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZXYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCapsule_1_AddRotateZXYOp_113", Handle, __w.ToArray());
@@ -26884,13 +26884,13 @@ public sealed partial class UsdGeomCapsule_1 : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZYXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZYXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCapsule_1_AddRotateZYXOp_117", Handle, __w.ToArray());
@@ -26933,13 +26933,13 @@ public sealed partial class UsdGeomCapsule_1 : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddOrientOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddOrientOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCapsule_1_AddOrientOp_121", Handle, __w.ToArray());
@@ -26982,13 +26982,13 @@ public sealed partial class UsdGeomCapsule_1 : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTransformOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTransformOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCapsule_1_AddTransformOp_125", Handle, __w.ToArray());
@@ -27713,14 +27713,14 @@ public sealed partial class UsdGeomCapsule_1 : UsdHandleObject
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdGeomCapsule_1_GetSchemaKind_186", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -28280,26 +28280,26 @@ public sealed partial class UsdGeomCone : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCone_AddXformOp_45", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType, int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType, UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
-            __w.WriteLong(precision);
+            __w.WriteLong((long)opType);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCone_AddXformOp_46", Handle, __w.ToArray());
@@ -28307,25 +28307,25 @@ public sealed partial class UsdGeomCone : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCone_GetXformOp_47", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCone_GetXformOp_48", Handle, __w.ToArray());
@@ -28344,13 +28344,13 @@ public sealed partial class UsdGeomCone : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCone_AddTranslateXOp_50", Handle, __w.ToArray());
@@ -28369,13 +28369,13 @@ public sealed partial class UsdGeomCone : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCone_AddTranslateYOp_52", Handle, __w.ToArray());
@@ -28394,13 +28394,13 @@ public sealed partial class UsdGeomCone : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCone_AddTranslateZOp_54", Handle, __w.ToArray());
@@ -28419,13 +28419,13 @@ public sealed partial class UsdGeomCone : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCone_AddTranslateOp_56", Handle, __w.ToArray());
@@ -28540,13 +28540,13 @@ public sealed partial class UsdGeomCone : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCone_AddScaleXOp_66", Handle, __w.ToArray());
@@ -28565,13 +28565,13 @@ public sealed partial class UsdGeomCone : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCone_AddScaleYOp_68", Handle, __w.ToArray());
@@ -28590,13 +28590,13 @@ public sealed partial class UsdGeomCone : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCone_AddScaleZOp_70", Handle, __w.ToArray());
@@ -28615,13 +28615,13 @@ public sealed partial class UsdGeomCone : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCone_AddScaleOp_72", Handle, __w.ToArray());
@@ -28736,13 +28736,13 @@ public sealed partial class UsdGeomCone : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCone_AddRotateXOp_82", Handle, __w.ToArray());
@@ -28785,13 +28785,13 @@ public sealed partial class UsdGeomCone : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCone_AddRotateYOp_86", Handle, __w.ToArray());
@@ -28834,13 +28834,13 @@ public sealed partial class UsdGeomCone : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCone_AddRotateZOp_90", Handle, __w.ToArray());
@@ -28883,13 +28883,13 @@ public sealed partial class UsdGeomCone : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXYZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXYZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCone_AddRotateXYZOp_94", Handle, __w.ToArray());
@@ -28932,13 +28932,13 @@ public sealed partial class UsdGeomCone : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXZYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXZYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCone_AddRotateXZYOp_98", Handle, __w.ToArray());
@@ -28981,13 +28981,13 @@ public sealed partial class UsdGeomCone : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYXZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYXZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCone_AddRotateYXZOp_102", Handle, __w.ToArray());
@@ -29030,13 +29030,13 @@ public sealed partial class UsdGeomCone : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYZXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYZXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCone_AddRotateYZXOp_106", Handle, __w.ToArray());
@@ -29079,13 +29079,13 @@ public sealed partial class UsdGeomCone : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZXYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZXYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCone_AddRotateZXYOp_110", Handle, __w.ToArray());
@@ -29128,13 +29128,13 @@ public sealed partial class UsdGeomCone : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZYXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZYXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCone_AddRotateZYXOp_114", Handle, __w.ToArray());
@@ -29177,13 +29177,13 @@ public sealed partial class UsdGeomCone : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddOrientOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddOrientOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCone_AddOrientOp_118", Handle, __w.ToArray());
@@ -29226,13 +29226,13 @@ public sealed partial class UsdGeomCone : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTransformOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTransformOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCone_AddTransformOp_122", Handle, __w.ToArray());
@@ -29957,14 +29957,14 @@ public sealed partial class UsdGeomCone : UsdHandleObject
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdGeomCone_GetSchemaKind_183", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -30615,26 +30615,26 @@ public sealed partial class UsdGeomCube : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCube_AddXformOp_39", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType, int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType, UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
-            __w.WriteLong(precision);
+            __w.WriteLong((long)opType);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCube_AddXformOp_40", Handle, __w.ToArray());
@@ -30642,25 +30642,25 @@ public sealed partial class UsdGeomCube : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCube_GetXformOp_41", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCube_GetXformOp_42", Handle, __w.ToArray());
@@ -30679,13 +30679,13 @@ public sealed partial class UsdGeomCube : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCube_AddTranslateXOp_44", Handle, __w.ToArray());
@@ -30704,13 +30704,13 @@ public sealed partial class UsdGeomCube : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCube_AddTranslateYOp_46", Handle, __w.ToArray());
@@ -30729,13 +30729,13 @@ public sealed partial class UsdGeomCube : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCube_AddTranslateZOp_48", Handle, __w.ToArray());
@@ -30754,13 +30754,13 @@ public sealed partial class UsdGeomCube : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCube_AddTranslateOp_50", Handle, __w.ToArray());
@@ -30875,13 +30875,13 @@ public sealed partial class UsdGeomCube : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCube_AddScaleXOp_60", Handle, __w.ToArray());
@@ -30900,13 +30900,13 @@ public sealed partial class UsdGeomCube : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCube_AddScaleYOp_62", Handle, __w.ToArray());
@@ -30925,13 +30925,13 @@ public sealed partial class UsdGeomCube : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCube_AddScaleZOp_64", Handle, __w.ToArray());
@@ -30950,13 +30950,13 @@ public sealed partial class UsdGeomCube : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCube_AddScaleOp_66", Handle, __w.ToArray());
@@ -31071,13 +31071,13 @@ public sealed partial class UsdGeomCube : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCube_AddRotateXOp_76", Handle, __w.ToArray());
@@ -31120,13 +31120,13 @@ public sealed partial class UsdGeomCube : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCube_AddRotateYOp_80", Handle, __w.ToArray());
@@ -31169,13 +31169,13 @@ public sealed partial class UsdGeomCube : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCube_AddRotateZOp_84", Handle, __w.ToArray());
@@ -31218,13 +31218,13 @@ public sealed partial class UsdGeomCube : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXYZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXYZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCube_AddRotateXYZOp_88", Handle, __w.ToArray());
@@ -31267,13 +31267,13 @@ public sealed partial class UsdGeomCube : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXZYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXZYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCube_AddRotateXZYOp_92", Handle, __w.ToArray());
@@ -31316,13 +31316,13 @@ public sealed partial class UsdGeomCube : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYXZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYXZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCube_AddRotateYXZOp_96", Handle, __w.ToArray());
@@ -31365,13 +31365,13 @@ public sealed partial class UsdGeomCube : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYZXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYZXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCube_AddRotateYZXOp_100", Handle, __w.ToArray());
@@ -31414,13 +31414,13 @@ public sealed partial class UsdGeomCube : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZXYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZXYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCube_AddRotateZXYOp_104", Handle, __w.ToArray());
@@ -31463,13 +31463,13 @@ public sealed partial class UsdGeomCube : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZYXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZYXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCube_AddRotateZYXOp_108", Handle, __w.ToArray());
@@ -31512,13 +31512,13 @@ public sealed partial class UsdGeomCube : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddOrientOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddOrientOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCube_AddOrientOp_112", Handle, __w.ToArray());
@@ -31561,13 +31561,13 @@ public sealed partial class UsdGeomCube : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTransformOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTransformOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCube_AddTransformOp_116", Handle, __w.ToArray());
@@ -32292,14 +32292,14 @@ public sealed partial class UsdGeomCube : UsdHandleObject
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdGeomCube_GetSchemaKind_177", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -33109,26 +33109,26 @@ public sealed partial class UsdGeomCurves : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCurves_AddXformOp_65", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType, int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType, UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
-            __w.WriteLong(precision);
+            __w.WriteLong((long)opType);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCurves_AddXformOp_66", Handle, __w.ToArray());
@@ -33136,25 +33136,25 @@ public sealed partial class UsdGeomCurves : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCurves_GetXformOp_67", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCurves_GetXformOp_68", Handle, __w.ToArray());
@@ -33173,13 +33173,13 @@ public sealed partial class UsdGeomCurves : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCurves_AddTranslateXOp_70", Handle, __w.ToArray());
@@ -33198,13 +33198,13 @@ public sealed partial class UsdGeomCurves : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCurves_AddTranslateYOp_72", Handle, __w.ToArray());
@@ -33223,13 +33223,13 @@ public sealed partial class UsdGeomCurves : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCurves_AddTranslateZOp_74", Handle, __w.ToArray());
@@ -33248,13 +33248,13 @@ public sealed partial class UsdGeomCurves : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCurves_AddTranslateOp_76", Handle, __w.ToArray());
@@ -33369,13 +33369,13 @@ public sealed partial class UsdGeomCurves : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCurves_AddScaleXOp_86", Handle, __w.ToArray());
@@ -33394,13 +33394,13 @@ public sealed partial class UsdGeomCurves : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCurves_AddScaleYOp_88", Handle, __w.ToArray());
@@ -33419,13 +33419,13 @@ public sealed partial class UsdGeomCurves : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCurves_AddScaleZOp_90", Handle, __w.ToArray());
@@ -33444,13 +33444,13 @@ public sealed partial class UsdGeomCurves : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCurves_AddScaleOp_92", Handle, __w.ToArray());
@@ -33565,13 +33565,13 @@ public sealed partial class UsdGeomCurves : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCurves_AddRotateXOp_102", Handle, __w.ToArray());
@@ -33614,13 +33614,13 @@ public sealed partial class UsdGeomCurves : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCurves_AddRotateYOp_106", Handle, __w.ToArray());
@@ -33663,13 +33663,13 @@ public sealed partial class UsdGeomCurves : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCurves_AddRotateZOp_110", Handle, __w.ToArray());
@@ -33712,13 +33712,13 @@ public sealed partial class UsdGeomCurves : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXYZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXYZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCurves_AddRotateXYZOp_114", Handle, __w.ToArray());
@@ -33761,13 +33761,13 @@ public sealed partial class UsdGeomCurves : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXZYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXZYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCurves_AddRotateXZYOp_118", Handle, __w.ToArray());
@@ -33810,13 +33810,13 @@ public sealed partial class UsdGeomCurves : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYXZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYXZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCurves_AddRotateYXZOp_122", Handle, __w.ToArray());
@@ -33859,13 +33859,13 @@ public sealed partial class UsdGeomCurves : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYZXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYZXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCurves_AddRotateYZXOp_126", Handle, __w.ToArray());
@@ -33908,13 +33908,13 @@ public sealed partial class UsdGeomCurves : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZXYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZXYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCurves_AddRotateZXYOp_130", Handle, __w.ToArray());
@@ -33957,13 +33957,13 @@ public sealed partial class UsdGeomCurves : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZYXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZYXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCurves_AddRotateZYXOp_134", Handle, __w.ToArray());
@@ -34006,13 +34006,13 @@ public sealed partial class UsdGeomCurves : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddOrientOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddOrientOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCurves_AddOrientOp_138", Handle, __w.ToArray());
@@ -34055,13 +34055,13 @@ public sealed partial class UsdGeomCurves : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTransformOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTransformOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCurves_AddTransformOp_142", Handle, __w.ToArray());
@@ -34786,14 +34786,14 @@ public sealed partial class UsdGeomCurves : UsdHandleObject
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdGeomCurves_GetSchemaKind_203", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -35353,26 +35353,26 @@ public sealed partial class UsdGeomCylinder : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCylinder_AddXformOp_45", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType, int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType, UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
-            __w.WriteLong(precision);
+            __w.WriteLong((long)opType);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCylinder_AddXformOp_46", Handle, __w.ToArray());
@@ -35380,25 +35380,25 @@ public sealed partial class UsdGeomCylinder : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCylinder_GetXformOp_47", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCylinder_GetXformOp_48", Handle, __w.ToArray());
@@ -35417,13 +35417,13 @@ public sealed partial class UsdGeomCylinder : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCylinder_AddTranslateXOp_50", Handle, __w.ToArray());
@@ -35442,13 +35442,13 @@ public sealed partial class UsdGeomCylinder : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCylinder_AddTranslateYOp_52", Handle, __w.ToArray());
@@ -35467,13 +35467,13 @@ public sealed partial class UsdGeomCylinder : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCylinder_AddTranslateZOp_54", Handle, __w.ToArray());
@@ -35492,13 +35492,13 @@ public sealed partial class UsdGeomCylinder : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCylinder_AddTranslateOp_56", Handle, __w.ToArray());
@@ -35613,13 +35613,13 @@ public sealed partial class UsdGeomCylinder : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCylinder_AddScaleXOp_66", Handle, __w.ToArray());
@@ -35638,13 +35638,13 @@ public sealed partial class UsdGeomCylinder : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCylinder_AddScaleYOp_68", Handle, __w.ToArray());
@@ -35663,13 +35663,13 @@ public sealed partial class UsdGeomCylinder : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCylinder_AddScaleZOp_70", Handle, __w.ToArray());
@@ -35688,13 +35688,13 @@ public sealed partial class UsdGeomCylinder : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCylinder_AddScaleOp_72", Handle, __w.ToArray());
@@ -35809,13 +35809,13 @@ public sealed partial class UsdGeomCylinder : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCylinder_AddRotateXOp_82", Handle, __w.ToArray());
@@ -35858,13 +35858,13 @@ public sealed partial class UsdGeomCylinder : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCylinder_AddRotateYOp_86", Handle, __w.ToArray());
@@ -35907,13 +35907,13 @@ public sealed partial class UsdGeomCylinder : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCylinder_AddRotateZOp_90", Handle, __w.ToArray());
@@ -35956,13 +35956,13 @@ public sealed partial class UsdGeomCylinder : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXYZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXYZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCylinder_AddRotateXYZOp_94", Handle, __w.ToArray());
@@ -36005,13 +36005,13 @@ public sealed partial class UsdGeomCylinder : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXZYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXZYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCylinder_AddRotateXZYOp_98", Handle, __w.ToArray());
@@ -36054,13 +36054,13 @@ public sealed partial class UsdGeomCylinder : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYXZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYXZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCylinder_AddRotateYXZOp_102", Handle, __w.ToArray());
@@ -36103,13 +36103,13 @@ public sealed partial class UsdGeomCylinder : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYZXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYZXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCylinder_AddRotateYZXOp_106", Handle, __w.ToArray());
@@ -36152,13 +36152,13 @@ public sealed partial class UsdGeomCylinder : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZXYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZXYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCylinder_AddRotateZXYOp_110", Handle, __w.ToArray());
@@ -36201,13 +36201,13 @@ public sealed partial class UsdGeomCylinder : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZYXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZYXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCylinder_AddRotateZYXOp_114", Handle, __w.ToArray());
@@ -36250,13 +36250,13 @@ public sealed partial class UsdGeomCylinder : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddOrientOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddOrientOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCylinder_AddOrientOp_118", Handle, __w.ToArray());
@@ -36299,13 +36299,13 @@ public sealed partial class UsdGeomCylinder : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTransformOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTransformOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCylinder_AddTransformOp_122", Handle, __w.ToArray());
@@ -37030,14 +37030,14 @@ public sealed partial class UsdGeomCylinder : UsdHandleObject
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdGeomCylinder_GetSchemaKind_183", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -37634,26 +37634,26 @@ public sealed partial class UsdGeomCylinder_1 : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCylinder_1_AddXformOp_48", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType, int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType, UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
-            __w.WriteLong(precision);
+            __w.WriteLong((long)opType);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCylinder_1_AddXformOp_49", Handle, __w.ToArray());
@@ -37661,25 +37661,25 @@ public sealed partial class UsdGeomCylinder_1 : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCylinder_1_GetXformOp_50", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCylinder_1_GetXformOp_51", Handle, __w.ToArray());
@@ -37698,13 +37698,13 @@ public sealed partial class UsdGeomCylinder_1 : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCylinder_1_AddTranslateXOp_53", Handle, __w.ToArray());
@@ -37723,13 +37723,13 @@ public sealed partial class UsdGeomCylinder_1 : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCylinder_1_AddTranslateYOp_55", Handle, __w.ToArray());
@@ -37748,13 +37748,13 @@ public sealed partial class UsdGeomCylinder_1 : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCylinder_1_AddTranslateZOp_57", Handle, __w.ToArray());
@@ -37773,13 +37773,13 @@ public sealed partial class UsdGeomCylinder_1 : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCylinder_1_AddTranslateOp_59", Handle, __w.ToArray());
@@ -37894,13 +37894,13 @@ public sealed partial class UsdGeomCylinder_1 : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCylinder_1_AddScaleXOp_69", Handle, __w.ToArray());
@@ -37919,13 +37919,13 @@ public sealed partial class UsdGeomCylinder_1 : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCylinder_1_AddScaleYOp_71", Handle, __w.ToArray());
@@ -37944,13 +37944,13 @@ public sealed partial class UsdGeomCylinder_1 : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCylinder_1_AddScaleZOp_73", Handle, __w.ToArray());
@@ -37969,13 +37969,13 @@ public sealed partial class UsdGeomCylinder_1 : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCylinder_1_AddScaleOp_75", Handle, __w.ToArray());
@@ -38090,13 +38090,13 @@ public sealed partial class UsdGeomCylinder_1 : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCylinder_1_AddRotateXOp_85", Handle, __w.ToArray());
@@ -38139,13 +38139,13 @@ public sealed partial class UsdGeomCylinder_1 : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCylinder_1_AddRotateYOp_89", Handle, __w.ToArray());
@@ -38188,13 +38188,13 @@ public sealed partial class UsdGeomCylinder_1 : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCylinder_1_AddRotateZOp_93", Handle, __w.ToArray());
@@ -38237,13 +38237,13 @@ public sealed partial class UsdGeomCylinder_1 : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXYZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXYZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCylinder_1_AddRotateXYZOp_97", Handle, __w.ToArray());
@@ -38286,13 +38286,13 @@ public sealed partial class UsdGeomCylinder_1 : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXZYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXZYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCylinder_1_AddRotateXZYOp_101", Handle, __w.ToArray());
@@ -38335,13 +38335,13 @@ public sealed partial class UsdGeomCylinder_1 : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYXZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYXZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCylinder_1_AddRotateYXZOp_105", Handle, __w.ToArray());
@@ -38384,13 +38384,13 @@ public sealed partial class UsdGeomCylinder_1 : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYZXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYZXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCylinder_1_AddRotateYZXOp_109", Handle, __w.ToArray());
@@ -38433,13 +38433,13 @@ public sealed partial class UsdGeomCylinder_1 : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZXYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZXYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCylinder_1_AddRotateZXYOp_113", Handle, __w.ToArray());
@@ -38482,13 +38482,13 @@ public sealed partial class UsdGeomCylinder_1 : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZYXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZYXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCylinder_1_AddRotateZYXOp_117", Handle, __w.ToArray());
@@ -38531,13 +38531,13 @@ public sealed partial class UsdGeomCylinder_1 : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddOrientOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddOrientOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCylinder_1_AddOrientOp_121", Handle, __w.ToArray());
@@ -38580,13 +38580,13 @@ public sealed partial class UsdGeomCylinder_1 : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTransformOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTransformOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomCylinder_1_AddTransformOp_125", Handle, __w.ToArray());
@@ -39311,14 +39311,14 @@ public sealed partial class UsdGeomCylinder_1 : UsdHandleObject
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdGeomCylinder_1_GetSchemaKind_186", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -39732,26 +39732,26 @@ public sealed partial class UsdGeomGprim : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdGeomGprim_AddXformOp_33", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType, int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType, UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
-            __w.WriteLong(precision);
+            __w.WriteLong((long)opType);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomGprim_AddXformOp_34", Handle, __w.ToArray());
@@ -39759,25 +39759,25 @@ public sealed partial class UsdGeomGprim : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdGeomGprim_GetXformOp_35", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomGprim_GetXformOp_36", Handle, __w.ToArray());
@@ -39796,13 +39796,13 @@ public sealed partial class UsdGeomGprim : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomGprim_AddTranslateXOp_38", Handle, __w.ToArray());
@@ -39821,13 +39821,13 @@ public sealed partial class UsdGeomGprim : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomGprim_AddTranslateYOp_40", Handle, __w.ToArray());
@@ -39846,13 +39846,13 @@ public sealed partial class UsdGeomGprim : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomGprim_AddTranslateZOp_42", Handle, __w.ToArray());
@@ -39871,13 +39871,13 @@ public sealed partial class UsdGeomGprim : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomGprim_AddTranslateOp_44", Handle, __w.ToArray());
@@ -39992,13 +39992,13 @@ public sealed partial class UsdGeomGprim : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomGprim_AddScaleXOp_54", Handle, __w.ToArray());
@@ -40017,13 +40017,13 @@ public sealed partial class UsdGeomGprim : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomGprim_AddScaleYOp_56", Handle, __w.ToArray());
@@ -40042,13 +40042,13 @@ public sealed partial class UsdGeomGprim : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomGprim_AddScaleZOp_58", Handle, __w.ToArray());
@@ -40067,13 +40067,13 @@ public sealed partial class UsdGeomGprim : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomGprim_AddScaleOp_60", Handle, __w.ToArray());
@@ -40188,13 +40188,13 @@ public sealed partial class UsdGeomGprim : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomGprim_AddRotateXOp_70", Handle, __w.ToArray());
@@ -40237,13 +40237,13 @@ public sealed partial class UsdGeomGprim : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomGprim_AddRotateYOp_74", Handle, __w.ToArray());
@@ -40286,13 +40286,13 @@ public sealed partial class UsdGeomGprim : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomGprim_AddRotateZOp_78", Handle, __w.ToArray());
@@ -40335,13 +40335,13 @@ public sealed partial class UsdGeomGprim : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXYZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXYZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomGprim_AddRotateXYZOp_82", Handle, __w.ToArray());
@@ -40384,13 +40384,13 @@ public sealed partial class UsdGeomGprim : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXZYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXZYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomGprim_AddRotateXZYOp_86", Handle, __w.ToArray());
@@ -40433,13 +40433,13 @@ public sealed partial class UsdGeomGprim : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYXZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYXZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomGprim_AddRotateYXZOp_90", Handle, __w.ToArray());
@@ -40482,13 +40482,13 @@ public sealed partial class UsdGeomGprim : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYZXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYZXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomGprim_AddRotateYZXOp_94", Handle, __w.ToArray());
@@ -40531,13 +40531,13 @@ public sealed partial class UsdGeomGprim : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZXYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZXYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomGprim_AddRotateZXYOp_98", Handle, __w.ToArray());
@@ -40580,13 +40580,13 @@ public sealed partial class UsdGeomGprim : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZYXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZYXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomGprim_AddRotateZYXOp_102", Handle, __w.ToArray());
@@ -40629,13 +40629,13 @@ public sealed partial class UsdGeomGprim : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddOrientOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddOrientOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomGprim_AddOrientOp_106", Handle, __w.ToArray());
@@ -40678,13 +40678,13 @@ public sealed partial class UsdGeomGprim : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTransformOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTransformOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomGprim_AddTransformOp_110", Handle, __w.ToArray());
@@ -41409,14 +41409,14 @@ public sealed partial class UsdGeomGprim : UsdHandleObject
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdGeomGprim_GetSchemaKind_171", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -42273,26 +42273,26 @@ public sealed partial class UsdGeomHermiteCurves : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdGeomHermiteCurves_AddXformOp_69", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType, int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType, UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
-            __w.WriteLong(precision);
+            __w.WriteLong((long)opType);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomHermiteCurves_AddXformOp_70", Handle, __w.ToArray());
@@ -42300,25 +42300,25 @@ public sealed partial class UsdGeomHermiteCurves : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdGeomHermiteCurves_GetXformOp_71", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomHermiteCurves_GetXformOp_72", Handle, __w.ToArray());
@@ -42337,13 +42337,13 @@ public sealed partial class UsdGeomHermiteCurves : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomHermiteCurves_AddTranslateXOp_74", Handle, __w.ToArray());
@@ -42362,13 +42362,13 @@ public sealed partial class UsdGeomHermiteCurves : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomHermiteCurves_AddTranslateYOp_76", Handle, __w.ToArray());
@@ -42387,13 +42387,13 @@ public sealed partial class UsdGeomHermiteCurves : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomHermiteCurves_AddTranslateZOp_78", Handle, __w.ToArray());
@@ -42412,13 +42412,13 @@ public sealed partial class UsdGeomHermiteCurves : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomHermiteCurves_AddTranslateOp_80", Handle, __w.ToArray());
@@ -42533,13 +42533,13 @@ public sealed partial class UsdGeomHermiteCurves : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomHermiteCurves_AddScaleXOp_90", Handle, __w.ToArray());
@@ -42558,13 +42558,13 @@ public sealed partial class UsdGeomHermiteCurves : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomHermiteCurves_AddScaleYOp_92", Handle, __w.ToArray());
@@ -42583,13 +42583,13 @@ public sealed partial class UsdGeomHermiteCurves : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomHermiteCurves_AddScaleZOp_94", Handle, __w.ToArray());
@@ -42608,13 +42608,13 @@ public sealed partial class UsdGeomHermiteCurves : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomHermiteCurves_AddScaleOp_96", Handle, __w.ToArray());
@@ -42729,13 +42729,13 @@ public sealed partial class UsdGeomHermiteCurves : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomHermiteCurves_AddRotateXOp_106", Handle, __w.ToArray());
@@ -42778,13 +42778,13 @@ public sealed partial class UsdGeomHermiteCurves : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomHermiteCurves_AddRotateYOp_110", Handle, __w.ToArray());
@@ -42827,13 +42827,13 @@ public sealed partial class UsdGeomHermiteCurves : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomHermiteCurves_AddRotateZOp_114", Handle, __w.ToArray());
@@ -42876,13 +42876,13 @@ public sealed partial class UsdGeomHermiteCurves : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXYZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXYZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomHermiteCurves_AddRotateXYZOp_118", Handle, __w.ToArray());
@@ -42925,13 +42925,13 @@ public sealed partial class UsdGeomHermiteCurves : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXZYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXZYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomHermiteCurves_AddRotateXZYOp_122", Handle, __w.ToArray());
@@ -42974,13 +42974,13 @@ public sealed partial class UsdGeomHermiteCurves : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYXZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYXZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomHermiteCurves_AddRotateYXZOp_126", Handle, __w.ToArray());
@@ -43023,13 +43023,13 @@ public sealed partial class UsdGeomHermiteCurves : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYZXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYZXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomHermiteCurves_AddRotateYZXOp_130", Handle, __w.ToArray());
@@ -43072,13 +43072,13 @@ public sealed partial class UsdGeomHermiteCurves : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZXYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZXYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomHermiteCurves_AddRotateZXYOp_134", Handle, __w.ToArray());
@@ -43121,13 +43121,13 @@ public sealed partial class UsdGeomHermiteCurves : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZYXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZYXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomHermiteCurves_AddRotateZYXOp_138", Handle, __w.ToArray());
@@ -43170,13 +43170,13 @@ public sealed partial class UsdGeomHermiteCurves : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddOrientOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddOrientOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomHermiteCurves_AddOrientOp_142", Handle, __w.ToArray());
@@ -43219,13 +43219,13 @@ public sealed partial class UsdGeomHermiteCurves : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTransformOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTransformOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomHermiteCurves_AddTransformOp_146", Handle, __w.ToArray());
@@ -43950,14 +43950,14 @@ public sealed partial class UsdGeomHermiteCurves : UsdHandleObject
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdGeomHermiteCurves_GetSchemaKind_207", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -44509,14 +44509,14 @@ public sealed partial class UsdGeomImageable : UsdHandleObject
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdGeomImageable_GetSchemaKind_45", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -45683,26 +45683,26 @@ public sealed partial class UsdGeomMesh : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdGeomMesh_AddXformOp_95", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType, int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType, UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
-            __w.WriteLong(precision);
+            __w.WriteLong((long)opType);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomMesh_AddXformOp_96", Handle, __w.ToArray());
@@ -45710,25 +45710,25 @@ public sealed partial class UsdGeomMesh : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdGeomMesh_GetXformOp_97", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomMesh_GetXformOp_98", Handle, __w.ToArray());
@@ -45747,13 +45747,13 @@ public sealed partial class UsdGeomMesh : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomMesh_AddTranslateXOp_100", Handle, __w.ToArray());
@@ -45772,13 +45772,13 @@ public sealed partial class UsdGeomMesh : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomMesh_AddTranslateYOp_102", Handle, __w.ToArray());
@@ -45797,13 +45797,13 @@ public sealed partial class UsdGeomMesh : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomMesh_AddTranslateZOp_104", Handle, __w.ToArray());
@@ -45822,13 +45822,13 @@ public sealed partial class UsdGeomMesh : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomMesh_AddTranslateOp_106", Handle, __w.ToArray());
@@ -45943,13 +45943,13 @@ public sealed partial class UsdGeomMesh : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomMesh_AddScaleXOp_116", Handle, __w.ToArray());
@@ -45968,13 +45968,13 @@ public sealed partial class UsdGeomMesh : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomMesh_AddScaleYOp_118", Handle, __w.ToArray());
@@ -45993,13 +45993,13 @@ public sealed partial class UsdGeomMesh : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomMesh_AddScaleZOp_120", Handle, __w.ToArray());
@@ -46018,13 +46018,13 @@ public sealed partial class UsdGeomMesh : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomMesh_AddScaleOp_122", Handle, __w.ToArray());
@@ -46139,13 +46139,13 @@ public sealed partial class UsdGeomMesh : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomMesh_AddRotateXOp_132", Handle, __w.ToArray());
@@ -46188,13 +46188,13 @@ public sealed partial class UsdGeomMesh : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomMesh_AddRotateYOp_136", Handle, __w.ToArray());
@@ -46237,13 +46237,13 @@ public sealed partial class UsdGeomMesh : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomMesh_AddRotateZOp_140", Handle, __w.ToArray());
@@ -46286,13 +46286,13 @@ public sealed partial class UsdGeomMesh : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXYZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXYZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomMesh_AddRotateXYZOp_144", Handle, __w.ToArray());
@@ -46335,13 +46335,13 @@ public sealed partial class UsdGeomMesh : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXZYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXZYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomMesh_AddRotateXZYOp_148", Handle, __w.ToArray());
@@ -46384,13 +46384,13 @@ public sealed partial class UsdGeomMesh : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYXZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYXZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomMesh_AddRotateYXZOp_152", Handle, __w.ToArray());
@@ -46433,13 +46433,13 @@ public sealed partial class UsdGeomMesh : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYZXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYZXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomMesh_AddRotateYZXOp_156", Handle, __w.ToArray());
@@ -46482,13 +46482,13 @@ public sealed partial class UsdGeomMesh : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZXYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZXYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomMesh_AddRotateZXYOp_160", Handle, __w.ToArray());
@@ -46531,13 +46531,13 @@ public sealed partial class UsdGeomMesh : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZYXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZYXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomMesh_AddRotateZYXOp_164", Handle, __w.ToArray());
@@ -46580,13 +46580,13 @@ public sealed partial class UsdGeomMesh : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddOrientOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddOrientOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomMesh_AddOrientOp_168", Handle, __w.ToArray());
@@ -46629,13 +46629,13 @@ public sealed partial class UsdGeomMesh : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTransformOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTransformOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomMesh_AddTransformOp_172", Handle, __w.ToArray());
@@ -47360,14 +47360,14 @@ public sealed partial class UsdGeomMesh : UsdHandleObject
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdGeomMesh_GetSchemaKind_233", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -48067,14 +48067,14 @@ public sealed partial class UsdGeomModelAPI : UsdHandleObject
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdGeomModelAPI_GetSchemaKind_58", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -48431,14 +48431,14 @@ public sealed partial class UsdGeomMotionAPI : UsdHandleObject
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdGeomMotionAPI_GetSchemaKind_29", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -49400,26 +49400,26 @@ public sealed partial class UsdGeomNurbsCurves : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdGeomNurbsCurves_AddXformOp_78", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType, int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType, UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
-            __w.WriteLong(precision);
+            __w.WriteLong((long)opType);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomNurbsCurves_AddXformOp_79", Handle, __w.ToArray());
@@ -49427,25 +49427,25 @@ public sealed partial class UsdGeomNurbsCurves : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdGeomNurbsCurves_GetXformOp_80", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomNurbsCurves_GetXformOp_81", Handle, __w.ToArray());
@@ -49464,13 +49464,13 @@ public sealed partial class UsdGeomNurbsCurves : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomNurbsCurves_AddTranslateXOp_83", Handle, __w.ToArray());
@@ -49489,13 +49489,13 @@ public sealed partial class UsdGeomNurbsCurves : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomNurbsCurves_AddTranslateYOp_85", Handle, __w.ToArray());
@@ -49514,13 +49514,13 @@ public sealed partial class UsdGeomNurbsCurves : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomNurbsCurves_AddTranslateZOp_87", Handle, __w.ToArray());
@@ -49539,13 +49539,13 @@ public sealed partial class UsdGeomNurbsCurves : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomNurbsCurves_AddTranslateOp_89", Handle, __w.ToArray());
@@ -49660,13 +49660,13 @@ public sealed partial class UsdGeomNurbsCurves : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomNurbsCurves_AddScaleXOp_99", Handle, __w.ToArray());
@@ -49685,13 +49685,13 @@ public sealed partial class UsdGeomNurbsCurves : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomNurbsCurves_AddScaleYOp_101", Handle, __w.ToArray());
@@ -49710,13 +49710,13 @@ public sealed partial class UsdGeomNurbsCurves : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomNurbsCurves_AddScaleZOp_103", Handle, __w.ToArray());
@@ -49735,13 +49735,13 @@ public sealed partial class UsdGeomNurbsCurves : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomNurbsCurves_AddScaleOp_105", Handle, __w.ToArray());
@@ -49856,13 +49856,13 @@ public sealed partial class UsdGeomNurbsCurves : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomNurbsCurves_AddRotateXOp_115", Handle, __w.ToArray());
@@ -49905,13 +49905,13 @@ public sealed partial class UsdGeomNurbsCurves : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomNurbsCurves_AddRotateYOp_119", Handle, __w.ToArray());
@@ -49954,13 +49954,13 @@ public sealed partial class UsdGeomNurbsCurves : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomNurbsCurves_AddRotateZOp_123", Handle, __w.ToArray());
@@ -50003,13 +50003,13 @@ public sealed partial class UsdGeomNurbsCurves : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXYZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXYZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomNurbsCurves_AddRotateXYZOp_127", Handle, __w.ToArray());
@@ -50052,13 +50052,13 @@ public sealed partial class UsdGeomNurbsCurves : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXZYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXZYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomNurbsCurves_AddRotateXZYOp_131", Handle, __w.ToArray());
@@ -50101,13 +50101,13 @@ public sealed partial class UsdGeomNurbsCurves : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYXZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYXZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomNurbsCurves_AddRotateYXZOp_135", Handle, __w.ToArray());
@@ -50150,13 +50150,13 @@ public sealed partial class UsdGeomNurbsCurves : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYZXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYZXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomNurbsCurves_AddRotateYZXOp_139", Handle, __w.ToArray());
@@ -50199,13 +50199,13 @@ public sealed partial class UsdGeomNurbsCurves : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZXYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZXYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomNurbsCurves_AddRotateZXYOp_143", Handle, __w.ToArray());
@@ -50248,13 +50248,13 @@ public sealed partial class UsdGeomNurbsCurves : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZYXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZYXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomNurbsCurves_AddRotateZYXOp_147", Handle, __w.ToArray());
@@ -50297,13 +50297,13 @@ public sealed partial class UsdGeomNurbsCurves : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddOrientOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddOrientOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomNurbsCurves_AddOrientOp_151", Handle, __w.ToArray());
@@ -50346,13 +50346,13 @@ public sealed partial class UsdGeomNurbsCurves : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTransformOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTransformOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomNurbsCurves_AddTransformOp_155", Handle, __w.ToArray());
@@ -51077,14 +51077,14 @@ public sealed partial class UsdGeomNurbsCurves : UsdHandleObject
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdGeomNurbsCurves_GetSchemaKind_216", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -52358,26 +52358,26 @@ public sealed partial class UsdGeomNurbsPatch : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdGeomNurbsPatch_AddXformOp_105", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType, int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType, UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
-            __w.WriteLong(precision);
+            __w.WriteLong((long)opType);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomNurbsPatch_AddXformOp_106", Handle, __w.ToArray());
@@ -52385,25 +52385,25 @@ public sealed partial class UsdGeomNurbsPatch : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdGeomNurbsPatch_GetXformOp_107", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomNurbsPatch_GetXformOp_108", Handle, __w.ToArray());
@@ -52422,13 +52422,13 @@ public sealed partial class UsdGeomNurbsPatch : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomNurbsPatch_AddTranslateXOp_110", Handle, __w.ToArray());
@@ -52447,13 +52447,13 @@ public sealed partial class UsdGeomNurbsPatch : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomNurbsPatch_AddTranslateYOp_112", Handle, __w.ToArray());
@@ -52472,13 +52472,13 @@ public sealed partial class UsdGeomNurbsPatch : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomNurbsPatch_AddTranslateZOp_114", Handle, __w.ToArray());
@@ -52497,13 +52497,13 @@ public sealed partial class UsdGeomNurbsPatch : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomNurbsPatch_AddTranslateOp_116", Handle, __w.ToArray());
@@ -52618,13 +52618,13 @@ public sealed partial class UsdGeomNurbsPatch : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomNurbsPatch_AddScaleXOp_126", Handle, __w.ToArray());
@@ -52643,13 +52643,13 @@ public sealed partial class UsdGeomNurbsPatch : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomNurbsPatch_AddScaleYOp_128", Handle, __w.ToArray());
@@ -52668,13 +52668,13 @@ public sealed partial class UsdGeomNurbsPatch : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomNurbsPatch_AddScaleZOp_130", Handle, __w.ToArray());
@@ -52693,13 +52693,13 @@ public sealed partial class UsdGeomNurbsPatch : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomNurbsPatch_AddScaleOp_132", Handle, __w.ToArray());
@@ -52814,13 +52814,13 @@ public sealed partial class UsdGeomNurbsPatch : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomNurbsPatch_AddRotateXOp_142", Handle, __w.ToArray());
@@ -52863,13 +52863,13 @@ public sealed partial class UsdGeomNurbsPatch : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomNurbsPatch_AddRotateYOp_146", Handle, __w.ToArray());
@@ -52912,13 +52912,13 @@ public sealed partial class UsdGeomNurbsPatch : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomNurbsPatch_AddRotateZOp_150", Handle, __w.ToArray());
@@ -52961,13 +52961,13 @@ public sealed partial class UsdGeomNurbsPatch : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXYZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXYZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomNurbsPatch_AddRotateXYZOp_154", Handle, __w.ToArray());
@@ -53010,13 +53010,13 @@ public sealed partial class UsdGeomNurbsPatch : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXZYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXZYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomNurbsPatch_AddRotateXZYOp_158", Handle, __w.ToArray());
@@ -53059,13 +53059,13 @@ public sealed partial class UsdGeomNurbsPatch : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYXZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYXZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomNurbsPatch_AddRotateYXZOp_162", Handle, __w.ToArray());
@@ -53108,13 +53108,13 @@ public sealed partial class UsdGeomNurbsPatch : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYZXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYZXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomNurbsPatch_AddRotateYZXOp_166", Handle, __w.ToArray());
@@ -53157,13 +53157,13 @@ public sealed partial class UsdGeomNurbsPatch : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZXYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZXYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomNurbsPatch_AddRotateZXYOp_170", Handle, __w.ToArray());
@@ -53206,13 +53206,13 @@ public sealed partial class UsdGeomNurbsPatch : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZYXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZYXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomNurbsPatch_AddRotateZYXOp_174", Handle, __w.ToArray());
@@ -53255,13 +53255,13 @@ public sealed partial class UsdGeomNurbsPatch : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddOrientOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddOrientOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomNurbsPatch_AddOrientOp_178", Handle, __w.ToArray());
@@ -53304,13 +53304,13 @@ public sealed partial class UsdGeomNurbsPatch : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTransformOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTransformOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomNurbsPatch_AddTransformOp_182", Handle, __w.ToArray());
@@ -54035,14 +54035,14 @@ public sealed partial class UsdGeomNurbsPatch : UsdHandleObject
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdGeomNurbsPatch_GetSchemaKind_243", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -54602,26 +54602,26 @@ public sealed partial class UsdGeomPlane : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdGeomPlane_AddXformOp_45", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType, int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType, UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
-            __w.WriteLong(precision);
+            __w.WriteLong((long)opType);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomPlane_AddXformOp_46", Handle, __w.ToArray());
@@ -54629,25 +54629,25 @@ public sealed partial class UsdGeomPlane : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdGeomPlane_GetXformOp_47", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomPlane_GetXformOp_48", Handle, __w.ToArray());
@@ -54666,13 +54666,13 @@ public sealed partial class UsdGeomPlane : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomPlane_AddTranslateXOp_50", Handle, __w.ToArray());
@@ -54691,13 +54691,13 @@ public sealed partial class UsdGeomPlane : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomPlane_AddTranslateYOp_52", Handle, __w.ToArray());
@@ -54716,13 +54716,13 @@ public sealed partial class UsdGeomPlane : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomPlane_AddTranslateZOp_54", Handle, __w.ToArray());
@@ -54741,13 +54741,13 @@ public sealed partial class UsdGeomPlane : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomPlane_AddTranslateOp_56", Handle, __w.ToArray());
@@ -54862,13 +54862,13 @@ public sealed partial class UsdGeomPlane : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomPlane_AddScaleXOp_66", Handle, __w.ToArray());
@@ -54887,13 +54887,13 @@ public sealed partial class UsdGeomPlane : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomPlane_AddScaleYOp_68", Handle, __w.ToArray());
@@ -54912,13 +54912,13 @@ public sealed partial class UsdGeomPlane : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomPlane_AddScaleZOp_70", Handle, __w.ToArray());
@@ -54937,13 +54937,13 @@ public sealed partial class UsdGeomPlane : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomPlane_AddScaleOp_72", Handle, __w.ToArray());
@@ -55058,13 +55058,13 @@ public sealed partial class UsdGeomPlane : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomPlane_AddRotateXOp_82", Handle, __w.ToArray());
@@ -55107,13 +55107,13 @@ public sealed partial class UsdGeomPlane : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomPlane_AddRotateYOp_86", Handle, __w.ToArray());
@@ -55156,13 +55156,13 @@ public sealed partial class UsdGeomPlane : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomPlane_AddRotateZOp_90", Handle, __w.ToArray());
@@ -55205,13 +55205,13 @@ public sealed partial class UsdGeomPlane : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXYZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXYZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomPlane_AddRotateXYZOp_94", Handle, __w.ToArray());
@@ -55254,13 +55254,13 @@ public sealed partial class UsdGeomPlane : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXZYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXZYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomPlane_AddRotateXZYOp_98", Handle, __w.ToArray());
@@ -55303,13 +55303,13 @@ public sealed partial class UsdGeomPlane : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYXZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYXZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomPlane_AddRotateYXZOp_102", Handle, __w.ToArray());
@@ -55352,13 +55352,13 @@ public sealed partial class UsdGeomPlane : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYZXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYZXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomPlane_AddRotateYZXOp_106", Handle, __w.ToArray());
@@ -55401,13 +55401,13 @@ public sealed partial class UsdGeomPlane : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZXYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZXYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomPlane_AddRotateZXYOp_110", Handle, __w.ToArray());
@@ -55450,13 +55450,13 @@ public sealed partial class UsdGeomPlane : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZYXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZYXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomPlane_AddRotateZYXOp_114", Handle, __w.ToArray());
@@ -55499,13 +55499,13 @@ public sealed partial class UsdGeomPlane : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddOrientOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddOrientOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomPlane_AddOrientOp_118", Handle, __w.ToArray());
@@ -55548,13 +55548,13 @@ public sealed partial class UsdGeomPlane : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTransformOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTransformOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomPlane_AddTransformOp_122", Handle, __w.ToArray());
@@ -56279,14 +56279,14 @@ public sealed partial class UsdGeomPlane : UsdHandleObject
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdGeomPlane_GetSchemaKind_183", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -56953,26 +56953,26 @@ public sealed partial class UsdGeomPointBased : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdGeomPointBased_AddXformOp_53", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType, int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType, UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
-            __w.WriteLong(precision);
+            __w.WriteLong((long)opType);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomPointBased_AddXformOp_54", Handle, __w.ToArray());
@@ -56980,25 +56980,25 @@ public sealed partial class UsdGeomPointBased : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdGeomPointBased_GetXformOp_55", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomPointBased_GetXformOp_56", Handle, __w.ToArray());
@@ -57017,13 +57017,13 @@ public sealed partial class UsdGeomPointBased : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomPointBased_AddTranslateXOp_58", Handle, __w.ToArray());
@@ -57042,13 +57042,13 @@ public sealed partial class UsdGeomPointBased : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomPointBased_AddTranslateYOp_60", Handle, __w.ToArray());
@@ -57067,13 +57067,13 @@ public sealed partial class UsdGeomPointBased : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomPointBased_AddTranslateZOp_62", Handle, __w.ToArray());
@@ -57092,13 +57092,13 @@ public sealed partial class UsdGeomPointBased : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomPointBased_AddTranslateOp_64", Handle, __w.ToArray());
@@ -57213,13 +57213,13 @@ public sealed partial class UsdGeomPointBased : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomPointBased_AddScaleXOp_74", Handle, __w.ToArray());
@@ -57238,13 +57238,13 @@ public sealed partial class UsdGeomPointBased : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomPointBased_AddScaleYOp_76", Handle, __w.ToArray());
@@ -57263,13 +57263,13 @@ public sealed partial class UsdGeomPointBased : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomPointBased_AddScaleZOp_78", Handle, __w.ToArray());
@@ -57288,13 +57288,13 @@ public sealed partial class UsdGeomPointBased : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomPointBased_AddScaleOp_80", Handle, __w.ToArray());
@@ -57409,13 +57409,13 @@ public sealed partial class UsdGeomPointBased : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomPointBased_AddRotateXOp_90", Handle, __w.ToArray());
@@ -57458,13 +57458,13 @@ public sealed partial class UsdGeomPointBased : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomPointBased_AddRotateYOp_94", Handle, __w.ToArray());
@@ -57507,13 +57507,13 @@ public sealed partial class UsdGeomPointBased : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomPointBased_AddRotateZOp_98", Handle, __w.ToArray());
@@ -57556,13 +57556,13 @@ public sealed partial class UsdGeomPointBased : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXYZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXYZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomPointBased_AddRotateXYZOp_102", Handle, __w.ToArray());
@@ -57605,13 +57605,13 @@ public sealed partial class UsdGeomPointBased : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXZYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXZYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomPointBased_AddRotateXZYOp_106", Handle, __w.ToArray());
@@ -57654,13 +57654,13 @@ public sealed partial class UsdGeomPointBased : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYXZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYXZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomPointBased_AddRotateYXZOp_110", Handle, __w.ToArray());
@@ -57703,13 +57703,13 @@ public sealed partial class UsdGeomPointBased : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYZXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYZXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomPointBased_AddRotateYZXOp_114", Handle, __w.ToArray());
@@ -57752,13 +57752,13 @@ public sealed partial class UsdGeomPointBased : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZXYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZXYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomPointBased_AddRotateZXYOp_118", Handle, __w.ToArray());
@@ -57801,13 +57801,13 @@ public sealed partial class UsdGeomPointBased : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZYXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZYXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomPointBased_AddRotateZYXOp_122", Handle, __w.ToArray());
@@ -57850,13 +57850,13 @@ public sealed partial class UsdGeomPointBased : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddOrientOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddOrientOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomPointBased_AddOrientOp_126", Handle, __w.ToArray());
@@ -57899,13 +57899,13 @@ public sealed partial class UsdGeomPointBased : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTransformOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTransformOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomPointBased_AddTransformOp_130", Handle, __w.ToArray());
@@ -58630,14 +58630,14 @@ public sealed partial class UsdGeomPointBased : UsdHandleObject
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdGeomPointBased_GetSchemaKind_191", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -59312,7 +59312,7 @@ public sealed partial class UsdGeomPointInstancer : UsdHandleObject
             return __result;
         }
     }
-    public bool ComputeInstanceTransformsAtTime(out IReadOnlyList<Matrix4d> xforms, UsdTimeCode time, UsdTimeCode baseTime, int doProtoXforms, int applyMask)
+    public bool ComputeInstanceTransformsAtTime(out IReadOnlyList<Matrix4d> xforms, UsdTimeCode time, UsdTimeCode baseTime, UsdGeomPointInstancerProtoXformInclusion doProtoXforms, UsdGeomPointInstancerMaskApplication applyMask)
     {
         lock (UsdRuntime.Gate)
         {
@@ -59320,8 +59320,8 @@ public sealed partial class UsdGeomPointInstancer : UsdHandleObject
             var __w = new WireWriter();
             __w.WriteTimeCode(time);
             __w.WriteTimeCode(baseTime);
-            __w.WriteLong(doProtoXforms);
-            __w.WriteLong(applyMask);
+            __w.WriteLong((long)doProtoXforms);
+            __w.WriteLong((long)applyMask);
             var __r = UsdRuntime.Call("usdgen_UsdGeomPointInstancer_ComputeInstanceTransformsAtTime_55", Handle, __w.ToArray());
             var __result = __r.ReadBool();
             xforms = __r.ReadList(() => __r.ReadMatrix4d());
@@ -59342,7 +59342,7 @@ public sealed partial class UsdGeomPointInstancer : UsdHandleObject
             return __result;
         }
     }
-    public bool ComputeInstanceTransformsAtTimes(out IReadOnlyList<IReadOnlyList<Matrix4d>> xformsArray, IReadOnlyList<UsdTimeCode> times, UsdTimeCode baseTime, int doProtoXforms, int applyMask)
+    public bool ComputeInstanceTransformsAtTimes(out IReadOnlyList<IReadOnlyList<Matrix4d>> xformsArray, IReadOnlyList<UsdTimeCode> times, UsdTimeCode baseTime, UsdGeomPointInstancerProtoXformInclusion doProtoXforms, UsdGeomPointInstancerMaskApplication applyMask)
     {
         lock (UsdRuntime.Gate)
         {
@@ -59350,8 +59350,8 @@ public sealed partial class UsdGeomPointInstancer : UsdHandleObject
             var __w = new WireWriter();
             __w.WriteList(times, __e0 => __w.WriteTimeCode(__e0));
             __w.WriteTimeCode(baseTime);
-            __w.WriteLong(doProtoXforms);
-            __w.WriteLong(applyMask);
+            __w.WriteLong((long)doProtoXforms);
+            __w.WriteLong((long)applyMask);
             var __r = UsdRuntime.Call("usdgen_UsdGeomPointInstancer_ComputeInstanceTransformsAtTimes_57", Handle, __w.ToArray());
             var __result = __r.ReadBool();
             xformsArray = __r.ReadList(() => __r.ReadList(() => __r.ReadMatrix4d()));
@@ -59651,26 +59651,26 @@ public sealed partial class UsdGeomPointInstancer : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdGeomPointInstancer_AddXformOp_77", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType, int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType, UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
-            __w.WriteLong(precision);
+            __w.WriteLong((long)opType);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomPointInstancer_AddXformOp_78", Handle, __w.ToArray());
@@ -59678,25 +59678,25 @@ public sealed partial class UsdGeomPointInstancer : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdGeomPointInstancer_GetXformOp_79", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomPointInstancer_GetXformOp_80", Handle, __w.ToArray());
@@ -59715,13 +59715,13 @@ public sealed partial class UsdGeomPointInstancer : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomPointInstancer_AddTranslateXOp_82", Handle, __w.ToArray());
@@ -59740,13 +59740,13 @@ public sealed partial class UsdGeomPointInstancer : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomPointInstancer_AddTranslateYOp_84", Handle, __w.ToArray());
@@ -59765,13 +59765,13 @@ public sealed partial class UsdGeomPointInstancer : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomPointInstancer_AddTranslateZOp_86", Handle, __w.ToArray());
@@ -59790,13 +59790,13 @@ public sealed partial class UsdGeomPointInstancer : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomPointInstancer_AddTranslateOp_88", Handle, __w.ToArray());
@@ -59911,13 +59911,13 @@ public sealed partial class UsdGeomPointInstancer : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomPointInstancer_AddScaleXOp_98", Handle, __w.ToArray());
@@ -59936,13 +59936,13 @@ public sealed partial class UsdGeomPointInstancer : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomPointInstancer_AddScaleYOp_100", Handle, __w.ToArray());
@@ -59961,13 +59961,13 @@ public sealed partial class UsdGeomPointInstancer : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomPointInstancer_AddScaleZOp_102", Handle, __w.ToArray());
@@ -59986,13 +59986,13 @@ public sealed partial class UsdGeomPointInstancer : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomPointInstancer_AddScaleOp_104", Handle, __w.ToArray());
@@ -60107,13 +60107,13 @@ public sealed partial class UsdGeomPointInstancer : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomPointInstancer_AddRotateXOp_114", Handle, __w.ToArray());
@@ -60156,13 +60156,13 @@ public sealed partial class UsdGeomPointInstancer : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomPointInstancer_AddRotateYOp_118", Handle, __w.ToArray());
@@ -60205,13 +60205,13 @@ public sealed partial class UsdGeomPointInstancer : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomPointInstancer_AddRotateZOp_122", Handle, __w.ToArray());
@@ -60254,13 +60254,13 @@ public sealed partial class UsdGeomPointInstancer : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXYZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXYZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomPointInstancer_AddRotateXYZOp_126", Handle, __w.ToArray());
@@ -60303,13 +60303,13 @@ public sealed partial class UsdGeomPointInstancer : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXZYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXZYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomPointInstancer_AddRotateXZYOp_130", Handle, __w.ToArray());
@@ -60352,13 +60352,13 @@ public sealed partial class UsdGeomPointInstancer : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYXZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYXZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomPointInstancer_AddRotateYXZOp_134", Handle, __w.ToArray());
@@ -60401,13 +60401,13 @@ public sealed partial class UsdGeomPointInstancer : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYZXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYZXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomPointInstancer_AddRotateYZXOp_138", Handle, __w.ToArray());
@@ -60450,13 +60450,13 @@ public sealed partial class UsdGeomPointInstancer : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZXYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZXYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomPointInstancer_AddRotateZXYOp_142", Handle, __w.ToArray());
@@ -60499,13 +60499,13 @@ public sealed partial class UsdGeomPointInstancer : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZYXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZYXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomPointInstancer_AddRotateZYXOp_146", Handle, __w.ToArray());
@@ -60548,13 +60548,13 @@ public sealed partial class UsdGeomPointInstancer : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddOrientOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddOrientOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomPointInstancer_AddOrientOp_150", Handle, __w.ToArray());
@@ -60597,13 +60597,13 @@ public sealed partial class UsdGeomPointInstancer : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTransformOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTransformOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomPointInstancer_AddTransformOp_154", Handle, __w.ToArray());
@@ -61328,14 +61328,14 @@ public sealed partial class UsdGeomPointInstancer : UsdHandleObject
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdGeomPointInstancer_GetSchemaKind_215", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -62157,26 +62157,26 @@ public sealed partial class UsdGeomPoints : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdGeomPoints_AddXformOp_66", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType, int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType, UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
-            __w.WriteLong(precision);
+            __w.WriteLong((long)opType);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomPoints_AddXformOp_67", Handle, __w.ToArray());
@@ -62184,25 +62184,25 @@ public sealed partial class UsdGeomPoints : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdGeomPoints_GetXformOp_68", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomPoints_GetXformOp_69", Handle, __w.ToArray());
@@ -62221,13 +62221,13 @@ public sealed partial class UsdGeomPoints : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomPoints_AddTranslateXOp_71", Handle, __w.ToArray());
@@ -62246,13 +62246,13 @@ public sealed partial class UsdGeomPoints : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomPoints_AddTranslateYOp_73", Handle, __w.ToArray());
@@ -62271,13 +62271,13 @@ public sealed partial class UsdGeomPoints : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomPoints_AddTranslateZOp_75", Handle, __w.ToArray());
@@ -62296,13 +62296,13 @@ public sealed partial class UsdGeomPoints : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomPoints_AddTranslateOp_77", Handle, __w.ToArray());
@@ -62417,13 +62417,13 @@ public sealed partial class UsdGeomPoints : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomPoints_AddScaleXOp_87", Handle, __w.ToArray());
@@ -62442,13 +62442,13 @@ public sealed partial class UsdGeomPoints : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomPoints_AddScaleYOp_89", Handle, __w.ToArray());
@@ -62467,13 +62467,13 @@ public sealed partial class UsdGeomPoints : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomPoints_AddScaleZOp_91", Handle, __w.ToArray());
@@ -62492,13 +62492,13 @@ public sealed partial class UsdGeomPoints : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomPoints_AddScaleOp_93", Handle, __w.ToArray());
@@ -62613,13 +62613,13 @@ public sealed partial class UsdGeomPoints : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomPoints_AddRotateXOp_103", Handle, __w.ToArray());
@@ -62662,13 +62662,13 @@ public sealed partial class UsdGeomPoints : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomPoints_AddRotateYOp_107", Handle, __w.ToArray());
@@ -62711,13 +62711,13 @@ public sealed partial class UsdGeomPoints : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomPoints_AddRotateZOp_111", Handle, __w.ToArray());
@@ -62760,13 +62760,13 @@ public sealed partial class UsdGeomPoints : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXYZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXYZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomPoints_AddRotateXYZOp_115", Handle, __w.ToArray());
@@ -62809,13 +62809,13 @@ public sealed partial class UsdGeomPoints : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXZYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXZYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomPoints_AddRotateXZYOp_119", Handle, __w.ToArray());
@@ -62858,13 +62858,13 @@ public sealed partial class UsdGeomPoints : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYXZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYXZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomPoints_AddRotateYXZOp_123", Handle, __w.ToArray());
@@ -62907,13 +62907,13 @@ public sealed partial class UsdGeomPoints : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYZXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYZXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomPoints_AddRotateYZXOp_127", Handle, __w.ToArray());
@@ -62956,13 +62956,13 @@ public sealed partial class UsdGeomPoints : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZXYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZXYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomPoints_AddRotateZXYOp_131", Handle, __w.ToArray());
@@ -63005,13 +63005,13 @@ public sealed partial class UsdGeomPoints : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZYXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZYXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomPoints_AddRotateZYXOp_135", Handle, __w.ToArray());
@@ -63054,13 +63054,13 @@ public sealed partial class UsdGeomPoints : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddOrientOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddOrientOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomPoints_AddOrientOp_139", Handle, __w.ToArray());
@@ -63103,13 +63103,13 @@ public sealed partial class UsdGeomPoints : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTransformOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTransformOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomPoints_AddTransformOp_143", Handle, __w.ToArray());
@@ -63834,14 +63834,14 @@ public sealed partial class UsdGeomPoints : UsdHandleObject
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdGeomPoints_GetSchemaKind_204", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -64704,14 +64704,14 @@ public sealed partial class UsdGeomPrimvarsAPI : UsdHandleObject
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdGeomPrimvarsAPI_GetSchemaKind_29", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -65275,14 +65275,14 @@ public sealed partial class UsdGeomScope : UsdHandleObject
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdGeomScope_GetSchemaKind_46", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -65768,26 +65768,26 @@ public sealed partial class UsdGeomSphere : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdGeomSphere_AddXformOp_39", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType, int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType, UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
-            __w.WriteLong(precision);
+            __w.WriteLong((long)opType);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomSphere_AddXformOp_40", Handle, __w.ToArray());
@@ -65795,25 +65795,25 @@ public sealed partial class UsdGeomSphere : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdGeomSphere_GetXformOp_41", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomSphere_GetXformOp_42", Handle, __w.ToArray());
@@ -65832,13 +65832,13 @@ public sealed partial class UsdGeomSphere : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomSphere_AddTranslateXOp_44", Handle, __w.ToArray());
@@ -65857,13 +65857,13 @@ public sealed partial class UsdGeomSphere : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomSphere_AddTranslateYOp_46", Handle, __w.ToArray());
@@ -65882,13 +65882,13 @@ public sealed partial class UsdGeomSphere : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomSphere_AddTranslateZOp_48", Handle, __w.ToArray());
@@ -65907,13 +65907,13 @@ public sealed partial class UsdGeomSphere : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomSphere_AddTranslateOp_50", Handle, __w.ToArray());
@@ -66028,13 +66028,13 @@ public sealed partial class UsdGeomSphere : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomSphere_AddScaleXOp_60", Handle, __w.ToArray());
@@ -66053,13 +66053,13 @@ public sealed partial class UsdGeomSphere : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomSphere_AddScaleYOp_62", Handle, __w.ToArray());
@@ -66078,13 +66078,13 @@ public sealed partial class UsdGeomSphere : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomSphere_AddScaleZOp_64", Handle, __w.ToArray());
@@ -66103,13 +66103,13 @@ public sealed partial class UsdGeomSphere : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomSphere_AddScaleOp_66", Handle, __w.ToArray());
@@ -66224,13 +66224,13 @@ public sealed partial class UsdGeomSphere : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomSphere_AddRotateXOp_76", Handle, __w.ToArray());
@@ -66273,13 +66273,13 @@ public sealed partial class UsdGeomSphere : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomSphere_AddRotateYOp_80", Handle, __w.ToArray());
@@ -66322,13 +66322,13 @@ public sealed partial class UsdGeomSphere : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomSphere_AddRotateZOp_84", Handle, __w.ToArray());
@@ -66371,13 +66371,13 @@ public sealed partial class UsdGeomSphere : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXYZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXYZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomSphere_AddRotateXYZOp_88", Handle, __w.ToArray());
@@ -66420,13 +66420,13 @@ public sealed partial class UsdGeomSphere : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXZYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXZYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomSphere_AddRotateXZYOp_92", Handle, __w.ToArray());
@@ -66469,13 +66469,13 @@ public sealed partial class UsdGeomSphere : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYXZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYXZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomSphere_AddRotateYXZOp_96", Handle, __w.ToArray());
@@ -66518,13 +66518,13 @@ public sealed partial class UsdGeomSphere : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYZXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYZXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomSphere_AddRotateYZXOp_100", Handle, __w.ToArray());
@@ -66567,13 +66567,13 @@ public sealed partial class UsdGeomSphere : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZXYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZXYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomSphere_AddRotateZXYOp_104", Handle, __w.ToArray());
@@ -66616,13 +66616,13 @@ public sealed partial class UsdGeomSphere : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZYXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZYXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomSphere_AddRotateZYXOp_108", Handle, __w.ToArray());
@@ -66665,13 +66665,13 @@ public sealed partial class UsdGeomSphere : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddOrientOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddOrientOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomSphere_AddOrientOp_112", Handle, __w.ToArray());
@@ -66714,13 +66714,13 @@ public sealed partial class UsdGeomSphere : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTransformOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTransformOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomSphere_AddTransformOp_116", Handle, __w.ToArray());
@@ -67445,14 +67445,14 @@ public sealed partial class UsdGeomSphere : UsdHandleObject
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdGeomSphere_GetSchemaKind_177", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -67929,14 +67929,14 @@ public sealed partial class UsdGeomSubset : UsdHandleObject
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdGeomSubset_GetSchemaKind_37", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -68735,26 +68735,26 @@ public sealed partial class UsdGeomTetMesh : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdGeomTetMesh_AddXformOp_64", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType, int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType, UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
-            __w.WriteLong(precision);
+            __w.WriteLong((long)opType);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomTetMesh_AddXformOp_65", Handle, __w.ToArray());
@@ -68762,25 +68762,25 @@ public sealed partial class UsdGeomTetMesh : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdGeomTetMesh_GetXformOp_66", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomTetMesh_GetXformOp_67", Handle, __w.ToArray());
@@ -68799,13 +68799,13 @@ public sealed partial class UsdGeomTetMesh : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomTetMesh_AddTranslateXOp_69", Handle, __w.ToArray());
@@ -68824,13 +68824,13 @@ public sealed partial class UsdGeomTetMesh : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomTetMesh_AddTranslateYOp_71", Handle, __w.ToArray());
@@ -68849,13 +68849,13 @@ public sealed partial class UsdGeomTetMesh : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomTetMesh_AddTranslateZOp_73", Handle, __w.ToArray());
@@ -68874,13 +68874,13 @@ public sealed partial class UsdGeomTetMesh : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomTetMesh_AddTranslateOp_75", Handle, __w.ToArray());
@@ -68995,13 +68995,13 @@ public sealed partial class UsdGeomTetMesh : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomTetMesh_AddScaleXOp_85", Handle, __w.ToArray());
@@ -69020,13 +69020,13 @@ public sealed partial class UsdGeomTetMesh : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomTetMesh_AddScaleYOp_87", Handle, __w.ToArray());
@@ -69045,13 +69045,13 @@ public sealed partial class UsdGeomTetMesh : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomTetMesh_AddScaleZOp_89", Handle, __w.ToArray());
@@ -69070,13 +69070,13 @@ public sealed partial class UsdGeomTetMesh : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomTetMesh_AddScaleOp_91", Handle, __w.ToArray());
@@ -69191,13 +69191,13 @@ public sealed partial class UsdGeomTetMesh : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomTetMesh_AddRotateXOp_101", Handle, __w.ToArray());
@@ -69240,13 +69240,13 @@ public sealed partial class UsdGeomTetMesh : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomTetMesh_AddRotateYOp_105", Handle, __w.ToArray());
@@ -69289,13 +69289,13 @@ public sealed partial class UsdGeomTetMesh : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomTetMesh_AddRotateZOp_109", Handle, __w.ToArray());
@@ -69338,13 +69338,13 @@ public sealed partial class UsdGeomTetMesh : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXYZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXYZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomTetMesh_AddRotateXYZOp_113", Handle, __w.ToArray());
@@ -69387,13 +69387,13 @@ public sealed partial class UsdGeomTetMesh : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXZYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXZYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomTetMesh_AddRotateXZYOp_117", Handle, __w.ToArray());
@@ -69436,13 +69436,13 @@ public sealed partial class UsdGeomTetMesh : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYXZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYXZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomTetMesh_AddRotateYXZOp_121", Handle, __w.ToArray());
@@ -69485,13 +69485,13 @@ public sealed partial class UsdGeomTetMesh : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYZXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYZXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomTetMesh_AddRotateYZXOp_125", Handle, __w.ToArray());
@@ -69534,13 +69534,13 @@ public sealed partial class UsdGeomTetMesh : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZXYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZXYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomTetMesh_AddRotateZXYOp_129", Handle, __w.ToArray());
@@ -69583,13 +69583,13 @@ public sealed partial class UsdGeomTetMesh : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZYXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZYXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomTetMesh_AddRotateZYXOp_133", Handle, __w.ToArray());
@@ -69632,13 +69632,13 @@ public sealed partial class UsdGeomTetMesh : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddOrientOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddOrientOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomTetMesh_AddOrientOp_137", Handle, __w.ToArray());
@@ -69681,13 +69681,13 @@ public sealed partial class UsdGeomTetMesh : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTransformOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTransformOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomTetMesh_AddTransformOp_141", Handle, __w.ToArray());
@@ -70412,14 +70412,14 @@ public sealed partial class UsdGeomTetMesh : UsdHandleObject
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdGeomTetMesh_GetSchemaKind_202", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -70719,14 +70719,14 @@ public sealed partial class UsdGeomVisibilityAPI : UsdHandleObject
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdGeomVisibilityAPI_GetSchemaKind_24", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -70867,26 +70867,26 @@ public sealed partial class UsdGeomXform : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdGeomXform_AddXformOp_10", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType, int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType, UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
-            __w.WriteLong(precision);
+            __w.WriteLong((long)opType);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomXform_AddXformOp_11", Handle, __w.ToArray());
@@ -70894,25 +70894,25 @@ public sealed partial class UsdGeomXform : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdGeomXform_GetXformOp_12", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomXform_GetXformOp_13", Handle, __w.ToArray());
@@ -70931,13 +70931,13 @@ public sealed partial class UsdGeomXform : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomXform_AddTranslateXOp_15", Handle, __w.ToArray());
@@ -70956,13 +70956,13 @@ public sealed partial class UsdGeomXform : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomXform_AddTranslateYOp_17", Handle, __w.ToArray());
@@ -70981,13 +70981,13 @@ public sealed partial class UsdGeomXform : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomXform_AddTranslateZOp_19", Handle, __w.ToArray());
@@ -71006,13 +71006,13 @@ public sealed partial class UsdGeomXform : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomXform_AddTranslateOp_21", Handle, __w.ToArray());
@@ -71127,13 +71127,13 @@ public sealed partial class UsdGeomXform : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomXform_AddScaleXOp_31", Handle, __w.ToArray());
@@ -71152,13 +71152,13 @@ public sealed partial class UsdGeomXform : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomXform_AddScaleYOp_33", Handle, __w.ToArray());
@@ -71177,13 +71177,13 @@ public sealed partial class UsdGeomXform : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomXform_AddScaleZOp_35", Handle, __w.ToArray());
@@ -71202,13 +71202,13 @@ public sealed partial class UsdGeomXform : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomXform_AddScaleOp_37", Handle, __w.ToArray());
@@ -71323,13 +71323,13 @@ public sealed partial class UsdGeomXform : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomXform_AddRotateXOp_47", Handle, __w.ToArray());
@@ -71372,13 +71372,13 @@ public sealed partial class UsdGeomXform : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomXform_AddRotateYOp_51", Handle, __w.ToArray());
@@ -71421,13 +71421,13 @@ public sealed partial class UsdGeomXform : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomXform_AddRotateZOp_55", Handle, __w.ToArray());
@@ -71470,13 +71470,13 @@ public sealed partial class UsdGeomXform : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXYZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXYZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomXform_AddRotateXYZOp_59", Handle, __w.ToArray());
@@ -71519,13 +71519,13 @@ public sealed partial class UsdGeomXform : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXZYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXZYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomXform_AddRotateXZYOp_63", Handle, __w.ToArray());
@@ -71568,13 +71568,13 @@ public sealed partial class UsdGeomXform : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYXZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYXZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomXform_AddRotateYXZOp_67", Handle, __w.ToArray());
@@ -71617,13 +71617,13 @@ public sealed partial class UsdGeomXform : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYZXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYZXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomXform_AddRotateYZXOp_71", Handle, __w.ToArray());
@@ -71666,13 +71666,13 @@ public sealed partial class UsdGeomXform : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZXYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZXYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomXform_AddRotateZXYOp_75", Handle, __w.ToArray());
@@ -71715,13 +71715,13 @@ public sealed partial class UsdGeomXform : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZYXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZYXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomXform_AddRotateZYXOp_79", Handle, __w.ToArray());
@@ -71764,13 +71764,13 @@ public sealed partial class UsdGeomXform : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddOrientOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddOrientOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomXform_AddOrientOp_83", Handle, __w.ToArray());
@@ -71813,13 +71813,13 @@ public sealed partial class UsdGeomXform : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTransformOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTransformOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomXform_AddTransformOp_87", Handle, __w.ToArray());
@@ -72544,14 +72544,14 @@ public sealed partial class UsdGeomXform : UsdHandleObject
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdGeomXform_GetSchemaKind_148", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -72802,7 +72802,7 @@ public sealed partial class UsdGeomXformCommonAPI : UsdHandleObject
             return __result;
         }
     }
-    public bool SetXformVectors(Vec3d translation, Vec3f rotation, Vec3f scale, Vec3f pivot, int rotOrder, UsdTimeCode time)
+    public bool SetXformVectors(Vec3d translation, Vec3f rotation, Vec3f scale, Vec3f pivot, UsdGeomXformCommonAPIRotationOrder rotOrder, UsdTimeCode time)
     {
         lock (UsdRuntime.Gate)
         {
@@ -72812,14 +72812,14 @@ public sealed partial class UsdGeomXformCommonAPI : UsdHandleObject
             __w.WriteVec3f(rotation);
             __w.WriteVec3f(scale);
             __w.WriteVec3f(pivot);
-            __w.WriteLong(rotOrder);
+            __w.WriteLong((long)rotOrder);
             __w.WriteTimeCode(time);
             var __r = UsdRuntime.Call("usdgen_UsdGeomXformCommonAPI_SetXformVectors_6", Handle, __w.ToArray());
             var __result = __r.ReadBool();
             return __result;
         }
     }
-    public bool GetXformVectors(out Vec3d translation, out Vec3f rotation, out Vec3f scale, out Vec3f pivot, out int rotOrder, UsdTimeCode time)
+    public bool GetXformVectors(out Vec3d translation, out Vec3f rotation, out Vec3f scale, out Vec3f pivot, out UsdGeomXformCommonAPIRotationOrder rotOrder, UsdTimeCode time)
     {
         lock (UsdRuntime.Gate)
         {
@@ -72832,11 +72832,11 @@ public sealed partial class UsdGeomXformCommonAPI : UsdHandleObject
             rotation = __r.ReadVec3f();
             scale = __r.ReadVec3f();
             pivot = __r.ReadVec3f();
-            rotOrder = __r.ReadInt();
+            rotOrder = (UsdGeomXformCommonAPIRotationOrder)__r.ReadInt();
             return __result;
         }
     }
-    public bool GetXformVectorsByAccumulation(out Vec3d translation, out Vec3f rotation, out Vec3f scale, out Vec3f pivot, out int rotOrder, UsdTimeCode time)
+    public bool GetXformVectorsByAccumulation(out Vec3d translation, out Vec3f rotation, out Vec3f scale, out Vec3f pivot, out UsdGeomXformCommonAPIRotationOrder rotOrder, UsdTimeCode time)
     {
         lock (UsdRuntime.Gate)
         {
@@ -72849,7 +72849,7 @@ public sealed partial class UsdGeomXformCommonAPI : UsdHandleObject
             rotation = __r.ReadVec3f();
             scale = __r.ReadVec3f();
             pivot = __r.ReadVec3f();
-            rotOrder = __r.ReadInt();
+            rotOrder = (UsdGeomXformCommonAPIRotationOrder)__r.ReadInt();
             return __result;
         }
     }
@@ -72926,14 +72926,14 @@ public sealed partial class UsdGeomXformCommonAPI : UsdHandleObject
             return __result;
         }
     }
-    public bool SetRotate(Vec3f rotation, int rotOrder, UsdTimeCode time)
+    public bool SetRotate(Vec3f rotation, UsdGeomXformCommonAPIRotationOrder rotOrder, UsdTimeCode time)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             __w.WriteVec3f(rotation);
-            __w.WriteLong(rotOrder);
+            __w.WriteLong((long)rotOrder);
             __w.WriteTimeCode(time);
             var __r = UsdRuntime.Call("usdgen_UsdGeomXformCommonAPI_SetRotate_15", Handle, __w.ToArray());
             var __result = __r.ReadBool();
@@ -72977,46 +72977,46 @@ public sealed partial class UsdGeomXformCommonAPI : UsdHandleObject
             return __result;
         }
     }
-    public static Matrix4d GetRotationTransform(Vec3f rotation, int rotationOrder)
+    public static Matrix4d GetRotationTransform(Vec3f rotation, UsdGeomXformCommonAPIRotationOrder rotationOrder)
     {
         lock (UsdRuntime.Gate)
         {
             var __w = new WireWriter();
             __w.WriteVec3f(rotation);
-            __w.WriteLong(rotationOrder);
+            __w.WriteLong((long)rotationOrder);
             var __r = UsdRuntime.Call("usdgen_UsdGeomXformCommonAPI_GetRotationTransform_19", 0, __w.ToArray());
             var __result = __r.ReadMatrix4d();
             return __result;
         }
     }
-    public static int ConvertRotationOrderToOpType(int rotOrder)
+    public static UsdGeomXformOpType ConvertRotationOrderToOpType(UsdGeomXformCommonAPIRotationOrder rotOrder)
     {
         lock (UsdRuntime.Gate)
         {
             var __w = new WireWriter();
-            __w.WriteLong(rotOrder);
+            __w.WriteLong((long)rotOrder);
             var __r = UsdRuntime.Call("usdgen_UsdGeomXformCommonAPI_ConvertRotationOrderToOpType_20", 0, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdGeomXformOpType)__r.ReadInt();
             return __result;
         }
     }
-    public static int ConvertOpTypeToRotationOrder(int opType)
+    public static UsdGeomXformCommonAPIRotationOrder ConvertOpTypeToRotationOrder(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdGeomXformCommonAPI_ConvertOpTypeToRotationOrder_21", 0, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdGeomXformCommonAPIRotationOrder)__r.ReadInt();
             return __result;
         }
     }
-    public static bool CanConvertOpTypeToRotationOrder(int opType)
+    public static bool CanConvertOpTypeToRotationOrder(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdGeomXformCommonAPI_CanConvertOpTypeToRotationOrder_22", 0, __w.ToArray());
             var __result = __r.ReadBool();
             return __result;
@@ -73077,14 +73077,14 @@ public sealed partial class UsdGeomXformCommonAPI : UsdHandleObject
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdGeomXformCommonAPI_GetSchemaKind_28", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -73168,68 +73168,68 @@ public sealed partial class UsdGeomXformOp : UsdHandleObject
             return __result;
         }
     }
-    public static string GetOpTypeToken(int opType)
+    public static string GetOpTypeToken(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdGeomXformOp_GetOpTypeToken_5", 0, __w.ToArray());
             var __result = __r.ReadToken();
             return __result;
         }
     }
-    public static int GetOpTypeEnum(string opTypeToken)
+    public static UsdGeomXformOpType GetOpTypeEnum(string opTypeToken)
     {
         lock (UsdRuntime.Gate)
         {
             var __w = new WireWriter();
             __w.WriteToken(opTypeToken);
             var __r = UsdRuntime.Call("usdgen_UsdGeomXformOp_GetOpTypeEnum_6", 0, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdGeomXformOpType)__r.ReadInt();
             return __result;
         }
     }
-    public static int GetPrecisionFromValueTypeName(SdfValueTypeName typeName)
+    public static UsdGeomXformOpPrecision GetPrecisionFromValueTypeName(SdfValueTypeName typeName)
     {
         lock (UsdRuntime.Gate)
         {
             var __w = new WireWriter();
             __w.WriteHandle(typeName);
             var __r = UsdRuntime.Call("usdgen_UsdGeomXformOp_GetPrecisionFromValueTypeName_7", 0, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdGeomXformOpPrecision)__r.ReadInt();
             return __result;
         }
     }
-    public static SdfValueTypeName GetValueTypeName(int opType, int precision)
+    public static SdfValueTypeName GetValueTypeName(UsdGeomXformOpType opType, UsdGeomXformOpPrecision precision)
     {
         lock (UsdRuntime.Gate)
         {
             var __w = new WireWriter();
-            __w.WriteLong(opType);
-            __w.WriteLong(precision);
+            __w.WriteLong((long)opType);
+            __w.WriteLong((long)precision);
             var __r = UsdRuntime.Call("usdgen_UsdGeomXformOp_GetValueTypeName_8", 0, __w.ToArray());
             var __result = new SdfValueTypeName(__r.ReadHandle());
             return __result;
         }
     }
-    public static string GetOpName(int opType)
+    public static string GetOpName(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdGeomXformOp_GetOpName_9", 0, __w.ToArray());
             var __result = __r.ReadToken();
             return __result;
         }
     }
-    public static string GetOpName(int opType, string opSuffix, bool inverse)
+    public static string GetOpName(UsdGeomXformOpType opType, string opSuffix, bool inverse)
     {
         lock (UsdRuntime.Gate)
         {
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             __w.WriteToken(opSuffix);
             __w.WriteBool(inverse);
             var __r = UsdRuntime.Call("usdgen_UsdGeomXformOp_GetOpName_10", 0, __w.ToArray());
@@ -73237,25 +73237,25 @@ public sealed partial class UsdGeomXformOp : UsdHandleObject
             return __result;
         }
     }
-    public int GetOpType()
+    public UsdGeomXformOpType GetOpType()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdGeomXformOp_GetOpType_11", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdGeomXformOpType)__r.ReadInt();
             return __result;
         }
     }
-    public int GetPrecision()
+    public UsdGeomXformOpPrecision GetPrecision()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdGeomXformOp_GetPrecision_12", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdGeomXformOpPrecision)__r.ReadInt();
             return __result;
         }
     }
@@ -73293,24 +73293,24 @@ public sealed partial class UsdGeomXformOp : UsdHandleObject
             return __result;
         }
     }
-    public static Matrix4d GetOpTransform(int opType, object? opVal)
+    public static Matrix4d GetOpTransform(UsdGeomXformOpType opType, object? opVal)
     {
         lock (UsdRuntime.Gate)
         {
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             __w.WriteValue(opVal);
             var __r = UsdRuntime.Call("usdgen_UsdGeomXformOp_GetOpTransform_16", 0, __w.ToArray());
             var __result = __r.ReadMatrix4d();
             return __result;
         }
     }
-    public static Matrix4d GetOpTransform(int opType, object? opVal, bool isInverseOp)
+    public static Matrix4d GetOpTransform(UsdGeomXformOpType opType, object? opVal, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             __w.WriteValue(opVal);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomXformOp_GetOpTransform_17", 0, __w.ToArray());
@@ -73557,26 +73557,26 @@ public sealed partial class UsdGeomXformable : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdGeomXformable_AddXformOp_9", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType, int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType, UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
-            __w.WriteLong(precision);
+            __w.WriteLong((long)opType);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomXformable_AddXformOp_10", Handle, __w.ToArray());
@@ -73584,25 +73584,25 @@ public sealed partial class UsdGeomXformable : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdGeomXformable_GetXformOp_11", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomXformable_GetXformOp_12", Handle, __w.ToArray());
@@ -73621,13 +73621,13 @@ public sealed partial class UsdGeomXformable : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomXformable_AddTranslateXOp_14", Handle, __w.ToArray());
@@ -73646,13 +73646,13 @@ public sealed partial class UsdGeomXformable : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomXformable_AddTranslateYOp_16", Handle, __w.ToArray());
@@ -73671,13 +73671,13 @@ public sealed partial class UsdGeomXformable : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomXformable_AddTranslateZOp_18", Handle, __w.ToArray());
@@ -73696,13 +73696,13 @@ public sealed partial class UsdGeomXformable : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomXformable_AddTranslateOp_20", Handle, __w.ToArray());
@@ -73817,13 +73817,13 @@ public sealed partial class UsdGeomXformable : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomXformable_AddScaleXOp_30", Handle, __w.ToArray());
@@ -73842,13 +73842,13 @@ public sealed partial class UsdGeomXformable : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomXformable_AddScaleYOp_32", Handle, __w.ToArray());
@@ -73867,13 +73867,13 @@ public sealed partial class UsdGeomXformable : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomXformable_AddScaleZOp_34", Handle, __w.ToArray());
@@ -73892,13 +73892,13 @@ public sealed partial class UsdGeomXformable : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomXformable_AddScaleOp_36", Handle, __w.ToArray());
@@ -74013,13 +74013,13 @@ public sealed partial class UsdGeomXformable : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomXformable_AddRotateXOp_46", Handle, __w.ToArray());
@@ -74062,13 +74062,13 @@ public sealed partial class UsdGeomXformable : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomXformable_AddRotateYOp_50", Handle, __w.ToArray());
@@ -74111,13 +74111,13 @@ public sealed partial class UsdGeomXformable : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomXformable_AddRotateZOp_54", Handle, __w.ToArray());
@@ -74160,13 +74160,13 @@ public sealed partial class UsdGeomXformable : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXYZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXYZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomXformable_AddRotateXYZOp_58", Handle, __w.ToArray());
@@ -74209,13 +74209,13 @@ public sealed partial class UsdGeomXformable : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXZYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXZYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomXformable_AddRotateXZYOp_62", Handle, __w.ToArray());
@@ -74258,13 +74258,13 @@ public sealed partial class UsdGeomXformable : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYXZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYXZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomXformable_AddRotateYXZOp_66", Handle, __w.ToArray());
@@ -74307,13 +74307,13 @@ public sealed partial class UsdGeomXformable : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYZXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYZXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomXformable_AddRotateYZXOp_70", Handle, __w.ToArray());
@@ -74356,13 +74356,13 @@ public sealed partial class UsdGeomXformable : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZXYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZXYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomXformable_AddRotateZXYOp_74", Handle, __w.ToArray());
@@ -74405,13 +74405,13 @@ public sealed partial class UsdGeomXformable : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZYXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZYXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomXformable_AddRotateZYXOp_78", Handle, __w.ToArray());
@@ -74454,13 +74454,13 @@ public sealed partial class UsdGeomXformable : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddOrientOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddOrientOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomXformable_AddOrientOp_82", Handle, __w.ToArray());
@@ -74503,13 +74503,13 @@ public sealed partial class UsdGeomXformable : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTransformOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTransformOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdGeomXformable_AddTransformOp_86", Handle, __w.ToArray());
@@ -75234,14 +75234,14 @@ public sealed partial class UsdGeomXformable : UsdHandleObject
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdGeomXformable_GetSchemaKind_147", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -75285,14 +75285,14 @@ public sealed partial class UsdInherits : UsdHandleObject
             return __result;
         }
     }
-    public bool AddInherit(string primPath, int position)
+    public bool AddInherit(string primPath, UsdListPosition position)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             __w.WritePath(primPath);
-            __w.WriteLong(position);
+            __w.WriteLong((long)position);
             var __r = UsdRuntime.Call("usdgen_UsdInherits_AddInherit_1", Handle, __w.ToArray());
             var __result = __r.ReadBool();
             return __result;
@@ -75916,26 +75916,26 @@ public sealed partial class UsdLuxBoundableLightBase : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdLuxBoundableLightBase_AddXformOp_48", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType, int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType, UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
-            __w.WriteLong(precision);
+            __w.WriteLong((long)opType);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxBoundableLightBase_AddXformOp_49", Handle, __w.ToArray());
@@ -75943,25 +75943,25 @@ public sealed partial class UsdLuxBoundableLightBase : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdLuxBoundableLightBase_GetXformOp_50", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxBoundableLightBase_GetXformOp_51", Handle, __w.ToArray());
@@ -75980,13 +75980,13 @@ public sealed partial class UsdLuxBoundableLightBase : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxBoundableLightBase_AddTranslateXOp_53", Handle, __w.ToArray());
@@ -76005,13 +76005,13 @@ public sealed partial class UsdLuxBoundableLightBase : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxBoundableLightBase_AddTranslateYOp_55", Handle, __w.ToArray());
@@ -76030,13 +76030,13 @@ public sealed partial class UsdLuxBoundableLightBase : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxBoundableLightBase_AddTranslateZOp_57", Handle, __w.ToArray());
@@ -76055,13 +76055,13 @@ public sealed partial class UsdLuxBoundableLightBase : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxBoundableLightBase_AddTranslateOp_59", Handle, __w.ToArray());
@@ -76176,13 +76176,13 @@ public sealed partial class UsdLuxBoundableLightBase : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxBoundableLightBase_AddScaleXOp_69", Handle, __w.ToArray());
@@ -76201,13 +76201,13 @@ public sealed partial class UsdLuxBoundableLightBase : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxBoundableLightBase_AddScaleYOp_71", Handle, __w.ToArray());
@@ -76226,13 +76226,13 @@ public sealed partial class UsdLuxBoundableLightBase : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxBoundableLightBase_AddScaleZOp_73", Handle, __w.ToArray());
@@ -76251,13 +76251,13 @@ public sealed partial class UsdLuxBoundableLightBase : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxBoundableLightBase_AddScaleOp_75", Handle, __w.ToArray());
@@ -76372,13 +76372,13 @@ public sealed partial class UsdLuxBoundableLightBase : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxBoundableLightBase_AddRotateXOp_85", Handle, __w.ToArray());
@@ -76421,13 +76421,13 @@ public sealed partial class UsdLuxBoundableLightBase : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxBoundableLightBase_AddRotateYOp_89", Handle, __w.ToArray());
@@ -76470,13 +76470,13 @@ public sealed partial class UsdLuxBoundableLightBase : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxBoundableLightBase_AddRotateZOp_93", Handle, __w.ToArray());
@@ -76519,13 +76519,13 @@ public sealed partial class UsdLuxBoundableLightBase : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXYZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXYZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxBoundableLightBase_AddRotateXYZOp_97", Handle, __w.ToArray());
@@ -76568,13 +76568,13 @@ public sealed partial class UsdLuxBoundableLightBase : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXZYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXZYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxBoundableLightBase_AddRotateXZYOp_101", Handle, __w.ToArray());
@@ -76617,13 +76617,13 @@ public sealed partial class UsdLuxBoundableLightBase : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYXZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYXZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxBoundableLightBase_AddRotateYXZOp_105", Handle, __w.ToArray());
@@ -76666,13 +76666,13 @@ public sealed partial class UsdLuxBoundableLightBase : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYZXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYZXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxBoundableLightBase_AddRotateYZXOp_109", Handle, __w.ToArray());
@@ -76715,13 +76715,13 @@ public sealed partial class UsdLuxBoundableLightBase : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZXYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZXYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxBoundableLightBase_AddRotateZXYOp_113", Handle, __w.ToArray());
@@ -76764,13 +76764,13 @@ public sealed partial class UsdLuxBoundableLightBase : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZYXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZYXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxBoundableLightBase_AddRotateZYXOp_117", Handle, __w.ToArray());
@@ -76813,13 +76813,13 @@ public sealed partial class UsdLuxBoundableLightBase : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddOrientOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddOrientOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxBoundableLightBase_AddOrientOp_121", Handle, __w.ToArray());
@@ -76862,13 +76862,13 @@ public sealed partial class UsdLuxBoundableLightBase : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTransformOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTransformOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxBoundableLightBase_AddTransformOp_125", Handle, __w.ToArray());
@@ -77593,14 +77593,14 @@ public sealed partial class UsdLuxBoundableLightBase : UsdHandleObject
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdLuxBoundableLightBase_GetSchemaKind_186", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -78304,26 +78304,26 @@ public sealed partial class UsdLuxCylinderLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdLuxCylinderLight_AddXformOp_58", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType, int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType, UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
-            __w.WriteLong(precision);
+            __w.WriteLong((long)opType);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxCylinderLight_AddXformOp_59", Handle, __w.ToArray());
@@ -78331,25 +78331,25 @@ public sealed partial class UsdLuxCylinderLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdLuxCylinderLight_GetXformOp_60", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxCylinderLight_GetXformOp_61", Handle, __w.ToArray());
@@ -78368,13 +78368,13 @@ public sealed partial class UsdLuxCylinderLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxCylinderLight_AddTranslateXOp_63", Handle, __w.ToArray());
@@ -78393,13 +78393,13 @@ public sealed partial class UsdLuxCylinderLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxCylinderLight_AddTranslateYOp_65", Handle, __w.ToArray());
@@ -78418,13 +78418,13 @@ public sealed partial class UsdLuxCylinderLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxCylinderLight_AddTranslateZOp_67", Handle, __w.ToArray());
@@ -78443,13 +78443,13 @@ public sealed partial class UsdLuxCylinderLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxCylinderLight_AddTranslateOp_69", Handle, __w.ToArray());
@@ -78564,13 +78564,13 @@ public sealed partial class UsdLuxCylinderLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxCylinderLight_AddScaleXOp_79", Handle, __w.ToArray());
@@ -78589,13 +78589,13 @@ public sealed partial class UsdLuxCylinderLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxCylinderLight_AddScaleYOp_81", Handle, __w.ToArray());
@@ -78614,13 +78614,13 @@ public sealed partial class UsdLuxCylinderLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxCylinderLight_AddScaleZOp_83", Handle, __w.ToArray());
@@ -78639,13 +78639,13 @@ public sealed partial class UsdLuxCylinderLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxCylinderLight_AddScaleOp_85", Handle, __w.ToArray());
@@ -78760,13 +78760,13 @@ public sealed partial class UsdLuxCylinderLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxCylinderLight_AddRotateXOp_95", Handle, __w.ToArray());
@@ -78809,13 +78809,13 @@ public sealed partial class UsdLuxCylinderLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxCylinderLight_AddRotateYOp_99", Handle, __w.ToArray());
@@ -78858,13 +78858,13 @@ public sealed partial class UsdLuxCylinderLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxCylinderLight_AddRotateZOp_103", Handle, __w.ToArray());
@@ -78907,13 +78907,13 @@ public sealed partial class UsdLuxCylinderLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXYZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXYZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxCylinderLight_AddRotateXYZOp_107", Handle, __w.ToArray());
@@ -78956,13 +78956,13 @@ public sealed partial class UsdLuxCylinderLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXZYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXZYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxCylinderLight_AddRotateXZYOp_111", Handle, __w.ToArray());
@@ -79005,13 +79005,13 @@ public sealed partial class UsdLuxCylinderLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYXZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYXZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxCylinderLight_AddRotateYXZOp_115", Handle, __w.ToArray());
@@ -79054,13 +79054,13 @@ public sealed partial class UsdLuxCylinderLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYZXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYZXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxCylinderLight_AddRotateYZXOp_119", Handle, __w.ToArray());
@@ -79103,13 +79103,13 @@ public sealed partial class UsdLuxCylinderLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZXYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZXYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxCylinderLight_AddRotateZXYOp_123", Handle, __w.ToArray());
@@ -79152,13 +79152,13 @@ public sealed partial class UsdLuxCylinderLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZYXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZYXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxCylinderLight_AddRotateZYXOp_127", Handle, __w.ToArray());
@@ -79201,13 +79201,13 @@ public sealed partial class UsdLuxCylinderLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddOrientOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddOrientOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxCylinderLight_AddOrientOp_131", Handle, __w.ToArray());
@@ -79250,13 +79250,13 @@ public sealed partial class UsdLuxCylinderLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTransformOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTransformOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxCylinderLight_AddTransformOp_135", Handle, __w.ToArray());
@@ -79981,14 +79981,14 @@ public sealed partial class UsdLuxCylinderLight : UsdHandleObject
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdLuxCylinderLight_GetSchemaKind_196", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -80622,26 +80622,26 @@ public sealed partial class UsdLuxDiskLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdLuxDiskLight_AddXformOp_52", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType, int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType, UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
-            __w.WriteLong(precision);
+            __w.WriteLong((long)opType);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxDiskLight_AddXformOp_53", Handle, __w.ToArray());
@@ -80649,25 +80649,25 @@ public sealed partial class UsdLuxDiskLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdLuxDiskLight_GetXformOp_54", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxDiskLight_GetXformOp_55", Handle, __w.ToArray());
@@ -80686,13 +80686,13 @@ public sealed partial class UsdLuxDiskLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxDiskLight_AddTranslateXOp_57", Handle, __w.ToArray());
@@ -80711,13 +80711,13 @@ public sealed partial class UsdLuxDiskLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxDiskLight_AddTranslateYOp_59", Handle, __w.ToArray());
@@ -80736,13 +80736,13 @@ public sealed partial class UsdLuxDiskLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxDiskLight_AddTranslateZOp_61", Handle, __w.ToArray());
@@ -80761,13 +80761,13 @@ public sealed partial class UsdLuxDiskLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxDiskLight_AddTranslateOp_63", Handle, __w.ToArray());
@@ -80882,13 +80882,13 @@ public sealed partial class UsdLuxDiskLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxDiskLight_AddScaleXOp_73", Handle, __w.ToArray());
@@ -80907,13 +80907,13 @@ public sealed partial class UsdLuxDiskLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxDiskLight_AddScaleYOp_75", Handle, __w.ToArray());
@@ -80932,13 +80932,13 @@ public sealed partial class UsdLuxDiskLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxDiskLight_AddScaleZOp_77", Handle, __w.ToArray());
@@ -80957,13 +80957,13 @@ public sealed partial class UsdLuxDiskLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxDiskLight_AddScaleOp_79", Handle, __w.ToArray());
@@ -81078,13 +81078,13 @@ public sealed partial class UsdLuxDiskLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxDiskLight_AddRotateXOp_89", Handle, __w.ToArray());
@@ -81127,13 +81127,13 @@ public sealed partial class UsdLuxDiskLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxDiskLight_AddRotateYOp_93", Handle, __w.ToArray());
@@ -81176,13 +81176,13 @@ public sealed partial class UsdLuxDiskLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxDiskLight_AddRotateZOp_97", Handle, __w.ToArray());
@@ -81225,13 +81225,13 @@ public sealed partial class UsdLuxDiskLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXYZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXYZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxDiskLight_AddRotateXYZOp_101", Handle, __w.ToArray());
@@ -81274,13 +81274,13 @@ public sealed partial class UsdLuxDiskLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXZYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXZYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxDiskLight_AddRotateXZYOp_105", Handle, __w.ToArray());
@@ -81323,13 +81323,13 @@ public sealed partial class UsdLuxDiskLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYXZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYXZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxDiskLight_AddRotateYXZOp_109", Handle, __w.ToArray());
@@ -81372,13 +81372,13 @@ public sealed partial class UsdLuxDiskLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYZXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYZXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxDiskLight_AddRotateYZXOp_113", Handle, __w.ToArray());
@@ -81421,13 +81421,13 @@ public sealed partial class UsdLuxDiskLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZXYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZXYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxDiskLight_AddRotateZXYOp_117", Handle, __w.ToArray());
@@ -81470,13 +81470,13 @@ public sealed partial class UsdLuxDiskLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZYXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZYXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxDiskLight_AddRotateZYXOp_121", Handle, __w.ToArray());
@@ -81519,13 +81519,13 @@ public sealed partial class UsdLuxDiskLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddOrientOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddOrientOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxDiskLight_AddOrientOp_125", Handle, __w.ToArray());
@@ -81568,13 +81568,13 @@ public sealed partial class UsdLuxDiskLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTransformOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTransformOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxDiskLight_AddTransformOp_129", Handle, __w.ToArray());
@@ -82299,14 +82299,14 @@ public sealed partial class UsdLuxDiskLight : UsdHandleObject
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdLuxDiskLight_GetSchemaKind_190", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -82865,26 +82865,26 @@ public sealed partial class UsdLuxDistantLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdLuxDistantLight_AddXformOp_46", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType, int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType, UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
-            __w.WriteLong(precision);
+            __w.WriteLong((long)opType);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxDistantLight_AddXformOp_47", Handle, __w.ToArray());
@@ -82892,25 +82892,25 @@ public sealed partial class UsdLuxDistantLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdLuxDistantLight_GetXformOp_48", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxDistantLight_GetXformOp_49", Handle, __w.ToArray());
@@ -82929,13 +82929,13 @@ public sealed partial class UsdLuxDistantLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxDistantLight_AddTranslateXOp_51", Handle, __w.ToArray());
@@ -82954,13 +82954,13 @@ public sealed partial class UsdLuxDistantLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxDistantLight_AddTranslateYOp_53", Handle, __w.ToArray());
@@ -82979,13 +82979,13 @@ public sealed partial class UsdLuxDistantLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxDistantLight_AddTranslateZOp_55", Handle, __w.ToArray());
@@ -83004,13 +83004,13 @@ public sealed partial class UsdLuxDistantLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxDistantLight_AddTranslateOp_57", Handle, __w.ToArray());
@@ -83125,13 +83125,13 @@ public sealed partial class UsdLuxDistantLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxDistantLight_AddScaleXOp_67", Handle, __w.ToArray());
@@ -83150,13 +83150,13 @@ public sealed partial class UsdLuxDistantLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxDistantLight_AddScaleYOp_69", Handle, __w.ToArray());
@@ -83175,13 +83175,13 @@ public sealed partial class UsdLuxDistantLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxDistantLight_AddScaleZOp_71", Handle, __w.ToArray());
@@ -83200,13 +83200,13 @@ public sealed partial class UsdLuxDistantLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxDistantLight_AddScaleOp_73", Handle, __w.ToArray());
@@ -83321,13 +83321,13 @@ public sealed partial class UsdLuxDistantLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxDistantLight_AddRotateXOp_83", Handle, __w.ToArray());
@@ -83370,13 +83370,13 @@ public sealed partial class UsdLuxDistantLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxDistantLight_AddRotateYOp_87", Handle, __w.ToArray());
@@ -83419,13 +83419,13 @@ public sealed partial class UsdLuxDistantLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxDistantLight_AddRotateZOp_91", Handle, __w.ToArray());
@@ -83468,13 +83468,13 @@ public sealed partial class UsdLuxDistantLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXYZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXYZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxDistantLight_AddRotateXYZOp_95", Handle, __w.ToArray());
@@ -83517,13 +83517,13 @@ public sealed partial class UsdLuxDistantLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXZYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXZYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxDistantLight_AddRotateXZYOp_99", Handle, __w.ToArray());
@@ -83566,13 +83566,13 @@ public sealed partial class UsdLuxDistantLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYXZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYXZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxDistantLight_AddRotateYXZOp_103", Handle, __w.ToArray());
@@ -83615,13 +83615,13 @@ public sealed partial class UsdLuxDistantLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYZXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYZXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxDistantLight_AddRotateYZXOp_107", Handle, __w.ToArray());
@@ -83664,13 +83664,13 @@ public sealed partial class UsdLuxDistantLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZXYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZXYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxDistantLight_AddRotateZXYOp_111", Handle, __w.ToArray());
@@ -83713,13 +83713,13 @@ public sealed partial class UsdLuxDistantLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZYXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZYXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxDistantLight_AddRotateZYXOp_115", Handle, __w.ToArray());
@@ -83762,13 +83762,13 @@ public sealed partial class UsdLuxDistantLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddOrientOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddOrientOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxDistantLight_AddOrientOp_119", Handle, __w.ToArray());
@@ -83811,13 +83811,13 @@ public sealed partial class UsdLuxDistantLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTransformOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTransformOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxDistantLight_AddTransformOp_123", Handle, __w.ToArray());
@@ -84542,14 +84542,14 @@ public sealed partial class UsdLuxDistantLight : UsdHandleObject
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdLuxDistantLight_GetSchemaKind_184", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -85210,26 +85210,26 @@ public sealed partial class UsdLuxDomeLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdLuxDomeLight_AddXformOp_55", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType, int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType, UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
-            __w.WriteLong(precision);
+            __w.WriteLong((long)opType);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxDomeLight_AddXformOp_56", Handle, __w.ToArray());
@@ -85237,25 +85237,25 @@ public sealed partial class UsdLuxDomeLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdLuxDomeLight_GetXformOp_57", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxDomeLight_GetXformOp_58", Handle, __w.ToArray());
@@ -85274,13 +85274,13 @@ public sealed partial class UsdLuxDomeLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxDomeLight_AddTranslateXOp_60", Handle, __w.ToArray());
@@ -85299,13 +85299,13 @@ public sealed partial class UsdLuxDomeLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxDomeLight_AddTranslateYOp_62", Handle, __w.ToArray());
@@ -85324,13 +85324,13 @@ public sealed partial class UsdLuxDomeLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxDomeLight_AddTranslateZOp_64", Handle, __w.ToArray());
@@ -85349,13 +85349,13 @@ public sealed partial class UsdLuxDomeLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxDomeLight_AddTranslateOp_66", Handle, __w.ToArray());
@@ -85470,13 +85470,13 @@ public sealed partial class UsdLuxDomeLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxDomeLight_AddScaleXOp_76", Handle, __w.ToArray());
@@ -85495,13 +85495,13 @@ public sealed partial class UsdLuxDomeLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxDomeLight_AddScaleYOp_78", Handle, __w.ToArray());
@@ -85520,13 +85520,13 @@ public sealed partial class UsdLuxDomeLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxDomeLight_AddScaleZOp_80", Handle, __w.ToArray());
@@ -85545,13 +85545,13 @@ public sealed partial class UsdLuxDomeLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxDomeLight_AddScaleOp_82", Handle, __w.ToArray());
@@ -85666,13 +85666,13 @@ public sealed partial class UsdLuxDomeLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxDomeLight_AddRotateXOp_92", Handle, __w.ToArray());
@@ -85715,13 +85715,13 @@ public sealed partial class UsdLuxDomeLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxDomeLight_AddRotateYOp_96", Handle, __w.ToArray());
@@ -85764,13 +85764,13 @@ public sealed partial class UsdLuxDomeLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxDomeLight_AddRotateZOp_100", Handle, __w.ToArray());
@@ -85813,13 +85813,13 @@ public sealed partial class UsdLuxDomeLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXYZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXYZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxDomeLight_AddRotateXYZOp_104", Handle, __w.ToArray());
@@ -85862,13 +85862,13 @@ public sealed partial class UsdLuxDomeLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXZYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXZYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxDomeLight_AddRotateXZYOp_108", Handle, __w.ToArray());
@@ -85911,13 +85911,13 @@ public sealed partial class UsdLuxDomeLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYXZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYXZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxDomeLight_AddRotateYXZOp_112", Handle, __w.ToArray());
@@ -85960,13 +85960,13 @@ public sealed partial class UsdLuxDomeLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYZXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYZXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxDomeLight_AddRotateYZXOp_116", Handle, __w.ToArray());
@@ -86009,13 +86009,13 @@ public sealed partial class UsdLuxDomeLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZXYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZXYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxDomeLight_AddRotateZXYOp_120", Handle, __w.ToArray());
@@ -86058,13 +86058,13 @@ public sealed partial class UsdLuxDomeLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZYXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZYXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxDomeLight_AddRotateZYXOp_124", Handle, __w.ToArray());
@@ -86107,13 +86107,13 @@ public sealed partial class UsdLuxDomeLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddOrientOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddOrientOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxDomeLight_AddOrientOp_128", Handle, __w.ToArray());
@@ -86156,13 +86156,13 @@ public sealed partial class UsdLuxDomeLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTransformOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTransformOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxDomeLight_AddTransformOp_132", Handle, __w.ToArray());
@@ -86887,14 +86887,14 @@ public sealed partial class UsdLuxDomeLight : UsdHandleObject
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdLuxDomeLight_GetSchemaKind_193", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -87580,26 +87580,26 @@ public sealed partial class UsdLuxDomeLight_1 : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdLuxDomeLight_1_AddXformOp_57", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType, int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType, UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
-            __w.WriteLong(precision);
+            __w.WriteLong((long)opType);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxDomeLight_1_AddXformOp_58", Handle, __w.ToArray());
@@ -87607,25 +87607,25 @@ public sealed partial class UsdLuxDomeLight_1 : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdLuxDomeLight_1_GetXformOp_59", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxDomeLight_1_GetXformOp_60", Handle, __w.ToArray());
@@ -87644,13 +87644,13 @@ public sealed partial class UsdLuxDomeLight_1 : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxDomeLight_1_AddTranslateXOp_62", Handle, __w.ToArray());
@@ -87669,13 +87669,13 @@ public sealed partial class UsdLuxDomeLight_1 : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxDomeLight_1_AddTranslateYOp_64", Handle, __w.ToArray());
@@ -87694,13 +87694,13 @@ public sealed partial class UsdLuxDomeLight_1 : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxDomeLight_1_AddTranslateZOp_66", Handle, __w.ToArray());
@@ -87719,13 +87719,13 @@ public sealed partial class UsdLuxDomeLight_1 : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxDomeLight_1_AddTranslateOp_68", Handle, __w.ToArray());
@@ -87840,13 +87840,13 @@ public sealed partial class UsdLuxDomeLight_1 : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxDomeLight_1_AddScaleXOp_78", Handle, __w.ToArray());
@@ -87865,13 +87865,13 @@ public sealed partial class UsdLuxDomeLight_1 : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxDomeLight_1_AddScaleYOp_80", Handle, __w.ToArray());
@@ -87890,13 +87890,13 @@ public sealed partial class UsdLuxDomeLight_1 : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxDomeLight_1_AddScaleZOp_82", Handle, __w.ToArray());
@@ -87915,13 +87915,13 @@ public sealed partial class UsdLuxDomeLight_1 : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxDomeLight_1_AddScaleOp_84", Handle, __w.ToArray());
@@ -88036,13 +88036,13 @@ public sealed partial class UsdLuxDomeLight_1 : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxDomeLight_1_AddRotateXOp_94", Handle, __w.ToArray());
@@ -88085,13 +88085,13 @@ public sealed partial class UsdLuxDomeLight_1 : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxDomeLight_1_AddRotateYOp_98", Handle, __w.ToArray());
@@ -88134,13 +88134,13 @@ public sealed partial class UsdLuxDomeLight_1 : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxDomeLight_1_AddRotateZOp_102", Handle, __w.ToArray());
@@ -88183,13 +88183,13 @@ public sealed partial class UsdLuxDomeLight_1 : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXYZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXYZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxDomeLight_1_AddRotateXYZOp_106", Handle, __w.ToArray());
@@ -88232,13 +88232,13 @@ public sealed partial class UsdLuxDomeLight_1 : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXZYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXZYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxDomeLight_1_AddRotateXZYOp_110", Handle, __w.ToArray());
@@ -88281,13 +88281,13 @@ public sealed partial class UsdLuxDomeLight_1 : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYXZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYXZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxDomeLight_1_AddRotateYXZOp_114", Handle, __w.ToArray());
@@ -88330,13 +88330,13 @@ public sealed partial class UsdLuxDomeLight_1 : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYZXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYZXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxDomeLight_1_AddRotateYZXOp_118", Handle, __w.ToArray());
@@ -88379,13 +88379,13 @@ public sealed partial class UsdLuxDomeLight_1 : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZXYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZXYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxDomeLight_1_AddRotateZXYOp_122", Handle, __w.ToArray());
@@ -88428,13 +88428,13 @@ public sealed partial class UsdLuxDomeLight_1 : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZYXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZYXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxDomeLight_1_AddRotateZYXOp_126", Handle, __w.ToArray());
@@ -88477,13 +88477,13 @@ public sealed partial class UsdLuxDomeLight_1 : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddOrientOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddOrientOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxDomeLight_1_AddOrientOp_130", Handle, __w.ToArray());
@@ -88526,13 +88526,13 @@ public sealed partial class UsdLuxDomeLight_1 : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTransformOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTransformOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxDomeLight_1_AddTransformOp_134", Handle, __w.ToArray());
@@ -89257,14 +89257,14 @@ public sealed partial class UsdLuxDomeLight_1 : UsdHandleObject
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdLuxDomeLight_1_GetSchemaKind_195", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -89810,26 +89810,26 @@ public sealed partial class UsdLuxGeometryLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdLuxGeometryLight_AddXformOp_45", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType, int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType, UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
-            __w.WriteLong(precision);
+            __w.WriteLong((long)opType);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxGeometryLight_AddXformOp_46", Handle, __w.ToArray());
@@ -89837,25 +89837,25 @@ public sealed partial class UsdLuxGeometryLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdLuxGeometryLight_GetXformOp_47", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxGeometryLight_GetXformOp_48", Handle, __w.ToArray());
@@ -89874,13 +89874,13 @@ public sealed partial class UsdLuxGeometryLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxGeometryLight_AddTranslateXOp_50", Handle, __w.ToArray());
@@ -89899,13 +89899,13 @@ public sealed partial class UsdLuxGeometryLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxGeometryLight_AddTranslateYOp_52", Handle, __w.ToArray());
@@ -89924,13 +89924,13 @@ public sealed partial class UsdLuxGeometryLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxGeometryLight_AddTranslateZOp_54", Handle, __w.ToArray());
@@ -89949,13 +89949,13 @@ public sealed partial class UsdLuxGeometryLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxGeometryLight_AddTranslateOp_56", Handle, __w.ToArray());
@@ -90070,13 +90070,13 @@ public sealed partial class UsdLuxGeometryLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxGeometryLight_AddScaleXOp_66", Handle, __w.ToArray());
@@ -90095,13 +90095,13 @@ public sealed partial class UsdLuxGeometryLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxGeometryLight_AddScaleYOp_68", Handle, __w.ToArray());
@@ -90120,13 +90120,13 @@ public sealed partial class UsdLuxGeometryLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxGeometryLight_AddScaleZOp_70", Handle, __w.ToArray());
@@ -90145,13 +90145,13 @@ public sealed partial class UsdLuxGeometryLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxGeometryLight_AddScaleOp_72", Handle, __w.ToArray());
@@ -90266,13 +90266,13 @@ public sealed partial class UsdLuxGeometryLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxGeometryLight_AddRotateXOp_82", Handle, __w.ToArray());
@@ -90315,13 +90315,13 @@ public sealed partial class UsdLuxGeometryLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxGeometryLight_AddRotateYOp_86", Handle, __w.ToArray());
@@ -90364,13 +90364,13 @@ public sealed partial class UsdLuxGeometryLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxGeometryLight_AddRotateZOp_90", Handle, __w.ToArray());
@@ -90413,13 +90413,13 @@ public sealed partial class UsdLuxGeometryLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXYZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXYZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxGeometryLight_AddRotateXYZOp_94", Handle, __w.ToArray());
@@ -90462,13 +90462,13 @@ public sealed partial class UsdLuxGeometryLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXZYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXZYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxGeometryLight_AddRotateXZYOp_98", Handle, __w.ToArray());
@@ -90511,13 +90511,13 @@ public sealed partial class UsdLuxGeometryLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYXZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYXZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxGeometryLight_AddRotateYXZOp_102", Handle, __w.ToArray());
@@ -90560,13 +90560,13 @@ public sealed partial class UsdLuxGeometryLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYZXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYZXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxGeometryLight_AddRotateYZXOp_106", Handle, __w.ToArray());
@@ -90609,13 +90609,13 @@ public sealed partial class UsdLuxGeometryLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZXYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZXYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxGeometryLight_AddRotateZXYOp_110", Handle, __w.ToArray());
@@ -90658,13 +90658,13 @@ public sealed partial class UsdLuxGeometryLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZYXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZYXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxGeometryLight_AddRotateZYXOp_114", Handle, __w.ToArray());
@@ -90707,13 +90707,13 @@ public sealed partial class UsdLuxGeometryLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddOrientOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddOrientOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxGeometryLight_AddOrientOp_118", Handle, __w.ToArray());
@@ -90756,13 +90756,13 @@ public sealed partial class UsdLuxGeometryLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTransformOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTransformOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxGeometryLight_AddTransformOp_122", Handle, __w.ToArray());
@@ -91487,14 +91487,14 @@ public sealed partial class UsdLuxGeometryLight : UsdHandleObject
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdLuxGeometryLight_GetSchemaKind_183", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -92238,14 +92238,14 @@ public sealed partial class UsdLuxLightAPI : UsdHandleObject
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdLuxLightAPI_GetSchemaKind_62", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -92599,26 +92599,26 @@ public sealed partial class UsdLuxLightFilter : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdLuxLightFilter_AddXformOp_28", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType, int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType, UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
-            __w.WriteLong(precision);
+            __w.WriteLong((long)opType);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxLightFilter_AddXformOp_29", Handle, __w.ToArray());
@@ -92626,25 +92626,25 @@ public sealed partial class UsdLuxLightFilter : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdLuxLightFilter_GetXformOp_30", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxLightFilter_GetXformOp_31", Handle, __w.ToArray());
@@ -92663,13 +92663,13 @@ public sealed partial class UsdLuxLightFilter : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxLightFilter_AddTranslateXOp_33", Handle, __w.ToArray());
@@ -92688,13 +92688,13 @@ public sealed partial class UsdLuxLightFilter : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxLightFilter_AddTranslateYOp_35", Handle, __w.ToArray());
@@ -92713,13 +92713,13 @@ public sealed partial class UsdLuxLightFilter : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxLightFilter_AddTranslateZOp_37", Handle, __w.ToArray());
@@ -92738,13 +92738,13 @@ public sealed partial class UsdLuxLightFilter : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxLightFilter_AddTranslateOp_39", Handle, __w.ToArray());
@@ -92859,13 +92859,13 @@ public sealed partial class UsdLuxLightFilter : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxLightFilter_AddScaleXOp_49", Handle, __w.ToArray());
@@ -92884,13 +92884,13 @@ public sealed partial class UsdLuxLightFilter : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxLightFilter_AddScaleYOp_51", Handle, __w.ToArray());
@@ -92909,13 +92909,13 @@ public sealed partial class UsdLuxLightFilter : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxLightFilter_AddScaleZOp_53", Handle, __w.ToArray());
@@ -92934,13 +92934,13 @@ public sealed partial class UsdLuxLightFilter : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxLightFilter_AddScaleOp_55", Handle, __w.ToArray());
@@ -93055,13 +93055,13 @@ public sealed partial class UsdLuxLightFilter : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxLightFilter_AddRotateXOp_65", Handle, __w.ToArray());
@@ -93104,13 +93104,13 @@ public sealed partial class UsdLuxLightFilter : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxLightFilter_AddRotateYOp_69", Handle, __w.ToArray());
@@ -93153,13 +93153,13 @@ public sealed partial class UsdLuxLightFilter : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxLightFilter_AddRotateZOp_73", Handle, __w.ToArray());
@@ -93202,13 +93202,13 @@ public sealed partial class UsdLuxLightFilter : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXYZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXYZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxLightFilter_AddRotateXYZOp_77", Handle, __w.ToArray());
@@ -93251,13 +93251,13 @@ public sealed partial class UsdLuxLightFilter : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXZYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXZYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxLightFilter_AddRotateXZYOp_81", Handle, __w.ToArray());
@@ -93300,13 +93300,13 @@ public sealed partial class UsdLuxLightFilter : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYXZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYXZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxLightFilter_AddRotateYXZOp_85", Handle, __w.ToArray());
@@ -93349,13 +93349,13 @@ public sealed partial class UsdLuxLightFilter : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYZXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYZXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxLightFilter_AddRotateYZXOp_89", Handle, __w.ToArray());
@@ -93398,13 +93398,13 @@ public sealed partial class UsdLuxLightFilter : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZXYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZXYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxLightFilter_AddRotateZXYOp_93", Handle, __w.ToArray());
@@ -93447,13 +93447,13 @@ public sealed partial class UsdLuxLightFilter : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZYXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZYXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxLightFilter_AddRotateZYXOp_97", Handle, __w.ToArray());
@@ -93496,13 +93496,13 @@ public sealed partial class UsdLuxLightFilter : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddOrientOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddOrientOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxLightFilter_AddOrientOp_101", Handle, __w.ToArray());
@@ -93545,13 +93545,13 @@ public sealed partial class UsdLuxLightFilter : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTransformOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTransformOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxLightFilter_AddTransformOp_105", Handle, __w.ToArray());
@@ -94276,14 +94276,14 @@ public sealed partial class UsdLuxLightFilter : UsdHandleObject
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdLuxLightFilter_GetSchemaKind_166", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -94468,13 +94468,13 @@ public sealed partial class UsdLuxLightListAPI : UsdHandleObject
             return __result;
         }
     }
-    public IReadOnlyList<string> ComputeLightList(int mode)
+    public IReadOnlyList<string> ComputeLightList(UsdLuxLightListAPIComputeMode mode)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(mode);
+            __w.WriteLong((long)mode);
             var __r = UsdRuntime.Call("usdgen_UsdLuxLightListAPI_ComputeLightList_14", Handle, __w.ToArray());
             var __result = __r.ReadList(() => __r.ReadPath());
             return __result;
@@ -94556,14 +94556,14 @@ public sealed partial class UsdLuxLightListAPI : UsdHandleObject
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdLuxLightListAPI_GetSchemaKind_22", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -94748,13 +94748,13 @@ public sealed partial class UsdLuxListAPI : UsdHandleObject
             return __result;
         }
     }
-    public IReadOnlyList<string> ComputeLightList(int mode)
+    public IReadOnlyList<string> ComputeLightList(UsdLuxListAPIComputeMode mode)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(mode);
+            __w.WriteLong((long)mode);
             var __r = UsdRuntime.Call("usdgen_UsdLuxListAPI_ComputeLightList_14", Handle, __w.ToArray());
             var __result = __r.ReadList(() => __r.ReadPath());
             return __result;
@@ -94836,14 +94836,14 @@ public sealed partial class UsdLuxListAPI : UsdHandleObject
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdLuxListAPI_GetSchemaKind_22", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -95026,14 +95026,14 @@ public sealed partial class UsdLuxMeshLightAPI : UsdHandleObject
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdLuxMeshLightAPI_GetSchemaKind_14", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -95545,26 +95545,26 @@ public sealed partial class UsdLuxNonboundableLightBase : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdLuxNonboundableLightBase_AddXformOp_42", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType, int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType, UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
-            __w.WriteLong(precision);
+            __w.WriteLong((long)opType);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxNonboundableLightBase_AddXformOp_43", Handle, __w.ToArray());
@@ -95572,25 +95572,25 @@ public sealed partial class UsdLuxNonboundableLightBase : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdLuxNonboundableLightBase_GetXformOp_44", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxNonboundableLightBase_GetXformOp_45", Handle, __w.ToArray());
@@ -95609,13 +95609,13 @@ public sealed partial class UsdLuxNonboundableLightBase : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxNonboundableLightBase_AddTranslateXOp_47", Handle, __w.ToArray());
@@ -95634,13 +95634,13 @@ public sealed partial class UsdLuxNonboundableLightBase : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxNonboundableLightBase_AddTranslateYOp_49", Handle, __w.ToArray());
@@ -95659,13 +95659,13 @@ public sealed partial class UsdLuxNonboundableLightBase : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxNonboundableLightBase_AddTranslateZOp_51", Handle, __w.ToArray());
@@ -95684,13 +95684,13 @@ public sealed partial class UsdLuxNonboundableLightBase : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxNonboundableLightBase_AddTranslateOp_53", Handle, __w.ToArray());
@@ -95805,13 +95805,13 @@ public sealed partial class UsdLuxNonboundableLightBase : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxNonboundableLightBase_AddScaleXOp_63", Handle, __w.ToArray());
@@ -95830,13 +95830,13 @@ public sealed partial class UsdLuxNonboundableLightBase : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxNonboundableLightBase_AddScaleYOp_65", Handle, __w.ToArray());
@@ -95855,13 +95855,13 @@ public sealed partial class UsdLuxNonboundableLightBase : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxNonboundableLightBase_AddScaleZOp_67", Handle, __w.ToArray());
@@ -95880,13 +95880,13 @@ public sealed partial class UsdLuxNonboundableLightBase : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxNonboundableLightBase_AddScaleOp_69", Handle, __w.ToArray());
@@ -96001,13 +96001,13 @@ public sealed partial class UsdLuxNonboundableLightBase : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxNonboundableLightBase_AddRotateXOp_79", Handle, __w.ToArray());
@@ -96050,13 +96050,13 @@ public sealed partial class UsdLuxNonboundableLightBase : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxNonboundableLightBase_AddRotateYOp_83", Handle, __w.ToArray());
@@ -96099,13 +96099,13 @@ public sealed partial class UsdLuxNonboundableLightBase : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxNonboundableLightBase_AddRotateZOp_87", Handle, __w.ToArray());
@@ -96148,13 +96148,13 @@ public sealed partial class UsdLuxNonboundableLightBase : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXYZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXYZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxNonboundableLightBase_AddRotateXYZOp_91", Handle, __w.ToArray());
@@ -96197,13 +96197,13 @@ public sealed partial class UsdLuxNonboundableLightBase : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXZYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXZYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxNonboundableLightBase_AddRotateXZYOp_95", Handle, __w.ToArray());
@@ -96246,13 +96246,13 @@ public sealed partial class UsdLuxNonboundableLightBase : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYXZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYXZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxNonboundableLightBase_AddRotateYXZOp_99", Handle, __w.ToArray());
@@ -96295,13 +96295,13 @@ public sealed partial class UsdLuxNonboundableLightBase : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYZXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYZXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxNonboundableLightBase_AddRotateYZXOp_103", Handle, __w.ToArray());
@@ -96344,13 +96344,13 @@ public sealed partial class UsdLuxNonboundableLightBase : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZXYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZXYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxNonboundableLightBase_AddRotateZXYOp_107", Handle, __w.ToArray());
@@ -96393,13 +96393,13 @@ public sealed partial class UsdLuxNonboundableLightBase : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZYXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZYXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxNonboundableLightBase_AddRotateZYXOp_111", Handle, __w.ToArray());
@@ -96442,13 +96442,13 @@ public sealed partial class UsdLuxNonboundableLightBase : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddOrientOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddOrientOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxNonboundableLightBase_AddOrientOp_115", Handle, __w.ToArray());
@@ -96491,13 +96491,13 @@ public sealed partial class UsdLuxNonboundableLightBase : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTransformOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTransformOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxNonboundableLightBase_AddTransformOp_119", Handle, __w.ToArray());
@@ -97222,14 +97222,14 @@ public sealed partial class UsdLuxNonboundableLightBase : UsdHandleObject
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdLuxNonboundableLightBase_GetSchemaKind_180", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -97381,26 +97381,26 @@ public sealed partial class UsdLuxPluginLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdLuxPluginLight_AddXformOp_11", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType, int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType, UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
-            __w.WriteLong(precision);
+            __w.WriteLong((long)opType);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxPluginLight_AddXformOp_12", Handle, __w.ToArray());
@@ -97408,25 +97408,25 @@ public sealed partial class UsdLuxPluginLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdLuxPluginLight_GetXformOp_13", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxPluginLight_GetXformOp_14", Handle, __w.ToArray());
@@ -97445,13 +97445,13 @@ public sealed partial class UsdLuxPluginLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxPluginLight_AddTranslateXOp_16", Handle, __w.ToArray());
@@ -97470,13 +97470,13 @@ public sealed partial class UsdLuxPluginLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxPluginLight_AddTranslateYOp_18", Handle, __w.ToArray());
@@ -97495,13 +97495,13 @@ public sealed partial class UsdLuxPluginLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxPluginLight_AddTranslateZOp_20", Handle, __w.ToArray());
@@ -97520,13 +97520,13 @@ public sealed partial class UsdLuxPluginLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxPluginLight_AddTranslateOp_22", Handle, __w.ToArray());
@@ -97641,13 +97641,13 @@ public sealed partial class UsdLuxPluginLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxPluginLight_AddScaleXOp_32", Handle, __w.ToArray());
@@ -97666,13 +97666,13 @@ public sealed partial class UsdLuxPluginLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxPluginLight_AddScaleYOp_34", Handle, __w.ToArray());
@@ -97691,13 +97691,13 @@ public sealed partial class UsdLuxPluginLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxPluginLight_AddScaleZOp_36", Handle, __w.ToArray());
@@ -97716,13 +97716,13 @@ public sealed partial class UsdLuxPluginLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxPluginLight_AddScaleOp_38", Handle, __w.ToArray());
@@ -97837,13 +97837,13 @@ public sealed partial class UsdLuxPluginLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxPluginLight_AddRotateXOp_48", Handle, __w.ToArray());
@@ -97886,13 +97886,13 @@ public sealed partial class UsdLuxPluginLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxPluginLight_AddRotateYOp_52", Handle, __w.ToArray());
@@ -97935,13 +97935,13 @@ public sealed partial class UsdLuxPluginLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxPluginLight_AddRotateZOp_56", Handle, __w.ToArray());
@@ -97984,13 +97984,13 @@ public sealed partial class UsdLuxPluginLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXYZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXYZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxPluginLight_AddRotateXYZOp_60", Handle, __w.ToArray());
@@ -98033,13 +98033,13 @@ public sealed partial class UsdLuxPluginLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXZYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXZYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxPluginLight_AddRotateXZYOp_64", Handle, __w.ToArray());
@@ -98082,13 +98082,13 @@ public sealed partial class UsdLuxPluginLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYXZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYXZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxPluginLight_AddRotateYXZOp_68", Handle, __w.ToArray());
@@ -98131,13 +98131,13 @@ public sealed partial class UsdLuxPluginLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYZXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYZXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxPluginLight_AddRotateYZXOp_72", Handle, __w.ToArray());
@@ -98180,13 +98180,13 @@ public sealed partial class UsdLuxPluginLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZXYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZXYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxPluginLight_AddRotateZXYOp_76", Handle, __w.ToArray());
@@ -98229,13 +98229,13 @@ public sealed partial class UsdLuxPluginLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZYXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZYXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxPluginLight_AddRotateZYXOp_80", Handle, __w.ToArray());
@@ -98278,13 +98278,13 @@ public sealed partial class UsdLuxPluginLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddOrientOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddOrientOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxPluginLight_AddOrientOp_84", Handle, __w.ToArray());
@@ -98327,13 +98327,13 @@ public sealed partial class UsdLuxPluginLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTransformOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTransformOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxPluginLight_AddTransformOp_88", Handle, __w.ToArray());
@@ -99058,14 +99058,14 @@ public sealed partial class UsdLuxPluginLight : UsdHandleObject
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdLuxPluginLight_GetSchemaKind_149", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -99420,26 +99420,26 @@ public sealed partial class UsdLuxPluginLightFilter : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdLuxPluginLightFilter_AddXformOp_28", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType, int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType, UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
-            __w.WriteLong(precision);
+            __w.WriteLong((long)opType);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxPluginLightFilter_AddXformOp_29", Handle, __w.ToArray());
@@ -99447,25 +99447,25 @@ public sealed partial class UsdLuxPluginLightFilter : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdLuxPluginLightFilter_GetXformOp_30", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxPluginLightFilter_GetXformOp_31", Handle, __w.ToArray());
@@ -99484,13 +99484,13 @@ public sealed partial class UsdLuxPluginLightFilter : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxPluginLightFilter_AddTranslateXOp_33", Handle, __w.ToArray());
@@ -99509,13 +99509,13 @@ public sealed partial class UsdLuxPluginLightFilter : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxPluginLightFilter_AddTranslateYOp_35", Handle, __w.ToArray());
@@ -99534,13 +99534,13 @@ public sealed partial class UsdLuxPluginLightFilter : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxPluginLightFilter_AddTranslateZOp_37", Handle, __w.ToArray());
@@ -99559,13 +99559,13 @@ public sealed partial class UsdLuxPluginLightFilter : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxPluginLightFilter_AddTranslateOp_39", Handle, __w.ToArray());
@@ -99680,13 +99680,13 @@ public sealed partial class UsdLuxPluginLightFilter : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxPluginLightFilter_AddScaleXOp_49", Handle, __w.ToArray());
@@ -99705,13 +99705,13 @@ public sealed partial class UsdLuxPluginLightFilter : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxPluginLightFilter_AddScaleYOp_51", Handle, __w.ToArray());
@@ -99730,13 +99730,13 @@ public sealed partial class UsdLuxPluginLightFilter : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxPluginLightFilter_AddScaleZOp_53", Handle, __w.ToArray());
@@ -99755,13 +99755,13 @@ public sealed partial class UsdLuxPluginLightFilter : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxPluginLightFilter_AddScaleOp_55", Handle, __w.ToArray());
@@ -99876,13 +99876,13 @@ public sealed partial class UsdLuxPluginLightFilter : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxPluginLightFilter_AddRotateXOp_65", Handle, __w.ToArray());
@@ -99925,13 +99925,13 @@ public sealed partial class UsdLuxPluginLightFilter : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxPluginLightFilter_AddRotateYOp_69", Handle, __w.ToArray());
@@ -99974,13 +99974,13 @@ public sealed partial class UsdLuxPluginLightFilter : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxPluginLightFilter_AddRotateZOp_73", Handle, __w.ToArray());
@@ -100023,13 +100023,13 @@ public sealed partial class UsdLuxPluginLightFilter : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXYZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXYZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxPluginLightFilter_AddRotateXYZOp_77", Handle, __w.ToArray());
@@ -100072,13 +100072,13 @@ public sealed partial class UsdLuxPluginLightFilter : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXZYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXZYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxPluginLightFilter_AddRotateXZYOp_81", Handle, __w.ToArray());
@@ -100121,13 +100121,13 @@ public sealed partial class UsdLuxPluginLightFilter : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYXZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYXZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxPluginLightFilter_AddRotateYXZOp_85", Handle, __w.ToArray());
@@ -100170,13 +100170,13 @@ public sealed partial class UsdLuxPluginLightFilter : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYZXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYZXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxPluginLightFilter_AddRotateYZXOp_89", Handle, __w.ToArray());
@@ -100219,13 +100219,13 @@ public sealed partial class UsdLuxPluginLightFilter : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZXYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZXYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxPluginLightFilter_AddRotateZXYOp_93", Handle, __w.ToArray());
@@ -100268,13 +100268,13 @@ public sealed partial class UsdLuxPluginLightFilter : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZYXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZYXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxPluginLightFilter_AddRotateZYXOp_97", Handle, __w.ToArray());
@@ -100317,13 +100317,13 @@ public sealed partial class UsdLuxPluginLightFilter : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddOrientOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddOrientOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxPluginLightFilter_AddOrientOp_101", Handle, __w.ToArray());
@@ -100366,13 +100366,13 @@ public sealed partial class UsdLuxPluginLightFilter : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTransformOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTransformOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxPluginLightFilter_AddTransformOp_105", Handle, __w.ToArray());
@@ -101097,14 +101097,14 @@ public sealed partial class UsdLuxPluginLightFilter : UsdHandleObject
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdLuxPluginLightFilter_GetSchemaKind_166", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -101773,26 +101773,26 @@ public sealed partial class UsdLuxPortalLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdLuxPortalLight_AddXformOp_55", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType, int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType, UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
-            __w.WriteLong(precision);
+            __w.WriteLong((long)opType);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxPortalLight_AddXformOp_56", Handle, __w.ToArray());
@@ -101800,25 +101800,25 @@ public sealed partial class UsdLuxPortalLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdLuxPortalLight_GetXformOp_57", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxPortalLight_GetXformOp_58", Handle, __w.ToArray());
@@ -101837,13 +101837,13 @@ public sealed partial class UsdLuxPortalLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxPortalLight_AddTranslateXOp_60", Handle, __w.ToArray());
@@ -101862,13 +101862,13 @@ public sealed partial class UsdLuxPortalLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxPortalLight_AddTranslateYOp_62", Handle, __w.ToArray());
@@ -101887,13 +101887,13 @@ public sealed partial class UsdLuxPortalLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxPortalLight_AddTranslateZOp_64", Handle, __w.ToArray());
@@ -101912,13 +101912,13 @@ public sealed partial class UsdLuxPortalLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxPortalLight_AddTranslateOp_66", Handle, __w.ToArray());
@@ -102033,13 +102033,13 @@ public sealed partial class UsdLuxPortalLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxPortalLight_AddScaleXOp_76", Handle, __w.ToArray());
@@ -102058,13 +102058,13 @@ public sealed partial class UsdLuxPortalLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxPortalLight_AddScaleYOp_78", Handle, __w.ToArray());
@@ -102083,13 +102083,13 @@ public sealed partial class UsdLuxPortalLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxPortalLight_AddScaleZOp_80", Handle, __w.ToArray());
@@ -102108,13 +102108,13 @@ public sealed partial class UsdLuxPortalLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxPortalLight_AddScaleOp_82", Handle, __w.ToArray());
@@ -102229,13 +102229,13 @@ public sealed partial class UsdLuxPortalLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxPortalLight_AddRotateXOp_92", Handle, __w.ToArray());
@@ -102278,13 +102278,13 @@ public sealed partial class UsdLuxPortalLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxPortalLight_AddRotateYOp_96", Handle, __w.ToArray());
@@ -102327,13 +102327,13 @@ public sealed partial class UsdLuxPortalLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxPortalLight_AddRotateZOp_100", Handle, __w.ToArray());
@@ -102376,13 +102376,13 @@ public sealed partial class UsdLuxPortalLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXYZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXYZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxPortalLight_AddRotateXYZOp_104", Handle, __w.ToArray());
@@ -102425,13 +102425,13 @@ public sealed partial class UsdLuxPortalLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXZYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXZYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxPortalLight_AddRotateXZYOp_108", Handle, __w.ToArray());
@@ -102474,13 +102474,13 @@ public sealed partial class UsdLuxPortalLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYXZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYXZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxPortalLight_AddRotateYXZOp_112", Handle, __w.ToArray());
@@ -102523,13 +102523,13 @@ public sealed partial class UsdLuxPortalLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYZXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYZXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxPortalLight_AddRotateYZXOp_116", Handle, __w.ToArray());
@@ -102572,13 +102572,13 @@ public sealed partial class UsdLuxPortalLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZXYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZXYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxPortalLight_AddRotateZXYOp_120", Handle, __w.ToArray());
@@ -102621,13 +102621,13 @@ public sealed partial class UsdLuxPortalLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZYXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZYXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxPortalLight_AddRotateZYXOp_124", Handle, __w.ToArray());
@@ -102670,13 +102670,13 @@ public sealed partial class UsdLuxPortalLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddOrientOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddOrientOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxPortalLight_AddOrientOp_128", Handle, __w.ToArray());
@@ -102719,13 +102719,13 @@ public sealed partial class UsdLuxPortalLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTransformOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTransformOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxPortalLight_AddTransformOp_132", Handle, __w.ToArray());
@@ -103450,14 +103450,14 @@ public sealed partial class UsdLuxPortalLight : UsdHandleObject
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdLuxPortalLight_GetSchemaKind_193", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -104161,26 +104161,26 @@ public sealed partial class UsdLuxRectLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdLuxRectLight_AddXformOp_58", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType, int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType, UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
-            __w.WriteLong(precision);
+            __w.WriteLong((long)opType);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxRectLight_AddXformOp_59", Handle, __w.ToArray());
@@ -104188,25 +104188,25 @@ public sealed partial class UsdLuxRectLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdLuxRectLight_GetXformOp_60", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxRectLight_GetXformOp_61", Handle, __w.ToArray());
@@ -104225,13 +104225,13 @@ public sealed partial class UsdLuxRectLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxRectLight_AddTranslateXOp_63", Handle, __w.ToArray());
@@ -104250,13 +104250,13 @@ public sealed partial class UsdLuxRectLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxRectLight_AddTranslateYOp_65", Handle, __w.ToArray());
@@ -104275,13 +104275,13 @@ public sealed partial class UsdLuxRectLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxRectLight_AddTranslateZOp_67", Handle, __w.ToArray());
@@ -104300,13 +104300,13 @@ public sealed partial class UsdLuxRectLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxRectLight_AddTranslateOp_69", Handle, __w.ToArray());
@@ -104421,13 +104421,13 @@ public sealed partial class UsdLuxRectLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxRectLight_AddScaleXOp_79", Handle, __w.ToArray());
@@ -104446,13 +104446,13 @@ public sealed partial class UsdLuxRectLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxRectLight_AddScaleYOp_81", Handle, __w.ToArray());
@@ -104471,13 +104471,13 @@ public sealed partial class UsdLuxRectLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxRectLight_AddScaleZOp_83", Handle, __w.ToArray());
@@ -104496,13 +104496,13 @@ public sealed partial class UsdLuxRectLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxRectLight_AddScaleOp_85", Handle, __w.ToArray());
@@ -104617,13 +104617,13 @@ public sealed partial class UsdLuxRectLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxRectLight_AddRotateXOp_95", Handle, __w.ToArray());
@@ -104666,13 +104666,13 @@ public sealed partial class UsdLuxRectLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxRectLight_AddRotateYOp_99", Handle, __w.ToArray());
@@ -104715,13 +104715,13 @@ public sealed partial class UsdLuxRectLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxRectLight_AddRotateZOp_103", Handle, __w.ToArray());
@@ -104764,13 +104764,13 @@ public sealed partial class UsdLuxRectLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXYZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXYZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxRectLight_AddRotateXYZOp_107", Handle, __w.ToArray());
@@ -104813,13 +104813,13 @@ public sealed partial class UsdLuxRectLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXZYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXZYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxRectLight_AddRotateXZYOp_111", Handle, __w.ToArray());
@@ -104862,13 +104862,13 @@ public sealed partial class UsdLuxRectLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYXZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYXZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxRectLight_AddRotateYXZOp_115", Handle, __w.ToArray());
@@ -104911,13 +104911,13 @@ public sealed partial class UsdLuxRectLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYZXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYZXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxRectLight_AddRotateYZXOp_119", Handle, __w.ToArray());
@@ -104960,13 +104960,13 @@ public sealed partial class UsdLuxRectLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZXYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZXYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxRectLight_AddRotateZXYOp_123", Handle, __w.ToArray());
@@ -105009,13 +105009,13 @@ public sealed partial class UsdLuxRectLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZYXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZYXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxRectLight_AddRotateZYXOp_127", Handle, __w.ToArray());
@@ -105058,13 +105058,13 @@ public sealed partial class UsdLuxRectLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddOrientOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddOrientOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxRectLight_AddOrientOp_131", Handle, __w.ToArray());
@@ -105107,13 +105107,13 @@ public sealed partial class UsdLuxRectLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTransformOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTransformOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxRectLight_AddTransformOp_135", Handle, __w.ToArray());
@@ -105838,14 +105838,14 @@ public sealed partial class UsdLuxRectLight : UsdHandleObject
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdLuxRectLight_GetSchemaKind_196", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -106320,14 +106320,14 @@ public sealed partial class UsdLuxShadowAPI : UsdHandleObject
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdLuxShadowAPI_GetSchemaKind_39", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -106872,14 +106872,14 @@ public sealed partial class UsdLuxShapingAPI : UsdHandleObject
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdLuxShapingAPI_GetSchemaKind_45", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -107548,26 +107548,26 @@ public sealed partial class UsdLuxSphereLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdLuxSphereLight_AddXformOp_55", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType, int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType, UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
-            __w.WriteLong(precision);
+            __w.WriteLong((long)opType);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxSphereLight_AddXformOp_56", Handle, __w.ToArray());
@@ -107575,25 +107575,25 @@ public sealed partial class UsdLuxSphereLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdLuxSphereLight_GetXformOp_57", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxSphereLight_GetXformOp_58", Handle, __w.ToArray());
@@ -107612,13 +107612,13 @@ public sealed partial class UsdLuxSphereLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxSphereLight_AddTranslateXOp_60", Handle, __w.ToArray());
@@ -107637,13 +107637,13 @@ public sealed partial class UsdLuxSphereLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxSphereLight_AddTranslateYOp_62", Handle, __w.ToArray());
@@ -107662,13 +107662,13 @@ public sealed partial class UsdLuxSphereLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxSphereLight_AddTranslateZOp_64", Handle, __w.ToArray());
@@ -107687,13 +107687,13 @@ public sealed partial class UsdLuxSphereLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxSphereLight_AddTranslateOp_66", Handle, __w.ToArray());
@@ -107808,13 +107808,13 @@ public sealed partial class UsdLuxSphereLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxSphereLight_AddScaleXOp_76", Handle, __w.ToArray());
@@ -107833,13 +107833,13 @@ public sealed partial class UsdLuxSphereLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxSphereLight_AddScaleYOp_78", Handle, __w.ToArray());
@@ -107858,13 +107858,13 @@ public sealed partial class UsdLuxSphereLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxSphereLight_AddScaleZOp_80", Handle, __w.ToArray());
@@ -107883,13 +107883,13 @@ public sealed partial class UsdLuxSphereLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxSphereLight_AddScaleOp_82", Handle, __w.ToArray());
@@ -108004,13 +108004,13 @@ public sealed partial class UsdLuxSphereLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxSphereLight_AddRotateXOp_92", Handle, __w.ToArray());
@@ -108053,13 +108053,13 @@ public sealed partial class UsdLuxSphereLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxSphereLight_AddRotateYOp_96", Handle, __w.ToArray());
@@ -108102,13 +108102,13 @@ public sealed partial class UsdLuxSphereLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxSphereLight_AddRotateZOp_100", Handle, __w.ToArray());
@@ -108151,13 +108151,13 @@ public sealed partial class UsdLuxSphereLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXYZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXYZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxSphereLight_AddRotateXYZOp_104", Handle, __w.ToArray());
@@ -108200,13 +108200,13 @@ public sealed partial class UsdLuxSphereLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXZYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXZYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxSphereLight_AddRotateXZYOp_108", Handle, __w.ToArray());
@@ -108249,13 +108249,13 @@ public sealed partial class UsdLuxSphereLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYXZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYXZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxSphereLight_AddRotateYXZOp_112", Handle, __w.ToArray());
@@ -108298,13 +108298,13 @@ public sealed partial class UsdLuxSphereLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYZXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYZXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxSphereLight_AddRotateYZXOp_116", Handle, __w.ToArray());
@@ -108347,13 +108347,13 @@ public sealed partial class UsdLuxSphereLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZXYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZXYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxSphereLight_AddRotateZXYOp_120", Handle, __w.ToArray());
@@ -108396,13 +108396,13 @@ public sealed partial class UsdLuxSphereLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZYXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZYXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxSphereLight_AddRotateZYXOp_124", Handle, __w.ToArray());
@@ -108445,13 +108445,13 @@ public sealed partial class UsdLuxSphereLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddOrientOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddOrientOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxSphereLight_AddOrientOp_128", Handle, __w.ToArray());
@@ -108494,13 +108494,13 @@ public sealed partial class UsdLuxSphereLight : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTransformOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTransformOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdLuxSphereLight_AddTransformOp_132", Handle, __w.ToArray());
@@ -109225,14 +109225,14 @@ public sealed partial class UsdLuxSphereLight : UsdHandleObject
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdLuxSphereLight_GetSchemaKind_193", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -109415,14 +109415,14 @@ public sealed partial class UsdLuxVolumeLightAPI : UsdHandleObject
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdLuxVolumeLightAPI_GetSchemaKind_14", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -109552,14 +109552,14 @@ public sealed partial class UsdModelAPI : UsdHandleObject
             return __result;
         }
     }
-    public bool IsKind(string baseKind, int validation)
+    public bool IsKind(string baseKind, UsdModelAPIKindValidation validation)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             __w.WriteToken(baseKind);
-            __w.WriteLong(validation);
+            __w.WriteLong((long)validation);
             var __r = UsdRuntime.Call("usdgen_UsdModelAPI_IsKind_9", Handle, __w.ToArray());
             var __result = __r.ReadBool();
             return __result;
@@ -109757,14 +109757,14 @@ public sealed partial class UsdModelAPI : UsdHandleObject
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdModelAPI_GetSchemaKind_27", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -110645,14 +110645,14 @@ public sealed partial class UsdPayloads : UsdHandleObject
             return __result;
         }
     }
-    public bool AddPayload(SdfPayload payload, int position)
+    public bool AddPayload(SdfPayload payload, UsdListPosition position)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             __w.WriteHandle(payload);
-            __w.WriteLong(position);
+            __w.WriteLong((long)position);
             var __r = UsdRuntime.Call("usdgen_UsdPayloads_AddPayload_1", Handle, __w.ToArray());
             var __result = __r.ReadBool();
             return __result;
@@ -110671,7 +110671,7 @@ public sealed partial class UsdPayloads : UsdHandleObject
             return __result;
         }
     }
-    public bool AddPayload(string identifier, string primPath, SdfLayerOffset layerOffset, int position)
+    public bool AddPayload(string identifier, string primPath, SdfLayerOffset layerOffset, UsdListPosition position)
     {
         lock (UsdRuntime.Gate)
         {
@@ -110680,7 +110680,7 @@ public sealed partial class UsdPayloads : UsdHandleObject
             __w.WriteString(identifier);
             __w.WritePath(primPath);
             __w.WriteHandle(layerOffset);
-            __w.WriteLong(position);
+            __w.WriteLong((long)position);
             var __r = UsdRuntime.Call("usdgen_UsdPayloads_AddPayload_3", Handle, __w.ToArray());
             var __result = __r.ReadBool();
             return __result;
@@ -110698,7 +110698,7 @@ public sealed partial class UsdPayloads : UsdHandleObject
             return __result;
         }
     }
-    public bool AddPayload(string identifier, SdfLayerOffset layerOffset, int position)
+    public bool AddPayload(string identifier, SdfLayerOffset layerOffset, UsdListPosition position)
     {
         lock (UsdRuntime.Gate)
         {
@@ -110706,7 +110706,7 @@ public sealed partial class UsdPayloads : UsdHandleObject
             var __w = new WireWriter();
             __w.WriteString(identifier);
             __w.WriteHandle(layerOffset);
-            __w.WriteLong(position);
+            __w.WriteLong((long)position);
             var __r = UsdRuntime.Call("usdgen_UsdPayloads_AddPayload_5", Handle, __w.ToArray());
             var __result = __r.ReadBool();
             return __result;
@@ -110724,7 +110724,7 @@ public sealed partial class UsdPayloads : UsdHandleObject
             return __result;
         }
     }
-    public bool AddInternalPayload(string primPath, SdfLayerOffset layerOffset, int position)
+    public bool AddInternalPayload(string primPath, SdfLayerOffset layerOffset, UsdListPosition position)
     {
         lock (UsdRuntime.Gate)
         {
@@ -110732,7 +110732,7 @@ public sealed partial class UsdPayloads : UsdHandleObject
             var __w = new WireWriter();
             __w.WritePath(primPath);
             __w.WriteHandle(layerOffset);
-            __w.WriteLong(position);
+            __w.WriteLong((long)position);
             var __r = UsdRuntime.Call("usdgen_UsdPayloads_AddInternalPayload_7", Handle, __w.ToArray());
             var __result = __r.ReadBool();
             return __result;
@@ -110799,14 +110799,14 @@ public sealed partial class UsdPrim : UsdHandleObject
             SetHandle(__r.ReadHandle());
         }
     }
-    public int GetSpecifier()
+    public SdfSpecifier GetSpecifier()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdPrim_GetSpecifier_1", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (SdfSpecifier)__r.ReadInt();
             return __result;
         }
     }
@@ -110821,13 +110821,13 @@ public sealed partial class UsdPrim : UsdHandleObject
             return __result;
         }
     }
-    public bool SetSpecifier(int specifier)
+    public bool SetSpecifier(SdfSpecifier specifier)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(specifier);
+            __w.WriteLong((long)specifier);
             var __r = UsdRuntime.Call("usdgen_UsdPrim_SetSpecifier_3", Handle, __w.ToArray());
             var __result = __r.ReadBool();
             return __result;
@@ -111265,7 +111265,7 @@ public sealed partial class UsdPrim : UsdHandleObject
             return __result;
         }
     }
-    public bool IsInFamily(string schemaFamily, uint schemaVersion, int versionPolicy)
+    public bool IsInFamily(string schemaFamily, uint schemaVersion, UsdSchemaRegistryVersionPolicy versionPolicy)
     {
         lock (UsdRuntime.Gate)
         {
@@ -111273,20 +111273,20 @@ public sealed partial class UsdPrim : UsdHandleObject
             var __w = new WireWriter();
             __w.WriteToken(schemaFamily);
             __w.WriteUInt(schemaVersion);
-            __w.WriteLong(versionPolicy);
+            __w.WriteLong((long)versionPolicy);
             var __r = UsdRuntime.Call("usdgen_UsdPrim_IsInFamily_42", Handle, __w.ToArray());
             var __result = __r.ReadBool();
             return __result;
         }
     }
-    public bool IsInFamily(string schemaIdentifier, int versionPolicy)
+    public bool IsInFamily(string schemaIdentifier, UsdSchemaRegistryVersionPolicy versionPolicy)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             __w.WriteToken(schemaIdentifier);
-            __w.WriteLong(versionPolicy);
+            __w.WriteLong((long)versionPolicy);
             var __r = UsdRuntime.Call("usdgen_UsdPrim_IsInFamily_43", Handle, __w.ToArray());
             var __result = __r.ReadBool();
             return __result;
@@ -111382,7 +111382,7 @@ public sealed partial class UsdPrim : UsdHandleObject
             return __result;
         }
     }
-    public bool HasAPIInFamily(string schemaFamily, uint schemaVersion, int versionPolicy)
+    public bool HasAPIInFamily(string schemaFamily, uint schemaVersion, UsdSchemaRegistryVersionPolicy versionPolicy)
     {
         lock (UsdRuntime.Gate)
         {
@@ -111390,13 +111390,13 @@ public sealed partial class UsdPrim : UsdHandleObject
             var __w = new WireWriter();
             __w.WriteToken(schemaFamily);
             __w.WriteUInt(schemaVersion);
-            __w.WriteLong(versionPolicy);
+            __w.WriteLong((long)versionPolicy);
             var __r = UsdRuntime.Call("usdgen_UsdPrim_HasAPIInFamily_51", Handle, __w.ToArray());
             var __result = __r.ReadBool();
             return __result;
         }
     }
-    public bool HasAPIInFamily(string schemaFamily, uint schemaVersion, int versionPolicy, string instanceName)
+    public bool HasAPIInFamily(string schemaFamily, uint schemaVersion, UsdSchemaRegistryVersionPolicy versionPolicy, string instanceName)
     {
         lock (UsdRuntime.Gate)
         {
@@ -111404,34 +111404,34 @@ public sealed partial class UsdPrim : UsdHandleObject
             var __w = new WireWriter();
             __w.WriteToken(schemaFamily);
             __w.WriteUInt(schemaVersion);
-            __w.WriteLong(versionPolicy);
+            __w.WriteLong((long)versionPolicy);
             __w.WriteToken(instanceName);
             var __r = UsdRuntime.Call("usdgen_UsdPrim_HasAPIInFamily_52", Handle, __w.ToArray());
             var __result = __r.ReadBool();
             return __result;
         }
     }
-    public bool HasAPIInFamily(string schemaIdentifier, int versionPolicy)
+    public bool HasAPIInFamily(string schemaIdentifier, UsdSchemaRegistryVersionPolicy versionPolicy)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             __w.WriteToken(schemaIdentifier);
-            __w.WriteLong(versionPolicy);
+            __w.WriteLong((long)versionPolicy);
             var __r = UsdRuntime.Call("usdgen_UsdPrim_HasAPIInFamily_53", Handle, __w.ToArray());
             var __result = __r.ReadBool();
             return __result;
         }
     }
-    public bool HasAPIInFamily(string schemaIdentifier, int versionPolicy, string instanceName)
+    public bool HasAPIInFamily(string schemaIdentifier, UsdSchemaRegistryVersionPolicy versionPolicy, string instanceName)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             __w.WriteToken(schemaIdentifier);
-            __w.WriteLong(versionPolicy);
+            __w.WriteLong((long)versionPolicy);
             __w.WriteToken(instanceName);
             var __r = UsdRuntime.Call("usdgen_UsdPrim_HasAPIInFamily_54", Handle, __w.ToArray());
             var __result = __r.ReadBool();
@@ -111908,7 +111908,7 @@ public sealed partial class UsdPrim : UsdHandleObject
             return __result;
         }
     }
-    public UsdAttribute CreateAttribute(string name, SdfValueTypeName typeName, bool custom, int variability)
+    public UsdAttribute CreateAttribute(string name, SdfValueTypeName typeName, bool custom, SdfVariability variability)
     {
         lock (UsdRuntime.Gate)
         {
@@ -111917,7 +111917,7 @@ public sealed partial class UsdPrim : UsdHandleObject
             __w.WriteToken(name);
             __w.WriteHandle(typeName);
             __w.WriteBool(custom);
-            __w.WriteLong(variability);
+            __w.WriteLong((long)variability);
             var __r = UsdRuntime.Call("usdgen_UsdPrim_CreateAttribute_93", Handle, __w.ToArray());
             var __result = new UsdAttribute(__r.ReadHandle());
             return __result;
@@ -111936,7 +111936,7 @@ public sealed partial class UsdPrim : UsdHandleObject
             return __result;
         }
     }
-    public UsdAttribute CreateAttribute(string name, SdfValueTypeName typeName, int variability)
+    public UsdAttribute CreateAttribute(string name, SdfValueTypeName typeName, SdfVariability variability)
     {
         lock (UsdRuntime.Gate)
         {
@@ -111944,7 +111944,7 @@ public sealed partial class UsdPrim : UsdHandleObject
             var __w = new WireWriter();
             __w.WriteToken(name);
             __w.WriteHandle(typeName);
-            __w.WriteLong(variability);
+            __w.WriteLong((long)variability);
             var __r = UsdRuntime.Call("usdgen_UsdPrim_CreateAttribute_95", Handle, __w.ToArray());
             var __result = new UsdAttribute(__r.ReadHandle());
             return __result;
@@ -111964,7 +111964,7 @@ public sealed partial class UsdPrim : UsdHandleObject
             return __result;
         }
     }
-    public UsdAttribute CreateAttribute(IReadOnlyList<string> nameElts, SdfValueTypeName typeName, bool custom, int variability)
+    public UsdAttribute CreateAttribute(IReadOnlyList<string> nameElts, SdfValueTypeName typeName, bool custom, SdfVariability variability)
     {
         lock (UsdRuntime.Gate)
         {
@@ -111973,7 +111973,7 @@ public sealed partial class UsdPrim : UsdHandleObject
             __w.WriteList(nameElts, __e0 => __w.WriteString(__e0));
             __w.WriteHandle(typeName);
             __w.WriteBool(custom);
-            __w.WriteLong(variability);
+            __w.WriteLong((long)variability);
             var __r = UsdRuntime.Call("usdgen_UsdPrim_CreateAttribute_97", Handle, __w.ToArray());
             var __result = new UsdAttribute(__r.ReadHandle());
             return __result;
@@ -111992,7 +111992,7 @@ public sealed partial class UsdPrim : UsdHandleObject
             return __result;
         }
     }
-    public UsdAttribute CreateAttribute(IReadOnlyList<string> nameElts, SdfValueTypeName typeName, int variability)
+    public UsdAttribute CreateAttribute(IReadOnlyList<string> nameElts, SdfValueTypeName typeName, SdfVariability variability)
     {
         lock (UsdRuntime.Gate)
         {
@@ -112000,7 +112000,7 @@ public sealed partial class UsdPrim : UsdHandleObject
             var __w = new WireWriter();
             __w.WriteList(nameElts, __e0 => __w.WriteString(__e0));
             __w.WriteHandle(typeName);
-            __w.WriteLong(variability);
+            __w.WriteLong((long)variability);
             var __r = UsdRuntime.Call("usdgen_UsdPrim_CreateAttribute_99", Handle, __w.ToArray());
             var __result = new UsdAttribute(__r.ReadHandle());
             return __result;
@@ -112262,13 +112262,13 @@ public sealed partial class UsdPrim : UsdHandleObject
             __r.ReadNone();
         }
     }
-    public void Load(int policy)
+    public void Load(UsdLoadPolicy policy)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(policy);
+            __w.WriteLong((long)policy);
             var __r = UsdRuntime.Call("usdgen_UsdPrim_Load_122", Handle, __w.ToArray());
             __r.ReadNone();
         }
@@ -113205,7 +113205,7 @@ public sealed partial class UsdPrimDefinition : UsdHandleObject
             return __result;
         }
     }
-    public int GetSpecType(string propName)
+    public SdfSpecType GetSpecType(string propName)
     {
         lock (UsdRuntime.Gate)
         {
@@ -113213,7 +113213,7 @@ public sealed partial class UsdPrimDefinition : UsdHandleObject
             var __w = new WireWriter();
             __w.WriteToken(propName);
             var __r = UsdRuntime.Call("usdgen_UsdPrimDefinition_GetSpecType_3", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (SdfSpecType)__r.ReadInt();
             return __result;
         }
     }
@@ -113312,7 +113312,7 @@ public sealed partial class UsdPrimDefinition : UsdHandleObject
             return __result;
         }
     }
-    public bool FlattenTo(SdfLayer layer, string path, int newSpecSpecifier)
+    public bool FlattenTo(SdfLayer layer, string path, SdfSpecifier newSpecSpecifier)
     {
         lock (UsdRuntime.Gate)
         {
@@ -113320,7 +113320,7 @@ public sealed partial class UsdPrimDefinition : UsdHandleObject
             var __w = new WireWriter();
             __w.WriteHandle(layer);
             __w.WritePath(path);
-            __w.WriteLong(newSpecSpecifier);
+            __w.WriteLong((long)newSpecSpecifier);
             var __r = UsdRuntime.Call("usdgen_UsdPrimDefinition_FlattenTo_12", Handle, __w.ToArray());
             var __result = __r.ReadBool();
             return __result;
@@ -113339,7 +113339,7 @@ public sealed partial class UsdPrimDefinition : UsdHandleObject
             return __result;
         }
     }
-    public UsdPrim FlattenTo(UsdPrim parent, string name, int newSpecSpecifier)
+    public UsdPrim FlattenTo(UsdPrim parent, string name, SdfSpecifier newSpecSpecifier)
     {
         lock (UsdRuntime.Gate)
         {
@@ -113347,7 +113347,7 @@ public sealed partial class UsdPrimDefinition : UsdHandleObject
             var __w = new WireWriter();
             __w.WriteHandle(parent);
             __w.WriteToken(name);
-            __w.WriteLong(newSpecSpecifier);
+            __w.WriteLong((long)newSpecSpecifier);
             var __r = UsdRuntime.Call("usdgen_UsdPrimDefinition_FlattenTo_14", Handle, __w.ToArray());
             var __result = new UsdPrim(__r.ReadHandle());
             return __result;
@@ -113365,14 +113365,14 @@ public sealed partial class UsdPrimDefinition : UsdHandleObject
             return __result;
         }
     }
-    public UsdPrim FlattenTo(UsdPrim prim, int newSpecSpecifier)
+    public UsdPrim FlattenTo(UsdPrim prim, SdfSpecifier newSpecSpecifier)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             __w.WriteHandle(prim);
-            __w.WriteLong(newSpecSpecifier);
+            __w.WriteLong((long)newSpecSpecifier);
             var __r = UsdRuntime.Call("usdgen_UsdPrimDefinition_FlattenTo_16", Handle, __w.ToArray());
             var __result = new UsdPrim(__r.ReadHandle());
             return __result;
@@ -114369,14 +114369,14 @@ public sealed partial class UsdReferences : UsdHandleObject
             return __result;
         }
     }
-    public bool AddReference(SdfReference @ref, int position)
+    public bool AddReference(SdfReference @ref, UsdListPosition position)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             __w.WriteHandle(@ref);
-            __w.WriteLong(position);
+            __w.WriteLong((long)position);
             var __r = UsdRuntime.Call("usdgen_UsdReferences_AddReference_1", Handle, __w.ToArray());
             var __result = __r.ReadBool();
             return __result;
@@ -114395,7 +114395,7 @@ public sealed partial class UsdReferences : UsdHandleObject
             return __result;
         }
     }
-    public bool AddReference(string identifier, string primPath, SdfLayerOffset layerOffset, int position)
+    public bool AddReference(string identifier, string primPath, SdfLayerOffset layerOffset, UsdListPosition position)
     {
         lock (UsdRuntime.Gate)
         {
@@ -114404,7 +114404,7 @@ public sealed partial class UsdReferences : UsdHandleObject
             __w.WriteString(identifier);
             __w.WritePath(primPath);
             __w.WriteHandle(layerOffset);
-            __w.WriteLong(position);
+            __w.WriteLong((long)position);
             var __r = UsdRuntime.Call("usdgen_UsdReferences_AddReference_3", Handle, __w.ToArray());
             var __result = __r.ReadBool();
             return __result;
@@ -114422,7 +114422,7 @@ public sealed partial class UsdReferences : UsdHandleObject
             return __result;
         }
     }
-    public bool AddReference(string identifier, SdfLayerOffset layerOffset, int position)
+    public bool AddReference(string identifier, SdfLayerOffset layerOffset, UsdListPosition position)
     {
         lock (UsdRuntime.Gate)
         {
@@ -114430,7 +114430,7 @@ public sealed partial class UsdReferences : UsdHandleObject
             var __w = new WireWriter();
             __w.WriteString(identifier);
             __w.WriteHandle(layerOffset);
-            __w.WriteLong(position);
+            __w.WriteLong((long)position);
             var __r = UsdRuntime.Call("usdgen_UsdReferences_AddReference_5", Handle, __w.ToArray());
             var __result = __r.ReadBool();
             return __result;
@@ -114448,7 +114448,7 @@ public sealed partial class UsdReferences : UsdHandleObject
             return __result;
         }
     }
-    public bool AddInternalReference(string primPath, SdfLayerOffset layerOffset, int position)
+    public bool AddInternalReference(string primPath, SdfLayerOffset layerOffset, UsdListPosition position)
     {
         lock (UsdRuntime.Gate)
         {
@@ -114456,7 +114456,7 @@ public sealed partial class UsdReferences : UsdHandleObject
             var __w = new WireWriter();
             __w.WritePath(primPath);
             __w.WriteHandle(layerOffset);
-            __w.WriteLong(position);
+            __w.WriteLong((long)position);
             var __r = UsdRuntime.Call("usdgen_UsdReferences_AddInternalReference_7", Handle, __w.ToArray());
             var __result = __r.ReadBool();
             return __result;
@@ -114535,14 +114535,14 @@ public sealed partial class UsdRelationship : UsdHandleObject
             return __result;
         }
     }
-    public bool AddTarget(string target, int position)
+    public bool AddTarget(string target, UsdListPosition position)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             __w.WritePath(target);
-            __w.WriteLong(position);
+            __w.WriteLong((long)position);
             var __r = UsdRuntime.Call("usdgen_UsdRelationship_AddTarget_2", Handle, __w.ToArray());
             var __result = __r.ReadBool();
             return __result;
@@ -115452,14 +115452,14 @@ public sealed partial class UsdResolveInfo : UsdHandleObject
             SetHandle(__r.ReadHandle());
         }
     }
-    public int GetSource()
+    public UsdResolveInfoSource GetSource()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdResolveInfo_GetSource_1", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdResolveInfoSource)__r.ReadInt();
             return __result;
         }
     }
@@ -115657,14 +115657,14 @@ public sealed partial class UsdSchemaBase : UsdHandleObject
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdSchemaBase_GetSchemaKind_7", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -115762,14 +115762,14 @@ public sealed partial class UsdSchemaRegistry : UsdHandleObject
             return __result;
         }
     }
-    public static int GetSchemaKind(string typeName)
+    public static UsdSchemaKind GetSchemaKind(string typeName)
     {
         lock (UsdRuntime.Gate)
         {
             var __w = new WireWriter();
             __w.WriteToken(typeName);
             var __r = UsdRuntime.Call("usdgen_UsdSchemaRegistry_GetSchemaKind_4", 0, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -116136,7 +116136,7 @@ public sealed partial class UsdShadeConnectableAPI : UsdHandleObject
             return __result;
         }
     }
-    public static bool ConnectToSource(UsdAttribute shadingAttr, UsdShadeConnectableAPI source, string sourceName, int sourceType, SdfValueTypeName typeName)
+    public static bool ConnectToSource(UsdAttribute shadingAttr, UsdShadeConnectableAPI source, string sourceName, UsdShadeAttributeType sourceType, SdfValueTypeName typeName)
     {
         lock (UsdRuntime.Gate)
         {
@@ -116144,7 +116144,7 @@ public sealed partial class UsdShadeConnectableAPI : UsdHandleObject
             __w.WriteHandle(shadingAttr);
             __w.WriteHandle(source);
             __w.WriteToken(sourceName);
-            __w.WriteLong(sourceType);
+            __w.WriteLong((long)sourceType);
             __w.WriteHandle(typeName);
             var __r = UsdRuntime.Call("usdgen_UsdShadeConnectableAPI_ConnectToSource_16", 0, __w.ToArray());
             var __result = __r.ReadBool();
@@ -116164,7 +116164,7 @@ public sealed partial class UsdShadeConnectableAPI : UsdHandleObject
             return __result;
         }
     }
-    public static bool ConnectToSource(UsdShadeInput input, UsdShadeConnectableAPI source, string sourceName, int sourceType, SdfValueTypeName typeName)
+    public static bool ConnectToSource(UsdShadeInput input, UsdShadeConnectableAPI source, string sourceName, UsdShadeAttributeType sourceType, SdfValueTypeName typeName)
     {
         lock (UsdRuntime.Gate)
         {
@@ -116172,7 +116172,7 @@ public sealed partial class UsdShadeConnectableAPI : UsdHandleObject
             __w.WriteHandle(input);
             __w.WriteHandle(source);
             __w.WriteToken(sourceName);
-            __w.WriteLong(sourceType);
+            __w.WriteLong((long)sourceType);
             __w.WriteHandle(typeName);
             var __r = UsdRuntime.Call("usdgen_UsdShadeConnectableAPI_ConnectToSource_18", 0, __w.ToArray());
             var __result = __r.ReadBool();
@@ -116192,7 +116192,7 @@ public sealed partial class UsdShadeConnectableAPI : UsdHandleObject
             return __result;
         }
     }
-    public static bool ConnectToSource(UsdShadeOutput output, UsdShadeConnectableAPI source, string sourceName, int sourceType, SdfValueTypeName typeName)
+    public static bool ConnectToSource(UsdShadeOutput output, UsdShadeConnectableAPI source, string sourceName, UsdShadeAttributeType sourceType, SdfValueTypeName typeName)
     {
         lock (UsdRuntime.Gate)
         {
@@ -116200,7 +116200,7 @@ public sealed partial class UsdShadeConnectableAPI : UsdHandleObject
             __w.WriteHandle(output);
             __w.WriteHandle(source);
             __w.WriteToken(sourceName);
-            __w.WriteLong(sourceType);
+            __w.WriteLong((long)sourceType);
             __w.WriteHandle(typeName);
             var __r = UsdRuntime.Call("usdgen_UsdShadeConnectableAPI_ConnectToSource_20", 0, __w.ToArray());
             var __result = __r.ReadBool();
@@ -116315,7 +116315,7 @@ public sealed partial class UsdShadeConnectableAPI : UsdHandleObject
             return __result;
         }
     }
-    public static bool GetConnectedSource(UsdAttribute shadingAttr, out UsdShadeConnectableAPI source, out string sourceName, out int sourceType)
+    public static bool GetConnectedSource(UsdAttribute shadingAttr, out UsdShadeConnectableAPI source, out string sourceName, out UsdShadeAttributeType sourceType)
     {
         lock (UsdRuntime.Gate)
         {
@@ -116325,11 +116325,11 @@ public sealed partial class UsdShadeConnectableAPI : UsdHandleObject
             var __result = __r.ReadBool();
             source = new UsdShadeConnectableAPI(__r.ReadHandle());
             sourceName = __r.ReadToken();
-            sourceType = __r.ReadInt();
+            sourceType = (UsdShadeAttributeType)__r.ReadInt();
             return __result;
         }
     }
-    public static bool GetConnectedSource(UsdShadeInput input, out UsdShadeConnectableAPI source, out string sourceName, out int sourceType)
+    public static bool GetConnectedSource(UsdShadeInput input, out UsdShadeConnectableAPI source, out string sourceName, out UsdShadeAttributeType sourceType)
     {
         lock (UsdRuntime.Gate)
         {
@@ -116339,11 +116339,11 @@ public sealed partial class UsdShadeConnectableAPI : UsdHandleObject
             var __result = __r.ReadBool();
             source = new UsdShadeConnectableAPI(__r.ReadHandle());
             sourceName = __r.ReadToken();
-            sourceType = __r.ReadInt();
+            sourceType = (UsdShadeAttributeType)__r.ReadInt();
             return __result;
         }
     }
-    public static bool GetConnectedSource(UsdShadeOutput output, out UsdShadeConnectableAPI source, out string sourceName, out int sourceType)
+    public static bool GetConnectedSource(UsdShadeOutput output, out UsdShadeConnectableAPI source, out string sourceName, out UsdShadeAttributeType sourceType)
     {
         lock (UsdRuntime.Gate)
         {
@@ -116353,7 +116353,7 @@ public sealed partial class UsdShadeConnectableAPI : UsdHandleObject
             var __result = __r.ReadBool();
             source = new UsdShadeConnectableAPI(__r.ReadHandle());
             sourceName = __r.ReadToken();
-            sourceType = __r.ReadInt();
+            sourceType = (UsdShadeAttributeType)__r.ReadInt();
             return __result;
         }
     }
@@ -116745,14 +116745,14 @@ public sealed partial class UsdShadeConnectableAPI : UsdHandleObject
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdShadeConnectableAPI_GetSchemaKind_67", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -117183,14 +117183,14 @@ public sealed partial class UsdShadeCoordSysAPI : UsdHandleObject
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdShadeCoordSysAPI_GetSchemaKind_35", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -117598,7 +117598,7 @@ public sealed partial class UsdShadeInput : UsdHandleObject
             return __result;
         }
     }
-    public bool ConnectToSource(UsdShadeConnectableAPI source, string sourceName, int sourceType, SdfValueTypeName typeName)
+    public bool ConnectToSource(UsdShadeConnectableAPI source, string sourceName, UsdShadeAttributeType sourceType, SdfValueTypeName typeName)
     {
         lock (UsdRuntime.Gate)
         {
@@ -117606,7 +117606,7 @@ public sealed partial class UsdShadeInput : UsdHandleObject
             var __w = new WireWriter();
             __w.WriteHandle(source);
             __w.WriteToken(sourceName);
-            __w.WriteLong(sourceType);
+            __w.WriteLong((long)sourceType);
             __w.WriteHandle(typeName);
             var __r = UsdRuntime.Call("usdgen_UsdShadeInput_ConnectToSource_33", Handle, __w.ToArray());
             var __result = __r.ReadBool();
@@ -117649,7 +117649,7 @@ public sealed partial class UsdShadeInput : UsdHandleObject
             return __result;
         }
     }
-    public bool GetConnectedSource(out UsdShadeConnectableAPI source, out string sourceName, out int sourceType)
+    public bool GetConnectedSource(out UsdShadeConnectableAPI source, out string sourceName, out UsdShadeAttributeType sourceType)
     {
         lock (UsdRuntime.Gate)
         {
@@ -117659,7 +117659,7 @@ public sealed partial class UsdShadeInput : UsdHandleObject
             var __result = __r.ReadBool();
             source = new UsdShadeConnectableAPI(__r.ReadHandle());
             sourceName = __r.ReadToken();
-            sourceType = __r.ReadInt();
+            sourceType = (UsdShadeAttributeType)__r.ReadInt();
             return __result;
         }
     }
@@ -117776,7 +117776,7 @@ public sealed partial class UsdShadeInput : UsdHandleObject
             return __result;
         }
     }
-    public UsdAttribute GetValueProducingAttribute(out int attrType)
+    public UsdAttribute GetValueProducingAttribute(out UsdShadeAttributeType attrType)
     {
         lock (UsdRuntime.Gate)
         {
@@ -117784,7 +117784,7 @@ public sealed partial class UsdShadeInput : UsdHandleObject
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdShadeInput_GetValueProducingAttribute_48", Handle, __w.ToArray());
             var __result = new UsdAttribute(__r.ReadHandle());
-            attrType = __r.ReadInt();
+            attrType = (UsdShadeAttributeType)__r.ReadInt();
             return __result;
         }
     }
@@ -118042,7 +118042,7 @@ public sealed partial class UsdShadeMaterial : UsdHandleObject
             return __result;
         }
     }
-    public UsdShadeShader ComputeSurfaceSource(string renderContext, out string sourceName, out int sourceType)
+    public UsdShadeShader ComputeSurfaceSource(string renderContext, out string sourceName, out UsdShadeAttributeType sourceType)
     {
         lock (UsdRuntime.Gate)
         {
@@ -118052,7 +118052,7 @@ public sealed partial class UsdShadeMaterial : UsdHandleObject
             var __r = UsdRuntime.Call("usdgen_UsdShadeMaterial_ComputeSurfaceSource_22", Handle, __w.ToArray());
             var __result = new UsdShadeShader(__r.ReadHandle());
             sourceName = __r.ReadToken();
-            sourceType = __r.ReadInt();
+            sourceType = (UsdShadeAttributeType)__r.ReadInt();
             return __result;
         }
     }
@@ -118067,7 +118067,7 @@ public sealed partial class UsdShadeMaterial : UsdHandleObject
             return __result;
         }
     }
-    public UsdShadeShader ComputeSurfaceSource(IReadOnlyList<string> contextVector, out string sourceName, out int sourceType)
+    public UsdShadeShader ComputeSurfaceSource(IReadOnlyList<string> contextVector, out string sourceName, out UsdShadeAttributeType sourceType)
     {
         lock (UsdRuntime.Gate)
         {
@@ -118077,7 +118077,7 @@ public sealed partial class UsdShadeMaterial : UsdHandleObject
             var __r = UsdRuntime.Call("usdgen_UsdShadeMaterial_ComputeSurfaceSource_24", Handle, __w.ToArray());
             var __result = new UsdShadeShader(__r.ReadHandle());
             sourceName = __r.ReadToken();
-            sourceType = __r.ReadInt();
+            sourceType = (UsdShadeAttributeType)__r.ReadInt();
             return __result;
         }
     }
@@ -118150,7 +118150,7 @@ public sealed partial class UsdShadeMaterial : UsdHandleObject
             return __result;
         }
     }
-    public UsdShadeShader ComputeDisplacementSource(string renderContext, out string sourceName, out int sourceType)
+    public UsdShadeShader ComputeDisplacementSource(string renderContext, out string sourceName, out UsdShadeAttributeType sourceType)
     {
         lock (UsdRuntime.Gate)
         {
@@ -118160,7 +118160,7 @@ public sealed partial class UsdShadeMaterial : UsdHandleObject
             var __r = UsdRuntime.Call("usdgen_UsdShadeMaterial_ComputeDisplacementSource_31", Handle, __w.ToArray());
             var __result = new UsdShadeShader(__r.ReadHandle());
             sourceName = __r.ReadToken();
-            sourceType = __r.ReadInt();
+            sourceType = (UsdShadeAttributeType)__r.ReadInt();
             return __result;
         }
     }
@@ -118175,7 +118175,7 @@ public sealed partial class UsdShadeMaterial : UsdHandleObject
             return __result;
         }
     }
-    public UsdShadeShader ComputeDisplacementSource(IReadOnlyList<string> contextVector, out string sourceName, out int sourceType)
+    public UsdShadeShader ComputeDisplacementSource(IReadOnlyList<string> contextVector, out string sourceName, out UsdShadeAttributeType sourceType)
     {
         lock (UsdRuntime.Gate)
         {
@@ -118185,7 +118185,7 @@ public sealed partial class UsdShadeMaterial : UsdHandleObject
             var __r = UsdRuntime.Call("usdgen_UsdShadeMaterial_ComputeDisplacementSource_33", Handle, __w.ToArray());
             var __result = new UsdShadeShader(__r.ReadHandle());
             sourceName = __r.ReadToken();
-            sourceType = __r.ReadInt();
+            sourceType = (UsdShadeAttributeType)__r.ReadInt();
             return __result;
         }
     }
@@ -118258,7 +118258,7 @@ public sealed partial class UsdShadeMaterial : UsdHandleObject
             return __result;
         }
     }
-    public UsdShadeShader ComputeVolumeSource(string renderContext, out string sourceName, out int sourceType)
+    public UsdShadeShader ComputeVolumeSource(string renderContext, out string sourceName, out UsdShadeAttributeType sourceType)
     {
         lock (UsdRuntime.Gate)
         {
@@ -118268,7 +118268,7 @@ public sealed partial class UsdShadeMaterial : UsdHandleObject
             var __r = UsdRuntime.Call("usdgen_UsdShadeMaterial_ComputeVolumeSource_40", Handle, __w.ToArray());
             var __result = new UsdShadeShader(__r.ReadHandle());
             sourceName = __r.ReadToken();
-            sourceType = __r.ReadInt();
+            sourceType = (UsdShadeAttributeType)__r.ReadInt();
             return __result;
         }
     }
@@ -118283,7 +118283,7 @@ public sealed partial class UsdShadeMaterial : UsdHandleObject
             return __result;
         }
     }
-    public UsdShadeShader ComputeVolumeSource(IReadOnlyList<string> contextVector, out string sourceName, out int sourceType)
+    public UsdShadeShader ComputeVolumeSource(IReadOnlyList<string> contextVector, out string sourceName, out UsdShadeAttributeType sourceType)
     {
         lock (UsdRuntime.Gate)
         {
@@ -118293,7 +118293,7 @@ public sealed partial class UsdShadeMaterial : UsdHandleObject
             var __r = UsdRuntime.Call("usdgen_UsdShadeMaterial_ComputeVolumeSource_42", Handle, __w.ToArray());
             var __result = new UsdShadeShader(__r.ReadHandle());
             sourceName = __r.ReadToken();
-            sourceType = __r.ReadInt();
+            sourceType = (UsdShadeAttributeType)__r.ReadInt();
             return __result;
         }
     }
@@ -118482,7 +118482,7 @@ public sealed partial class UsdShadeMaterial : UsdHandleObject
             return __result;
         }
     }
-    public UsdShadeShader ComputeOutputSource(string outputName, out string sourceName, out int sourceType)
+    public UsdShadeShader ComputeOutputSource(string outputName, out string sourceName, out UsdShadeAttributeType sourceType)
     {
         lock (UsdRuntime.Gate)
         {
@@ -118492,7 +118492,7 @@ public sealed partial class UsdShadeMaterial : UsdHandleObject
             var __r = UsdRuntime.Call("usdgen_UsdShadeMaterial_ComputeOutputSource_59", Handle, __w.ToArray());
             var __result = new UsdShadeShader(__r.ReadHandle());
             sourceName = __r.ReadToken();
-            sourceType = __r.ReadInt();
+            sourceType = (UsdShadeAttributeType)__r.ReadInt();
             return __result;
         }
     }
@@ -118610,14 +118610,14 @@ public sealed partial class UsdShadeMaterial : UsdHandleObject
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdShadeMaterial_GetSchemaKind_70", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -119179,14 +119179,14 @@ public sealed partial class UsdShadeMaterialBindingAPI : UsdHandleObject
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdShadeMaterialBindingAPI_GetSchemaKind_45", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -119635,14 +119635,14 @@ public sealed partial class UsdShadeNodeDefAPI : UsdHandleObject
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdShadeNodeDefAPI_GetSchemaKind_36", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -119817,7 +119817,7 @@ public sealed partial class UsdShadeNodeGraph : UsdHandleObject
             return __result;
         }
     }
-    public UsdShadeShader ComputeOutputSource(string outputName, out string sourceName, out int sourceType)
+    public UsdShadeShader ComputeOutputSource(string outputName, out string sourceName, out UsdShadeAttributeType sourceType)
     {
         lock (UsdRuntime.Gate)
         {
@@ -119827,7 +119827,7 @@ public sealed partial class UsdShadeNodeGraph : UsdHandleObject
             var __r = UsdRuntime.Call("usdgen_UsdShadeNodeGraph_ComputeOutputSource_13", Handle, __w.ToArray());
             var __result = new UsdShadeShader(__r.ReadHandle());
             sourceName = __r.ReadToken();
-            sourceType = __r.ReadInt();
+            sourceType = (UsdShadeAttributeType)__r.ReadInt();
             return __result;
         }
     }
@@ -119945,14 +119945,14 @@ public sealed partial class UsdShadeNodeGraph : UsdHandleObject
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdShadeNodeGraph_GetSchemaKind_24", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -120278,7 +120278,7 @@ public sealed partial class UsdShadeOutput : UsdHandleObject
             return __result;
         }
     }
-    public bool ConnectToSource(UsdShadeConnectableAPI source, string sourceName, int sourceType, SdfValueTypeName typeName)
+    public bool ConnectToSource(UsdShadeConnectableAPI source, string sourceName, UsdShadeAttributeType sourceType, SdfValueTypeName typeName)
     {
         lock (UsdRuntime.Gate)
         {
@@ -120286,7 +120286,7 @@ public sealed partial class UsdShadeOutput : UsdHandleObject
             var __w = new WireWriter();
             __w.WriteHandle(source);
             __w.WriteToken(sourceName);
-            __w.WriteLong(sourceType);
+            __w.WriteLong((long)sourceType);
             __w.WriteHandle(typeName);
             var __r = UsdRuntime.Call("usdgen_UsdShadeOutput_ConnectToSource_26", Handle, __w.ToArray());
             var __result = __r.ReadBool();
@@ -120329,7 +120329,7 @@ public sealed partial class UsdShadeOutput : UsdHandleObject
             return __result;
         }
     }
-    public bool GetConnectedSource(out UsdShadeConnectableAPI source, out string sourceName, out int sourceType)
+    public bool GetConnectedSource(out UsdShadeConnectableAPI source, out string sourceName, out UsdShadeAttributeType sourceType)
     {
         lock (UsdRuntime.Gate)
         {
@@ -120339,7 +120339,7 @@ public sealed partial class UsdShadeOutput : UsdHandleObject
             var __result = __r.ReadBool();
             source = new UsdShadeConnectableAPI(__r.ReadHandle());
             sourceName = __r.ReadToken();
-            sourceType = __r.ReadInt();
+            sourceType = (UsdShadeAttributeType)__r.ReadInt();
             return __result;
         }
     }
@@ -121030,14 +121030,14 @@ public sealed partial class UsdShadeShader : UsdHandleObject
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdShadeShader_GetSchemaKind_52", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -121186,35 +121186,35 @@ public sealed partial class UsdShadeUdimUtils : UsdHandleObject
 public sealed partial class UsdShadeUtils : UsdHandleObject
 {
     internal UsdShadeUtils(int handle) : base(handle) { }
-    public static string GetPrefixForAttributeType(int sourceType)
+    public static string GetPrefixForAttributeType(UsdShadeAttributeType sourceType)
     {
         lock (UsdRuntime.Gate)
         {
             var __w = new WireWriter();
-            __w.WriteLong(sourceType);
+            __w.WriteLong((long)sourceType);
             var __r = UsdRuntime.Call("usdgen_UsdShadeUtils_GetPrefixForAttributeType_0", 0, __w.ToArray());
             var __result = __r.ReadString();
             return __result;
         }
     }
-    public static int GetType(string fullName)
+    public static UsdShadeAttributeType GetType(string fullName)
     {
         lock (UsdRuntime.Gate)
         {
             var __w = new WireWriter();
             __w.WriteToken(fullName);
             var __r = UsdRuntime.Call("usdgen_UsdShadeUtils_GetType_1", 0, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdShadeAttributeType)__r.ReadInt();
             return __result;
         }
     }
-    public static string GetFullName(string baseName, int type)
+    public static string GetFullName(string baseName, UsdShadeAttributeType type)
     {
         lock (UsdRuntime.Gate)
         {
             var __w = new WireWriter();
             __w.WriteToken(baseName);
-            __w.WriteLong(type);
+            __w.WriteLong((long)type);
             var __r = UsdRuntime.Call("usdgen_UsdShadeUtils_GetFullName_2", 0, __w.ToArray());
             var __result = __r.ReadToken();
             return __result;
@@ -121914,14 +121914,14 @@ public sealed partial class UsdSkelAnimation : UsdHandleObject
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdSkelAnimation_GetSchemaKind_34", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -122571,14 +122571,14 @@ public sealed partial class UsdSkelBindingAPI : UsdHandleObject
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdSkelBindingAPI_GetSchemaKind_50", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -122902,14 +122902,14 @@ public sealed partial class UsdSkelBlendShape : UsdHandleObject
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdSkelBlendShape_GetSchemaKind_26", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -123547,26 +123547,26 @@ public sealed partial class UsdSkelRoot : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdSkelRoot_AddXformOp_17", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType, int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType, UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
-            __w.WriteLong(precision);
+            __w.WriteLong((long)opType);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdSkelRoot_AddXformOp_18", Handle, __w.ToArray());
@@ -123574,25 +123574,25 @@ public sealed partial class UsdSkelRoot : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdSkelRoot_GetXformOp_19", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdSkelRoot_GetXformOp_20", Handle, __w.ToArray());
@@ -123611,13 +123611,13 @@ public sealed partial class UsdSkelRoot : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdSkelRoot_AddTranslateXOp_22", Handle, __w.ToArray());
@@ -123636,13 +123636,13 @@ public sealed partial class UsdSkelRoot : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdSkelRoot_AddTranslateYOp_24", Handle, __w.ToArray());
@@ -123661,13 +123661,13 @@ public sealed partial class UsdSkelRoot : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdSkelRoot_AddTranslateZOp_26", Handle, __w.ToArray());
@@ -123686,13 +123686,13 @@ public sealed partial class UsdSkelRoot : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdSkelRoot_AddTranslateOp_28", Handle, __w.ToArray());
@@ -123807,13 +123807,13 @@ public sealed partial class UsdSkelRoot : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdSkelRoot_AddScaleXOp_38", Handle, __w.ToArray());
@@ -123832,13 +123832,13 @@ public sealed partial class UsdSkelRoot : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdSkelRoot_AddScaleYOp_40", Handle, __w.ToArray());
@@ -123857,13 +123857,13 @@ public sealed partial class UsdSkelRoot : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdSkelRoot_AddScaleZOp_42", Handle, __w.ToArray());
@@ -123882,13 +123882,13 @@ public sealed partial class UsdSkelRoot : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdSkelRoot_AddScaleOp_44", Handle, __w.ToArray());
@@ -124003,13 +124003,13 @@ public sealed partial class UsdSkelRoot : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdSkelRoot_AddRotateXOp_54", Handle, __w.ToArray());
@@ -124052,13 +124052,13 @@ public sealed partial class UsdSkelRoot : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdSkelRoot_AddRotateYOp_58", Handle, __w.ToArray());
@@ -124101,13 +124101,13 @@ public sealed partial class UsdSkelRoot : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdSkelRoot_AddRotateZOp_62", Handle, __w.ToArray());
@@ -124150,13 +124150,13 @@ public sealed partial class UsdSkelRoot : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXYZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXYZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdSkelRoot_AddRotateXYZOp_66", Handle, __w.ToArray());
@@ -124199,13 +124199,13 @@ public sealed partial class UsdSkelRoot : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXZYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXZYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdSkelRoot_AddRotateXZYOp_70", Handle, __w.ToArray());
@@ -124248,13 +124248,13 @@ public sealed partial class UsdSkelRoot : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYXZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYXZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdSkelRoot_AddRotateYXZOp_74", Handle, __w.ToArray());
@@ -124297,13 +124297,13 @@ public sealed partial class UsdSkelRoot : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYZXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYZXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdSkelRoot_AddRotateYZXOp_78", Handle, __w.ToArray());
@@ -124346,13 +124346,13 @@ public sealed partial class UsdSkelRoot : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZXYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZXYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdSkelRoot_AddRotateZXYOp_82", Handle, __w.ToArray());
@@ -124395,13 +124395,13 @@ public sealed partial class UsdSkelRoot : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZYXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZYXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdSkelRoot_AddRotateZYXOp_86", Handle, __w.ToArray());
@@ -124444,13 +124444,13 @@ public sealed partial class UsdSkelRoot : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddOrientOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddOrientOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdSkelRoot_AddOrientOp_90", Handle, __w.ToArray());
@@ -124493,13 +124493,13 @@ public sealed partial class UsdSkelRoot : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTransformOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTransformOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdSkelRoot_AddTransformOp_94", Handle, __w.ToArray());
@@ -125224,14 +125224,14 @@ public sealed partial class UsdSkelRoot : UsdHandleObject
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdSkelRoot_GetSchemaKind_155", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -125587,26 +125587,26 @@ public sealed partial class UsdSkelSkeleton : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdSkelSkeleton_AddXformOp_28", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType, int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType, UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
-            __w.WriteLong(precision);
+            __w.WriteLong((long)opType);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdSkelSkeleton_AddXformOp_29", Handle, __w.ToArray());
@@ -125614,25 +125614,25 @@ public sealed partial class UsdSkelSkeleton : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdSkelSkeleton_GetXformOp_30", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdSkelSkeleton_GetXformOp_31", Handle, __w.ToArray());
@@ -125651,13 +125651,13 @@ public sealed partial class UsdSkelSkeleton : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdSkelSkeleton_AddTranslateXOp_33", Handle, __w.ToArray());
@@ -125676,13 +125676,13 @@ public sealed partial class UsdSkelSkeleton : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdSkelSkeleton_AddTranslateYOp_35", Handle, __w.ToArray());
@@ -125701,13 +125701,13 @@ public sealed partial class UsdSkelSkeleton : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdSkelSkeleton_AddTranslateZOp_37", Handle, __w.ToArray());
@@ -125726,13 +125726,13 @@ public sealed partial class UsdSkelSkeleton : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdSkelSkeleton_AddTranslateOp_39", Handle, __w.ToArray());
@@ -125847,13 +125847,13 @@ public sealed partial class UsdSkelSkeleton : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdSkelSkeleton_AddScaleXOp_49", Handle, __w.ToArray());
@@ -125872,13 +125872,13 @@ public sealed partial class UsdSkelSkeleton : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdSkelSkeleton_AddScaleYOp_51", Handle, __w.ToArray());
@@ -125897,13 +125897,13 @@ public sealed partial class UsdSkelSkeleton : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdSkelSkeleton_AddScaleZOp_53", Handle, __w.ToArray());
@@ -125922,13 +125922,13 @@ public sealed partial class UsdSkelSkeleton : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdSkelSkeleton_AddScaleOp_55", Handle, __w.ToArray());
@@ -126043,13 +126043,13 @@ public sealed partial class UsdSkelSkeleton : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdSkelSkeleton_AddRotateXOp_65", Handle, __w.ToArray());
@@ -126092,13 +126092,13 @@ public sealed partial class UsdSkelSkeleton : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdSkelSkeleton_AddRotateYOp_69", Handle, __w.ToArray());
@@ -126141,13 +126141,13 @@ public sealed partial class UsdSkelSkeleton : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdSkelSkeleton_AddRotateZOp_73", Handle, __w.ToArray());
@@ -126190,13 +126190,13 @@ public sealed partial class UsdSkelSkeleton : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXYZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXYZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdSkelSkeleton_AddRotateXYZOp_77", Handle, __w.ToArray());
@@ -126239,13 +126239,13 @@ public sealed partial class UsdSkelSkeleton : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXZYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXZYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdSkelSkeleton_AddRotateXZYOp_81", Handle, __w.ToArray());
@@ -126288,13 +126288,13 @@ public sealed partial class UsdSkelSkeleton : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYXZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYXZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdSkelSkeleton_AddRotateYXZOp_85", Handle, __w.ToArray());
@@ -126337,13 +126337,13 @@ public sealed partial class UsdSkelSkeleton : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYZXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYZXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdSkelSkeleton_AddRotateYZXOp_89", Handle, __w.ToArray());
@@ -126386,13 +126386,13 @@ public sealed partial class UsdSkelSkeleton : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZXYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZXYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdSkelSkeleton_AddRotateZXYOp_93", Handle, __w.ToArray());
@@ -126435,13 +126435,13 @@ public sealed partial class UsdSkelSkeleton : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZYXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZYXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdSkelSkeleton_AddRotateZYXOp_97", Handle, __w.ToArray());
@@ -126484,13 +126484,13 @@ public sealed partial class UsdSkelSkeleton : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddOrientOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddOrientOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdSkelSkeleton_AddOrientOp_101", Handle, __w.ToArray());
@@ -126533,13 +126533,13 @@ public sealed partial class UsdSkelSkeleton : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTransformOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTransformOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdSkelSkeleton_AddTransformOp_105", Handle, __w.ToArray());
@@ -127264,14 +127264,14 @@ public sealed partial class UsdSkelSkeleton : UsdHandleObject
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdSkelSkeleton_GetSchemaKind_166", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -127896,14 +127896,14 @@ public sealed partial class UsdSpecializes : UsdHandleObject
             return __result;
         }
     }
-    public bool AddSpecialize(string primPath, int position)
+    public bool AddSpecialize(string primPath, UsdListPosition position)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             __w.WritePath(primPath);
-            __w.WriteLong(position);
+            __w.WriteLong((long)position);
             var __r = UsdRuntime.Call("usdgen_UsdSpecializes_AddSpecialize_1", Handle, __w.ToArray());
             var __result = __r.ReadBool();
             return __result;
@@ -127972,13 +127972,13 @@ public sealed partial class UsdStage : UsdHandleObject
             return __result;
         }
     }
-    public static UsdStage CreateNew(string identifier, int load)
+    public static UsdStage CreateNew(string identifier, UsdStageInitialLoadSet load)
     {
         lock (UsdRuntime.Gate)
         {
             var __w = new WireWriter();
             __w.WriteString(identifier);
-            __w.WriteLong(load);
+            __w.WriteLong((long)load);
             var __r = UsdRuntime.Call("usdgen_UsdStage_CreateNew_1", 0, __w.ToArray());
             var __result = new UsdStage(__r.ReadHandle());
             return __result;
@@ -127996,14 +127996,14 @@ public sealed partial class UsdStage : UsdHandleObject
             return __result;
         }
     }
-    public static UsdStage CreateNew(string identifier, SdfLayer sessionLayer, int load)
+    public static UsdStage CreateNew(string identifier, SdfLayer sessionLayer, UsdStageInitialLoadSet load)
     {
         lock (UsdRuntime.Gate)
         {
             var __w = new WireWriter();
             __w.WriteString(identifier);
             __w.WriteHandle(sessionLayer);
-            __w.WriteLong(load);
+            __w.WriteLong((long)load);
             var __r = UsdRuntime.Call("usdgen_UsdStage_CreateNew_3", 0, __w.ToArray());
             var __result = new UsdStage(__r.ReadHandle());
             return __result;
@@ -128019,12 +128019,12 @@ public sealed partial class UsdStage : UsdHandleObject
             return __result;
         }
     }
-    public static UsdStage CreateInMemory(int load)
+    public static UsdStage CreateInMemory(UsdStageInitialLoadSet load)
     {
         lock (UsdRuntime.Gate)
         {
             var __w = new WireWriter();
-            __w.WriteLong(load);
+            __w.WriteLong((long)load);
             var __r = UsdRuntime.Call("usdgen_UsdStage_CreateInMemory_5", 0, __w.ToArray());
             var __result = new UsdStage(__r.ReadHandle());
             return __result;
@@ -128041,13 +128041,13 @@ public sealed partial class UsdStage : UsdHandleObject
             return __result;
         }
     }
-    public static UsdStage CreateInMemory(string identifier, int load)
+    public static UsdStage CreateInMemory(string identifier, UsdStageInitialLoadSet load)
     {
         lock (UsdRuntime.Gate)
         {
             var __w = new WireWriter();
             __w.WriteString(identifier);
-            __w.WriteLong(load);
+            __w.WriteLong((long)load);
             var __r = UsdRuntime.Call("usdgen_UsdStage_CreateInMemory_7", 0, __w.ToArray());
             var __result = new UsdStage(__r.ReadHandle());
             return __result;
@@ -128065,14 +128065,14 @@ public sealed partial class UsdStage : UsdHandleObject
             return __result;
         }
     }
-    public static UsdStage CreateInMemory(string identifier, SdfLayer sessionLayer, int load)
+    public static UsdStage CreateInMemory(string identifier, SdfLayer sessionLayer, UsdStageInitialLoadSet load)
     {
         lock (UsdRuntime.Gate)
         {
             var __w = new WireWriter();
             __w.WriteString(identifier);
             __w.WriteHandle(sessionLayer);
-            __w.WriteLong(load);
+            __w.WriteLong((long)load);
             var __r = UsdRuntime.Call("usdgen_UsdStage_CreateInMemory_9", 0, __w.ToArray());
             var __result = new UsdStage(__r.ReadHandle());
             return __result;
@@ -128089,13 +128089,13 @@ public sealed partial class UsdStage : UsdHandleObject
             return __result;
         }
     }
-    public static UsdStage Open(string filePath, int load)
+    public static UsdStage Open(string filePath, UsdStageInitialLoadSet load)
     {
         lock (UsdRuntime.Gate)
         {
             var __w = new WireWriter();
             __w.WriteString(filePath);
-            __w.WriteLong(load);
+            __w.WriteLong((long)load);
             var __r = UsdRuntime.Call("usdgen_UsdStage_Open_11", 0, __w.ToArray());
             var __result = new UsdStage(__r.ReadHandle());
             return __result;
@@ -128113,14 +128113,14 @@ public sealed partial class UsdStage : UsdHandleObject
             return __result;
         }
     }
-    public static UsdStage OpenMasked(string filePath, UsdStagePopulationMask mask, int load)
+    public static UsdStage OpenMasked(string filePath, UsdStagePopulationMask mask, UsdStageInitialLoadSet load)
     {
         lock (UsdRuntime.Gate)
         {
             var __w = new WireWriter();
             __w.WriteString(filePath);
             __w.WriteHandle(mask);
-            __w.WriteLong(load);
+            __w.WriteLong((long)load);
             var __r = UsdRuntime.Call("usdgen_UsdStage_OpenMasked_13", 0, __w.ToArray());
             var __result = new UsdStage(__r.ReadHandle());
             return __result;
@@ -128137,13 +128137,13 @@ public sealed partial class UsdStage : UsdHandleObject
             return __result;
         }
     }
-    public static UsdStage Open(SdfLayer rootLayer, int load)
+    public static UsdStage Open(SdfLayer rootLayer, UsdStageInitialLoadSet load)
     {
         lock (UsdRuntime.Gate)
         {
             var __w = new WireWriter();
             __w.WriteHandle(rootLayer);
-            __w.WriteLong(load);
+            __w.WriteLong((long)load);
             var __r = UsdRuntime.Call("usdgen_UsdStage_Open_15", 0, __w.ToArray());
             var __result = new UsdStage(__r.ReadHandle());
             return __result;
@@ -128161,14 +128161,14 @@ public sealed partial class UsdStage : UsdHandleObject
             return __result;
         }
     }
-    public static UsdStage Open(SdfLayer rootLayer, SdfLayer sessionLayer, int load)
+    public static UsdStage Open(SdfLayer rootLayer, SdfLayer sessionLayer, UsdStageInitialLoadSet load)
     {
         lock (UsdRuntime.Gate)
         {
             var __w = new WireWriter();
             __w.WriteHandle(rootLayer);
             __w.WriteHandle(sessionLayer);
-            __w.WriteLong(load);
+            __w.WriteLong((long)load);
             var __r = UsdRuntime.Call("usdgen_UsdStage_Open_17", 0, __w.ToArray());
             var __result = new UsdStage(__r.ReadHandle());
             return __result;
@@ -128186,14 +128186,14 @@ public sealed partial class UsdStage : UsdHandleObject
             return __result;
         }
     }
-    public static UsdStage OpenMasked(SdfLayer rootLayer, UsdStagePopulationMask mask, int load)
+    public static UsdStage OpenMasked(SdfLayer rootLayer, UsdStagePopulationMask mask, UsdStageInitialLoadSet load)
     {
         lock (UsdRuntime.Gate)
         {
             var __w = new WireWriter();
             __w.WriteHandle(rootLayer);
             __w.WriteHandle(mask);
-            __w.WriteLong(load);
+            __w.WriteLong((long)load);
             var __r = UsdRuntime.Call("usdgen_UsdStage_OpenMasked_19", 0, __w.ToArray());
             var __result = new UsdStage(__r.ReadHandle());
             return __result;
@@ -128212,7 +128212,7 @@ public sealed partial class UsdStage : UsdHandleObject
             return __result;
         }
     }
-    public static UsdStage OpenMasked(SdfLayer rootLayer, SdfLayer sessionLayer, UsdStagePopulationMask mask, int load)
+    public static UsdStage OpenMasked(SdfLayer rootLayer, SdfLayer sessionLayer, UsdStagePopulationMask mask, UsdStageInitialLoadSet load)
     {
         lock (UsdRuntime.Gate)
         {
@@ -128220,7 +128220,7 @@ public sealed partial class UsdStage : UsdHandleObject
             __w.WriteHandle(rootLayer);
             __w.WriteHandle(sessionLayer);
             __w.WriteHandle(mask);
-            __w.WriteLong(load);
+            __w.WriteLong((long)load);
             var __r = UsdRuntime.Call("usdgen_UsdStage_OpenMasked_21", 0, __w.ToArray());
             var __result = new UsdStage(__r.ReadHandle());
             return __result;
@@ -128298,14 +128298,14 @@ public sealed partial class UsdStage : UsdHandleObject
             return __result;
         }
     }
-    public UsdPrim Load(string path, int policy)
+    public UsdPrim Load(string path, UsdLoadPolicy policy)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             __w.WritePath(path);
-            __w.WriteLong(policy);
+            __w.WriteLong((long)policy);
             var __r = UsdRuntime.Call("usdgen_UsdStage_Load_29", Handle, __w.ToArray());
             var __result = new UsdPrim(__r.ReadHandle());
             return __result;
@@ -128344,7 +128344,7 @@ public sealed partial class UsdStage : UsdHandleObject
             __r.ReadNone();
         }
     }
-    public void LoadAndUnload(IReadOnlyList<string> loadSet, IReadOnlyList<string> unloadSet, int policy)
+    public void LoadAndUnload(IReadOnlyList<string> loadSet, IReadOnlyList<string> unloadSet, UsdLoadPolicy policy)
     {
         lock (UsdRuntime.Gate)
         {
@@ -128352,7 +128352,7 @@ public sealed partial class UsdStage : UsdHandleObject
             var __w = new WireWriter();
             __w.WriteList(loadSet, __e0 => __w.WritePath(__e0));
             __w.WriteList(unloadSet, __e0 => __w.WritePath(__e0));
-            __w.WriteLong(policy);
+            __w.WriteLong((long)policy);
             var __r = UsdRuntime.Call("usdgen_UsdStage_LoadAndUnload_33", Handle, __w.ToArray());
             __r.ReadNone();
         }
@@ -129169,25 +129169,25 @@ public sealed partial class UsdStage : UsdHandleObject
             __r.ReadNone();
         }
     }
-    public void SetInterpolationType(int interpolationType)
+    public void SetInterpolationType(UsdInterpolationType interpolationType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(interpolationType);
+            __w.WriteLong((long)interpolationType);
             var __r = UsdRuntime.Call("usdgen_UsdStage_SetInterpolationType_104", Handle, __w.ToArray());
             __r.ReadNone();
         }
     }
-    public int GetInterpolationType()
+    public UsdInterpolationType GetInterpolationType()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdStage_GetInterpolationType_105", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdInterpolationType)__r.ReadInt();
             return __result;
         }
     }
@@ -129504,7 +129504,7 @@ public sealed partial class UsdStageLoadRules : UsdHandleObject
             __r.ReadNone();
         }
     }
-    public void LoadAndUnload(IReadOnlyList<string> loadSet, IReadOnlyList<string> unloadSet, int policy)
+    public void LoadAndUnload(IReadOnlyList<string> loadSet, IReadOnlyList<string> unloadSet, UsdLoadPolicy policy)
     {
         lock (UsdRuntime.Gate)
         {
@@ -129512,19 +129512,19 @@ public sealed partial class UsdStageLoadRules : UsdHandleObject
             var __w = new WireWriter();
             __w.WriteList(loadSet, __e0 => __w.WritePath(__e0));
             __w.WriteList(unloadSet, __e0 => __w.WritePath(__e0));
-            __w.WriteLong(policy);
+            __w.WriteLong((long)policy);
             var __r = UsdRuntime.Call("usdgen_UsdStageLoadRules_LoadAndUnload_6", Handle, __w.ToArray());
             __r.ReadNone();
         }
     }
-    public void AddRule(string path, int rule)
+    public void AddRule(string path, UsdStageLoadRulesRule rule)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             __w.WritePath(path);
-            __w.WriteLong(rule);
+            __w.WriteLong((long)rule);
             var __r = UsdRuntime.Call("usdgen_UsdStageLoadRules_AddRule_7", Handle, __w.ToArray());
             __r.ReadNone();
         }
@@ -129575,7 +129575,7 @@ public sealed partial class UsdStageLoadRules : UsdHandleObject
             return __result;
         }
     }
-    public int GetEffectiveRuleForPath(string path)
+    public UsdStageLoadRulesRule GetEffectiveRuleForPath(string path)
     {
         lock (UsdRuntime.Gate)
         {
@@ -129583,7 +129583,7 @@ public sealed partial class UsdStageLoadRules : UsdHandleObject
             var __w = new WireWriter();
             __w.WritePath(path);
             var __r = UsdRuntime.Call("usdgen_UsdStageLoadRules_GetEffectiveRuleForPath_12", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdStageLoadRulesRule)__r.ReadInt();
             return __result;
         }
     }
@@ -129924,14 +129924,14 @@ public sealed partial class UsdTyped : UsdHandleObject
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdTyped_GetSchemaKind_11", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -130326,14 +130326,14 @@ public sealed partial class UsdUIAccessibilityAPI : UsdHandleObject
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdUIAccessibilityAPI_GetSchemaKind_32", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -130737,14 +130737,14 @@ public sealed partial class UsdUIBackdrop : UsdHandleObject
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdUIBackdrop_GetSchemaKind_15", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -131172,14 +131172,14 @@ public sealed partial class UsdUINodeGraphNodeAPI : UsdHandleObject
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdUINodeGraphNodeAPI_GetSchemaKind_35", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -131842,14 +131842,14 @@ public sealed partial class UsdUISceneGraphPrimAPI : UsdHandleObject
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdUISceneGraphPrimAPI_GetSchemaKind_20", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -131893,14 +131893,14 @@ public sealed partial class UsdVariantSet : UsdHandleObject
             return __result;
         }
     }
-    public bool AddVariant(string variantName, int position)
+    public bool AddVariant(string variantName, UsdListPosition position)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             __w.WriteString(variantName);
-            __w.WriteLong(position);
+            __w.WriteLong((long)position);
             var __r = UsdRuntime.Call("usdgen_UsdVariantSet_AddVariant_1", Handle, __w.ToArray());
             var __result = __r.ReadBool();
             return __result;
@@ -132095,14 +132095,14 @@ public sealed partial class UsdVariantSets : UsdHandleObject
             return __result;
         }
     }
-    public UsdVariantSet AddVariantSet(string variantSetName, int position)
+    public UsdVariantSet AddVariantSet(string variantSetName, UsdListPosition position)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             __w.WriteString(variantSetName);
-            __w.WriteLong(position);
+            __w.WriteLong((long)position);
             var __r = UsdRuntime.Call("usdgen_UsdVariantSets_AddVariantSet_1", Handle, __w.ToArray());
             var __result = new UsdVariantSet(__r.ReadHandle());
             return __result;
@@ -132516,26 +132516,26 @@ public sealed partial class UsdVolField3DAsset : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdVolField3DAsset_AddXformOp_28", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType, int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType, UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
-            __w.WriteLong(precision);
+            __w.WriteLong((long)opType);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolField3DAsset_AddXformOp_29", Handle, __w.ToArray());
@@ -132543,25 +132543,25 @@ public sealed partial class UsdVolField3DAsset : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdVolField3DAsset_GetXformOp_30", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolField3DAsset_GetXformOp_31", Handle, __w.ToArray());
@@ -132580,13 +132580,13 @@ public sealed partial class UsdVolField3DAsset : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolField3DAsset_AddTranslateXOp_33", Handle, __w.ToArray());
@@ -132605,13 +132605,13 @@ public sealed partial class UsdVolField3DAsset : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolField3DAsset_AddTranslateYOp_35", Handle, __w.ToArray());
@@ -132630,13 +132630,13 @@ public sealed partial class UsdVolField3DAsset : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolField3DAsset_AddTranslateZOp_37", Handle, __w.ToArray());
@@ -132655,13 +132655,13 @@ public sealed partial class UsdVolField3DAsset : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolField3DAsset_AddTranslateOp_39", Handle, __w.ToArray());
@@ -132776,13 +132776,13 @@ public sealed partial class UsdVolField3DAsset : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolField3DAsset_AddScaleXOp_49", Handle, __w.ToArray());
@@ -132801,13 +132801,13 @@ public sealed partial class UsdVolField3DAsset : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolField3DAsset_AddScaleYOp_51", Handle, __w.ToArray());
@@ -132826,13 +132826,13 @@ public sealed partial class UsdVolField3DAsset : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolField3DAsset_AddScaleZOp_53", Handle, __w.ToArray());
@@ -132851,13 +132851,13 @@ public sealed partial class UsdVolField3DAsset : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolField3DAsset_AddScaleOp_55", Handle, __w.ToArray());
@@ -132972,13 +132972,13 @@ public sealed partial class UsdVolField3DAsset : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolField3DAsset_AddRotateXOp_65", Handle, __w.ToArray());
@@ -133021,13 +133021,13 @@ public sealed partial class UsdVolField3DAsset : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolField3DAsset_AddRotateYOp_69", Handle, __w.ToArray());
@@ -133070,13 +133070,13 @@ public sealed partial class UsdVolField3DAsset : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolField3DAsset_AddRotateZOp_73", Handle, __w.ToArray());
@@ -133119,13 +133119,13 @@ public sealed partial class UsdVolField3DAsset : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXYZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXYZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolField3DAsset_AddRotateXYZOp_77", Handle, __w.ToArray());
@@ -133168,13 +133168,13 @@ public sealed partial class UsdVolField3DAsset : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXZYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXZYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolField3DAsset_AddRotateXZYOp_81", Handle, __w.ToArray());
@@ -133217,13 +133217,13 @@ public sealed partial class UsdVolField3DAsset : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYXZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYXZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolField3DAsset_AddRotateYXZOp_85", Handle, __w.ToArray());
@@ -133266,13 +133266,13 @@ public sealed partial class UsdVolField3DAsset : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYZXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYZXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolField3DAsset_AddRotateYZXOp_89", Handle, __w.ToArray());
@@ -133315,13 +133315,13 @@ public sealed partial class UsdVolField3DAsset : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZXYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZXYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolField3DAsset_AddRotateZXYOp_93", Handle, __w.ToArray());
@@ -133364,13 +133364,13 @@ public sealed partial class UsdVolField3DAsset : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZYXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZYXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolField3DAsset_AddRotateZYXOp_97", Handle, __w.ToArray());
@@ -133413,13 +133413,13 @@ public sealed partial class UsdVolField3DAsset : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddOrientOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddOrientOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolField3DAsset_AddOrientOp_101", Handle, __w.ToArray());
@@ -133462,13 +133462,13 @@ public sealed partial class UsdVolField3DAsset : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTransformOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTransformOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolField3DAsset_AddTransformOp_105", Handle, __w.ToArray());
@@ -134193,14 +134193,14 @@ public sealed partial class UsdVolField3DAsset : UsdHandleObject
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdVolField3DAsset_GetSchemaKind_166", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -134504,26 +134504,26 @@ public sealed partial class UsdVolFieldAsset : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdVolFieldAsset_AddXformOp_24", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType, int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType, UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
-            __w.WriteLong(precision);
+            __w.WriteLong((long)opType);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolFieldAsset_AddXformOp_25", Handle, __w.ToArray());
@@ -134531,25 +134531,25 @@ public sealed partial class UsdVolFieldAsset : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdVolFieldAsset_GetXformOp_26", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolFieldAsset_GetXformOp_27", Handle, __w.ToArray());
@@ -134568,13 +134568,13 @@ public sealed partial class UsdVolFieldAsset : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolFieldAsset_AddTranslateXOp_29", Handle, __w.ToArray());
@@ -134593,13 +134593,13 @@ public sealed partial class UsdVolFieldAsset : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolFieldAsset_AddTranslateYOp_31", Handle, __w.ToArray());
@@ -134618,13 +134618,13 @@ public sealed partial class UsdVolFieldAsset : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolFieldAsset_AddTranslateZOp_33", Handle, __w.ToArray());
@@ -134643,13 +134643,13 @@ public sealed partial class UsdVolFieldAsset : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolFieldAsset_AddTranslateOp_35", Handle, __w.ToArray());
@@ -134764,13 +134764,13 @@ public sealed partial class UsdVolFieldAsset : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolFieldAsset_AddScaleXOp_45", Handle, __w.ToArray());
@@ -134789,13 +134789,13 @@ public sealed partial class UsdVolFieldAsset : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolFieldAsset_AddScaleYOp_47", Handle, __w.ToArray());
@@ -134814,13 +134814,13 @@ public sealed partial class UsdVolFieldAsset : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolFieldAsset_AddScaleZOp_49", Handle, __w.ToArray());
@@ -134839,13 +134839,13 @@ public sealed partial class UsdVolFieldAsset : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolFieldAsset_AddScaleOp_51", Handle, __w.ToArray());
@@ -134960,13 +134960,13 @@ public sealed partial class UsdVolFieldAsset : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolFieldAsset_AddRotateXOp_61", Handle, __w.ToArray());
@@ -135009,13 +135009,13 @@ public sealed partial class UsdVolFieldAsset : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolFieldAsset_AddRotateYOp_65", Handle, __w.ToArray());
@@ -135058,13 +135058,13 @@ public sealed partial class UsdVolFieldAsset : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolFieldAsset_AddRotateZOp_69", Handle, __w.ToArray());
@@ -135107,13 +135107,13 @@ public sealed partial class UsdVolFieldAsset : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXYZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXYZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolFieldAsset_AddRotateXYZOp_73", Handle, __w.ToArray());
@@ -135156,13 +135156,13 @@ public sealed partial class UsdVolFieldAsset : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXZYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXZYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolFieldAsset_AddRotateXZYOp_77", Handle, __w.ToArray());
@@ -135205,13 +135205,13 @@ public sealed partial class UsdVolFieldAsset : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYXZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYXZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolFieldAsset_AddRotateYXZOp_81", Handle, __w.ToArray());
@@ -135254,13 +135254,13 @@ public sealed partial class UsdVolFieldAsset : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYZXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYZXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolFieldAsset_AddRotateYZXOp_85", Handle, __w.ToArray());
@@ -135303,13 +135303,13 @@ public sealed partial class UsdVolFieldAsset : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZXYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZXYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolFieldAsset_AddRotateZXYOp_89", Handle, __w.ToArray());
@@ -135352,13 +135352,13 @@ public sealed partial class UsdVolFieldAsset : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZYXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZYXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolFieldAsset_AddRotateZYXOp_93", Handle, __w.ToArray());
@@ -135401,13 +135401,13 @@ public sealed partial class UsdVolFieldAsset : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddOrientOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddOrientOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolFieldAsset_AddOrientOp_97", Handle, __w.ToArray());
@@ -135450,13 +135450,13 @@ public sealed partial class UsdVolFieldAsset : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTransformOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTransformOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolFieldAsset_AddTransformOp_101", Handle, __w.ToArray());
@@ -136181,14 +136181,14 @@ public sealed partial class UsdVolFieldAsset : UsdHandleObject
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdVolFieldAsset_GetSchemaKind_162", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -136317,26 +136317,26 @@ public sealed partial class UsdVolFieldBase : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdVolFieldBase_AddXformOp_9", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType, int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType, UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
-            __w.WriteLong(precision);
+            __w.WriteLong((long)opType);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolFieldBase_AddXformOp_10", Handle, __w.ToArray());
@@ -136344,25 +136344,25 @@ public sealed partial class UsdVolFieldBase : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdVolFieldBase_GetXformOp_11", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolFieldBase_GetXformOp_12", Handle, __w.ToArray());
@@ -136381,13 +136381,13 @@ public sealed partial class UsdVolFieldBase : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolFieldBase_AddTranslateXOp_14", Handle, __w.ToArray());
@@ -136406,13 +136406,13 @@ public sealed partial class UsdVolFieldBase : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolFieldBase_AddTranslateYOp_16", Handle, __w.ToArray());
@@ -136431,13 +136431,13 @@ public sealed partial class UsdVolFieldBase : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolFieldBase_AddTranslateZOp_18", Handle, __w.ToArray());
@@ -136456,13 +136456,13 @@ public sealed partial class UsdVolFieldBase : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolFieldBase_AddTranslateOp_20", Handle, __w.ToArray());
@@ -136577,13 +136577,13 @@ public sealed partial class UsdVolFieldBase : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolFieldBase_AddScaleXOp_30", Handle, __w.ToArray());
@@ -136602,13 +136602,13 @@ public sealed partial class UsdVolFieldBase : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolFieldBase_AddScaleYOp_32", Handle, __w.ToArray());
@@ -136627,13 +136627,13 @@ public sealed partial class UsdVolFieldBase : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolFieldBase_AddScaleZOp_34", Handle, __w.ToArray());
@@ -136652,13 +136652,13 @@ public sealed partial class UsdVolFieldBase : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolFieldBase_AddScaleOp_36", Handle, __w.ToArray());
@@ -136773,13 +136773,13 @@ public sealed partial class UsdVolFieldBase : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolFieldBase_AddRotateXOp_46", Handle, __w.ToArray());
@@ -136822,13 +136822,13 @@ public sealed partial class UsdVolFieldBase : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolFieldBase_AddRotateYOp_50", Handle, __w.ToArray());
@@ -136871,13 +136871,13 @@ public sealed partial class UsdVolFieldBase : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolFieldBase_AddRotateZOp_54", Handle, __w.ToArray());
@@ -136920,13 +136920,13 @@ public sealed partial class UsdVolFieldBase : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXYZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXYZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolFieldBase_AddRotateXYZOp_58", Handle, __w.ToArray());
@@ -136969,13 +136969,13 @@ public sealed partial class UsdVolFieldBase : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXZYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXZYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolFieldBase_AddRotateXZYOp_62", Handle, __w.ToArray());
@@ -137018,13 +137018,13 @@ public sealed partial class UsdVolFieldBase : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYXZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYXZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolFieldBase_AddRotateYXZOp_66", Handle, __w.ToArray());
@@ -137067,13 +137067,13 @@ public sealed partial class UsdVolFieldBase : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYZXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYZXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolFieldBase_AddRotateYZXOp_70", Handle, __w.ToArray());
@@ -137116,13 +137116,13 @@ public sealed partial class UsdVolFieldBase : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZXYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZXYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolFieldBase_AddRotateZXYOp_74", Handle, __w.ToArray());
@@ -137165,13 +137165,13 @@ public sealed partial class UsdVolFieldBase : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZYXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZYXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolFieldBase_AddRotateZYXOp_78", Handle, __w.ToArray());
@@ -137214,13 +137214,13 @@ public sealed partial class UsdVolFieldBase : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddOrientOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddOrientOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolFieldBase_AddOrientOp_82", Handle, __w.ToArray());
@@ -137263,13 +137263,13 @@ public sealed partial class UsdVolFieldBase : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTransformOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTransformOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolFieldBase_AddTransformOp_86", Handle, __w.ToArray());
@@ -137994,14 +137994,14 @@ public sealed partial class UsdVolFieldBase : UsdHandleObject
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdVolFieldBase_GetSchemaKind_147", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -138352,26 +138352,26 @@ public sealed partial class UsdVolOpenVDBAsset : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdVolOpenVDBAsset_AddXformOp_28", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType, int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType, UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
-            __w.WriteLong(precision);
+            __w.WriteLong((long)opType);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolOpenVDBAsset_AddXformOp_29", Handle, __w.ToArray());
@@ -138379,25 +138379,25 @@ public sealed partial class UsdVolOpenVDBAsset : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdVolOpenVDBAsset_GetXformOp_30", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolOpenVDBAsset_GetXformOp_31", Handle, __w.ToArray());
@@ -138416,13 +138416,13 @@ public sealed partial class UsdVolOpenVDBAsset : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolOpenVDBAsset_AddTranslateXOp_33", Handle, __w.ToArray());
@@ -138441,13 +138441,13 @@ public sealed partial class UsdVolOpenVDBAsset : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolOpenVDBAsset_AddTranslateYOp_35", Handle, __w.ToArray());
@@ -138466,13 +138466,13 @@ public sealed partial class UsdVolOpenVDBAsset : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolOpenVDBAsset_AddTranslateZOp_37", Handle, __w.ToArray());
@@ -138491,13 +138491,13 @@ public sealed partial class UsdVolOpenVDBAsset : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolOpenVDBAsset_AddTranslateOp_39", Handle, __w.ToArray());
@@ -138612,13 +138612,13 @@ public sealed partial class UsdVolOpenVDBAsset : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolOpenVDBAsset_AddScaleXOp_49", Handle, __w.ToArray());
@@ -138637,13 +138637,13 @@ public sealed partial class UsdVolOpenVDBAsset : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolOpenVDBAsset_AddScaleYOp_51", Handle, __w.ToArray());
@@ -138662,13 +138662,13 @@ public sealed partial class UsdVolOpenVDBAsset : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolOpenVDBAsset_AddScaleZOp_53", Handle, __w.ToArray());
@@ -138687,13 +138687,13 @@ public sealed partial class UsdVolOpenVDBAsset : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolOpenVDBAsset_AddScaleOp_55", Handle, __w.ToArray());
@@ -138808,13 +138808,13 @@ public sealed partial class UsdVolOpenVDBAsset : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolOpenVDBAsset_AddRotateXOp_65", Handle, __w.ToArray());
@@ -138857,13 +138857,13 @@ public sealed partial class UsdVolOpenVDBAsset : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolOpenVDBAsset_AddRotateYOp_69", Handle, __w.ToArray());
@@ -138906,13 +138906,13 @@ public sealed partial class UsdVolOpenVDBAsset : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolOpenVDBAsset_AddRotateZOp_73", Handle, __w.ToArray());
@@ -138955,13 +138955,13 @@ public sealed partial class UsdVolOpenVDBAsset : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXYZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXYZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolOpenVDBAsset_AddRotateXYZOp_77", Handle, __w.ToArray());
@@ -139004,13 +139004,13 @@ public sealed partial class UsdVolOpenVDBAsset : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXZYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXZYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolOpenVDBAsset_AddRotateXZYOp_81", Handle, __w.ToArray());
@@ -139053,13 +139053,13 @@ public sealed partial class UsdVolOpenVDBAsset : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYXZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYXZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolOpenVDBAsset_AddRotateYXZOp_85", Handle, __w.ToArray());
@@ -139102,13 +139102,13 @@ public sealed partial class UsdVolOpenVDBAsset : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYZXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYZXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolOpenVDBAsset_AddRotateYZXOp_89", Handle, __w.ToArray());
@@ -139151,13 +139151,13 @@ public sealed partial class UsdVolOpenVDBAsset : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZXYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZXYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolOpenVDBAsset_AddRotateZXYOp_93", Handle, __w.ToArray());
@@ -139200,13 +139200,13 @@ public sealed partial class UsdVolOpenVDBAsset : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZYXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZYXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolOpenVDBAsset_AddRotateZYXOp_97", Handle, __w.ToArray());
@@ -139249,13 +139249,13 @@ public sealed partial class UsdVolOpenVDBAsset : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddOrientOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddOrientOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolOpenVDBAsset_AddOrientOp_101", Handle, __w.ToArray());
@@ -139298,13 +139298,13 @@ public sealed partial class UsdVolOpenVDBAsset : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTransformOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTransformOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolOpenVDBAsset_AddTransformOp_105", Handle, __w.ToArray());
@@ -140029,14 +140029,14 @@ public sealed partial class UsdVolOpenVDBAsset : UsdHandleObject
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdVolOpenVDBAsset_GetSchemaKind_166", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -140462,26 +140462,26 @@ public sealed partial class UsdVolParticleField : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdVolParticleField_AddXformOp_34", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType, int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType, UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
-            __w.WriteLong(precision);
+            __w.WriteLong((long)opType);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolParticleField_AddXformOp_35", Handle, __w.ToArray());
@@ -140489,25 +140489,25 @@ public sealed partial class UsdVolParticleField : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdVolParticleField_GetXformOp_36", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolParticleField_GetXformOp_37", Handle, __w.ToArray());
@@ -140526,13 +140526,13 @@ public sealed partial class UsdVolParticleField : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolParticleField_AddTranslateXOp_39", Handle, __w.ToArray());
@@ -140551,13 +140551,13 @@ public sealed partial class UsdVolParticleField : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolParticleField_AddTranslateYOp_41", Handle, __w.ToArray());
@@ -140576,13 +140576,13 @@ public sealed partial class UsdVolParticleField : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolParticleField_AddTranslateZOp_43", Handle, __w.ToArray());
@@ -140601,13 +140601,13 @@ public sealed partial class UsdVolParticleField : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolParticleField_AddTranslateOp_45", Handle, __w.ToArray());
@@ -140722,13 +140722,13 @@ public sealed partial class UsdVolParticleField : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolParticleField_AddScaleXOp_55", Handle, __w.ToArray());
@@ -140747,13 +140747,13 @@ public sealed partial class UsdVolParticleField : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolParticleField_AddScaleYOp_57", Handle, __w.ToArray());
@@ -140772,13 +140772,13 @@ public sealed partial class UsdVolParticleField : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolParticleField_AddScaleZOp_59", Handle, __w.ToArray());
@@ -140797,13 +140797,13 @@ public sealed partial class UsdVolParticleField : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolParticleField_AddScaleOp_61", Handle, __w.ToArray());
@@ -140918,13 +140918,13 @@ public sealed partial class UsdVolParticleField : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolParticleField_AddRotateXOp_71", Handle, __w.ToArray());
@@ -140967,13 +140967,13 @@ public sealed partial class UsdVolParticleField : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolParticleField_AddRotateYOp_75", Handle, __w.ToArray());
@@ -141016,13 +141016,13 @@ public sealed partial class UsdVolParticleField : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolParticleField_AddRotateZOp_79", Handle, __w.ToArray());
@@ -141065,13 +141065,13 @@ public sealed partial class UsdVolParticleField : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXYZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXYZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolParticleField_AddRotateXYZOp_83", Handle, __w.ToArray());
@@ -141114,13 +141114,13 @@ public sealed partial class UsdVolParticleField : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXZYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXZYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolParticleField_AddRotateXZYOp_87", Handle, __w.ToArray());
@@ -141163,13 +141163,13 @@ public sealed partial class UsdVolParticleField : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYXZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYXZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolParticleField_AddRotateYXZOp_91", Handle, __w.ToArray());
@@ -141212,13 +141212,13 @@ public sealed partial class UsdVolParticleField : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYZXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYZXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolParticleField_AddRotateYZXOp_95", Handle, __w.ToArray());
@@ -141261,13 +141261,13 @@ public sealed partial class UsdVolParticleField : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZXYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZXYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolParticleField_AddRotateZXYOp_99", Handle, __w.ToArray());
@@ -141310,13 +141310,13 @@ public sealed partial class UsdVolParticleField : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZYXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZYXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolParticleField_AddRotateZYXOp_103", Handle, __w.ToArray());
@@ -141359,13 +141359,13 @@ public sealed partial class UsdVolParticleField : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddOrientOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddOrientOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolParticleField_AddOrientOp_107", Handle, __w.ToArray());
@@ -141408,13 +141408,13 @@ public sealed partial class UsdVolParticleField : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTransformOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTransformOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolParticleField_AddTransformOp_111", Handle, __w.ToArray());
@@ -142139,14 +142139,14 @@ public sealed partial class UsdVolParticleField : UsdHandleObject
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdVolParticleField_GetSchemaKind_172", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -143268,26 +143268,26 @@ public sealed partial class UsdVolParticleField3DGaussianSplat : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdVolParticleField3DGaussianSplat_AddXformOp_94", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType, int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType, UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
-            __w.WriteLong(precision);
+            __w.WriteLong((long)opType);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolParticleField3DGaussianSplat_AddXformOp_95", Handle, __w.ToArray());
@@ -143295,25 +143295,25 @@ public sealed partial class UsdVolParticleField3DGaussianSplat : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdVolParticleField3DGaussianSplat_GetXformOp_96", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolParticleField3DGaussianSplat_GetXformOp_97", Handle, __w.ToArray());
@@ -143332,13 +143332,13 @@ public sealed partial class UsdVolParticleField3DGaussianSplat : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolParticleField3DGaussianSplat_AddTranslateXOp_99", Handle, __w.ToArray());
@@ -143357,13 +143357,13 @@ public sealed partial class UsdVolParticleField3DGaussianSplat : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolParticleField3DGaussianSplat_AddTranslateYOp_101", Handle, __w.ToArray());
@@ -143382,13 +143382,13 @@ public sealed partial class UsdVolParticleField3DGaussianSplat : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolParticleField3DGaussianSplat_AddTranslateZOp_103", Handle, __w.ToArray());
@@ -143407,13 +143407,13 @@ public sealed partial class UsdVolParticleField3DGaussianSplat : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolParticleField3DGaussianSplat_AddTranslateOp_105", Handle, __w.ToArray());
@@ -143528,13 +143528,13 @@ public sealed partial class UsdVolParticleField3DGaussianSplat : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolParticleField3DGaussianSplat_AddScaleXOp_115", Handle, __w.ToArray());
@@ -143553,13 +143553,13 @@ public sealed partial class UsdVolParticleField3DGaussianSplat : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolParticleField3DGaussianSplat_AddScaleYOp_117", Handle, __w.ToArray());
@@ -143578,13 +143578,13 @@ public sealed partial class UsdVolParticleField3DGaussianSplat : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolParticleField3DGaussianSplat_AddScaleZOp_119", Handle, __w.ToArray());
@@ -143603,13 +143603,13 @@ public sealed partial class UsdVolParticleField3DGaussianSplat : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolParticleField3DGaussianSplat_AddScaleOp_121", Handle, __w.ToArray());
@@ -143724,13 +143724,13 @@ public sealed partial class UsdVolParticleField3DGaussianSplat : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolParticleField3DGaussianSplat_AddRotateXOp_131", Handle, __w.ToArray());
@@ -143773,13 +143773,13 @@ public sealed partial class UsdVolParticleField3DGaussianSplat : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolParticleField3DGaussianSplat_AddRotateYOp_135", Handle, __w.ToArray());
@@ -143822,13 +143822,13 @@ public sealed partial class UsdVolParticleField3DGaussianSplat : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolParticleField3DGaussianSplat_AddRotateZOp_139", Handle, __w.ToArray());
@@ -143871,13 +143871,13 @@ public sealed partial class UsdVolParticleField3DGaussianSplat : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXYZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXYZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolParticleField3DGaussianSplat_AddRotateXYZOp_143", Handle, __w.ToArray());
@@ -143920,13 +143920,13 @@ public sealed partial class UsdVolParticleField3DGaussianSplat : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXZYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXZYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolParticleField3DGaussianSplat_AddRotateXZYOp_147", Handle, __w.ToArray());
@@ -143969,13 +143969,13 @@ public sealed partial class UsdVolParticleField3DGaussianSplat : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYXZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYXZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolParticleField3DGaussianSplat_AddRotateYXZOp_151", Handle, __w.ToArray());
@@ -144018,13 +144018,13 @@ public sealed partial class UsdVolParticleField3DGaussianSplat : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYZXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYZXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolParticleField3DGaussianSplat_AddRotateYZXOp_155", Handle, __w.ToArray());
@@ -144067,13 +144067,13 @@ public sealed partial class UsdVolParticleField3DGaussianSplat : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZXYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZXYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolParticleField3DGaussianSplat_AddRotateZXYOp_159", Handle, __w.ToArray());
@@ -144116,13 +144116,13 @@ public sealed partial class UsdVolParticleField3DGaussianSplat : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZYXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZYXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolParticleField3DGaussianSplat_AddRotateZYXOp_163", Handle, __w.ToArray());
@@ -144165,13 +144165,13 @@ public sealed partial class UsdVolParticleField3DGaussianSplat : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddOrientOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddOrientOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolParticleField3DGaussianSplat_AddOrientOp_167", Handle, __w.ToArray());
@@ -144214,13 +144214,13 @@ public sealed partial class UsdVolParticleField3DGaussianSplat : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTransformOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTransformOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolParticleField3DGaussianSplat_AddTransformOp_171", Handle, __w.ToArray());
@@ -144945,14 +144945,14 @@ public sealed partial class UsdVolParticleField3DGaussianSplat : UsdHandleObject
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdVolParticleField3DGaussianSplat_GetSchemaKind_232", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -145135,14 +145135,14 @@ public sealed partial class UsdVolParticleFieldKernelBaseAPI : UsdHandleObject
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdVolParticleFieldKernelBaseAPI_GetSchemaKind_14", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -145336,14 +145336,14 @@ public sealed partial class UsdVolParticleFieldKernelConstantSurfletAPI : UsdHan
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdVolParticleFieldKernelConstantSurfletAPI_GetSchemaKind_15", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -145537,14 +145537,14 @@ public sealed partial class UsdVolParticleFieldKernelGaussianEllipsoidAPI : UsdH
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdVolParticleFieldKernelGaussianEllipsoidAPI_GetSchemaKind_15", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -145738,14 +145738,14 @@ public sealed partial class UsdVolParticleFieldKernelGaussianSurfletAPI : UsdHan
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdVolParticleFieldKernelGaussianSurfletAPI_GetSchemaKind_15", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -145998,14 +145998,14 @@ public sealed partial class UsdVolParticleFieldOpacityAttributeAPI : UsdHandleOb
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdVolParticleFieldOpacityAttributeAPI_GetSchemaKind_20", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -146258,14 +146258,14 @@ public sealed partial class UsdVolParticleFieldOrientationAttributeAPI : UsdHand
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdVolParticleFieldOrientationAttributeAPI_GetSchemaKind_20", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -146529,14 +146529,14 @@ public sealed partial class UsdVolParticleFieldPositionAttributeAPI : UsdHandleO
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdVolParticleFieldPositionAttributeAPI_GetSchemaKind_21", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -146719,14 +146719,14 @@ public sealed partial class UsdVolParticleFieldPositionBaseAPI : UsdHandleObject
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdVolParticleFieldPositionBaseAPI_GetSchemaKind_14", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -146909,14 +146909,14 @@ public sealed partial class UsdVolParticleFieldRadianceBaseAPI : UsdHandleObject
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdVolParticleFieldRadianceBaseAPI_GetSchemaKind_14", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -147169,14 +147169,14 @@ public sealed partial class UsdVolParticleFieldScaleAttributeAPI : UsdHandleObje
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdVolParticleFieldScaleAttributeAPI_GetSchemaKind_20", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -147475,14 +147475,14 @@ public sealed partial class UsdVolParticleFieldSphericalHarmonicsAttributeAPI : 
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdVolParticleFieldSphericalHarmonicsAttributeAPI_GetSchemaKind_24", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -147968,26 +147968,26 @@ public sealed partial class UsdVolVolume : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdVolVolume_AddXformOp_39", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType, int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType, UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
-            __w.WriteLong(precision);
+            __w.WriteLong((long)opType);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolVolume_AddXformOp_40", Handle, __w.ToArray());
@@ -147995,25 +147995,25 @@ public sealed partial class UsdVolVolume : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdVolVolume_GetXformOp_41", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolVolume_GetXformOp_42", Handle, __w.ToArray());
@@ -148032,13 +148032,13 @@ public sealed partial class UsdVolVolume : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolVolume_AddTranslateXOp_44", Handle, __w.ToArray());
@@ -148057,13 +148057,13 @@ public sealed partial class UsdVolVolume : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolVolume_AddTranslateYOp_46", Handle, __w.ToArray());
@@ -148082,13 +148082,13 @@ public sealed partial class UsdVolVolume : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolVolume_AddTranslateZOp_48", Handle, __w.ToArray());
@@ -148107,13 +148107,13 @@ public sealed partial class UsdVolVolume : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolVolume_AddTranslateOp_50", Handle, __w.ToArray());
@@ -148228,13 +148228,13 @@ public sealed partial class UsdVolVolume : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolVolume_AddScaleXOp_60", Handle, __w.ToArray());
@@ -148253,13 +148253,13 @@ public sealed partial class UsdVolVolume : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolVolume_AddScaleYOp_62", Handle, __w.ToArray());
@@ -148278,13 +148278,13 @@ public sealed partial class UsdVolVolume : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolVolume_AddScaleZOp_64", Handle, __w.ToArray());
@@ -148303,13 +148303,13 @@ public sealed partial class UsdVolVolume : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolVolume_AddScaleOp_66", Handle, __w.ToArray());
@@ -148424,13 +148424,13 @@ public sealed partial class UsdVolVolume : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolVolume_AddRotateXOp_76", Handle, __w.ToArray());
@@ -148473,13 +148473,13 @@ public sealed partial class UsdVolVolume : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolVolume_AddRotateYOp_80", Handle, __w.ToArray());
@@ -148522,13 +148522,13 @@ public sealed partial class UsdVolVolume : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolVolume_AddRotateZOp_84", Handle, __w.ToArray());
@@ -148571,13 +148571,13 @@ public sealed partial class UsdVolVolume : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXYZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXYZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolVolume_AddRotateXYZOp_88", Handle, __w.ToArray());
@@ -148620,13 +148620,13 @@ public sealed partial class UsdVolVolume : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXZYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXZYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolVolume_AddRotateXZYOp_92", Handle, __w.ToArray());
@@ -148669,13 +148669,13 @@ public sealed partial class UsdVolVolume : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYXZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYXZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolVolume_AddRotateYXZOp_96", Handle, __w.ToArray());
@@ -148718,13 +148718,13 @@ public sealed partial class UsdVolVolume : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYZXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYZXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolVolume_AddRotateYZXOp_100", Handle, __w.ToArray());
@@ -148767,13 +148767,13 @@ public sealed partial class UsdVolVolume : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZXYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZXYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolVolume_AddRotateZXYOp_104", Handle, __w.ToArray());
@@ -148816,13 +148816,13 @@ public sealed partial class UsdVolVolume : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZYXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZYXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolVolume_AddRotateZYXOp_108", Handle, __w.ToArray());
@@ -148865,13 +148865,13 @@ public sealed partial class UsdVolVolume : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddOrientOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddOrientOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolVolume_AddOrientOp_112", Handle, __w.ToArray());
@@ -148914,13 +148914,13 @@ public sealed partial class UsdVolVolume : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTransformOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTransformOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolVolume_AddTransformOp_116", Handle, __w.ToArray());
@@ -149645,14 +149645,14 @@ public sealed partial class UsdVolVolume : UsdHandleObject
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdVolVolume_GetSchemaKind_177", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -149956,26 +149956,26 @@ public sealed partial class UsdVolVolumeFieldAsset : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdVolVolumeFieldAsset_AddXformOp_24", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType, int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType, UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
-            __w.WriteLong(precision);
+            __w.WriteLong((long)opType);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolVolumeFieldAsset_AddXformOp_25", Handle, __w.ToArray());
@@ -149983,25 +149983,25 @@ public sealed partial class UsdVolVolumeFieldAsset : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdVolVolumeFieldAsset_GetXformOp_26", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolVolumeFieldAsset_GetXformOp_27", Handle, __w.ToArray());
@@ -150020,13 +150020,13 @@ public sealed partial class UsdVolVolumeFieldAsset : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolVolumeFieldAsset_AddTranslateXOp_29", Handle, __w.ToArray());
@@ -150045,13 +150045,13 @@ public sealed partial class UsdVolVolumeFieldAsset : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolVolumeFieldAsset_AddTranslateYOp_31", Handle, __w.ToArray());
@@ -150070,13 +150070,13 @@ public sealed partial class UsdVolVolumeFieldAsset : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolVolumeFieldAsset_AddTranslateZOp_33", Handle, __w.ToArray());
@@ -150095,13 +150095,13 @@ public sealed partial class UsdVolVolumeFieldAsset : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolVolumeFieldAsset_AddTranslateOp_35", Handle, __w.ToArray());
@@ -150216,13 +150216,13 @@ public sealed partial class UsdVolVolumeFieldAsset : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolVolumeFieldAsset_AddScaleXOp_45", Handle, __w.ToArray());
@@ -150241,13 +150241,13 @@ public sealed partial class UsdVolVolumeFieldAsset : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolVolumeFieldAsset_AddScaleYOp_47", Handle, __w.ToArray());
@@ -150266,13 +150266,13 @@ public sealed partial class UsdVolVolumeFieldAsset : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolVolumeFieldAsset_AddScaleZOp_49", Handle, __w.ToArray());
@@ -150291,13 +150291,13 @@ public sealed partial class UsdVolVolumeFieldAsset : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolVolumeFieldAsset_AddScaleOp_51", Handle, __w.ToArray());
@@ -150412,13 +150412,13 @@ public sealed partial class UsdVolVolumeFieldAsset : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolVolumeFieldAsset_AddRotateXOp_61", Handle, __w.ToArray());
@@ -150461,13 +150461,13 @@ public sealed partial class UsdVolVolumeFieldAsset : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolVolumeFieldAsset_AddRotateYOp_65", Handle, __w.ToArray());
@@ -150510,13 +150510,13 @@ public sealed partial class UsdVolVolumeFieldAsset : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolVolumeFieldAsset_AddRotateZOp_69", Handle, __w.ToArray());
@@ -150559,13 +150559,13 @@ public sealed partial class UsdVolVolumeFieldAsset : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXYZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXYZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolVolumeFieldAsset_AddRotateXYZOp_73", Handle, __w.ToArray());
@@ -150608,13 +150608,13 @@ public sealed partial class UsdVolVolumeFieldAsset : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXZYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXZYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolVolumeFieldAsset_AddRotateXZYOp_77", Handle, __w.ToArray());
@@ -150657,13 +150657,13 @@ public sealed partial class UsdVolVolumeFieldAsset : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYXZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYXZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolVolumeFieldAsset_AddRotateYXZOp_81", Handle, __w.ToArray());
@@ -150706,13 +150706,13 @@ public sealed partial class UsdVolVolumeFieldAsset : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYZXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYZXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolVolumeFieldAsset_AddRotateYZXOp_85", Handle, __w.ToArray());
@@ -150755,13 +150755,13 @@ public sealed partial class UsdVolVolumeFieldAsset : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZXYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZXYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolVolumeFieldAsset_AddRotateZXYOp_89", Handle, __w.ToArray());
@@ -150804,13 +150804,13 @@ public sealed partial class UsdVolVolumeFieldAsset : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZYXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZYXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolVolumeFieldAsset_AddRotateZYXOp_93", Handle, __w.ToArray());
@@ -150853,13 +150853,13 @@ public sealed partial class UsdVolVolumeFieldAsset : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddOrientOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddOrientOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolVolumeFieldAsset_AddOrientOp_97", Handle, __w.ToArray());
@@ -150902,13 +150902,13 @@ public sealed partial class UsdVolVolumeFieldAsset : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTransformOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTransformOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolVolumeFieldAsset_AddTransformOp_101", Handle, __w.ToArray());
@@ -151633,14 +151633,14 @@ public sealed partial class UsdVolVolumeFieldAsset : UsdHandleObject
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdVolVolumeFieldAsset_GetSchemaKind_162", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -151769,26 +151769,26 @@ public sealed partial class UsdVolVolumeFieldBase : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdVolVolumeFieldBase_AddXformOp_9", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp AddXformOp(int opType, int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddXformOp(UsdGeomXformOpType opType, UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
-            __w.WriteLong(precision);
+            __w.WriteLong((long)opType);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolVolumeFieldBase_AddXformOp_10", Handle, __w.ToArray());
@@ -151796,25 +151796,25 @@ public sealed partial class UsdVolVolumeFieldBase : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             var __r = UsdRuntime.Call("usdgen_UsdVolVolumeFieldBase_GetXformOp_11", Handle, __w.ToArray());
             var __result = new UsdGeomXformOp(__r.ReadHandle());
             return __result;
         }
     }
-    public UsdGeomXformOp GetXformOp(int opType, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp GetXformOp(UsdGeomXformOpType opType, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(opType);
+            __w.WriteLong((long)opType);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolVolumeFieldBase_GetXformOp_12", Handle, __w.ToArray());
@@ -151833,13 +151833,13 @@ public sealed partial class UsdVolVolumeFieldBase : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolVolumeFieldBase_AddTranslateXOp_14", Handle, __w.ToArray());
@@ -151858,13 +151858,13 @@ public sealed partial class UsdVolVolumeFieldBase : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolVolumeFieldBase_AddTranslateYOp_16", Handle, __w.ToArray());
@@ -151883,13 +151883,13 @@ public sealed partial class UsdVolVolumeFieldBase : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolVolumeFieldBase_AddTranslateZOp_18", Handle, __w.ToArray());
@@ -151908,13 +151908,13 @@ public sealed partial class UsdVolVolumeFieldBase : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTranslateOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTranslateOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolVolumeFieldBase_AddTranslateOp_20", Handle, __w.ToArray());
@@ -152029,13 +152029,13 @@ public sealed partial class UsdVolVolumeFieldBase : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolVolumeFieldBase_AddScaleXOp_30", Handle, __w.ToArray());
@@ -152054,13 +152054,13 @@ public sealed partial class UsdVolVolumeFieldBase : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolVolumeFieldBase_AddScaleYOp_32", Handle, __w.ToArray());
@@ -152079,13 +152079,13 @@ public sealed partial class UsdVolVolumeFieldBase : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolVolumeFieldBase_AddScaleZOp_34", Handle, __w.ToArray());
@@ -152104,13 +152104,13 @@ public sealed partial class UsdVolVolumeFieldBase : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddScaleOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddScaleOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolVolumeFieldBase_AddScaleOp_36", Handle, __w.ToArray());
@@ -152225,13 +152225,13 @@ public sealed partial class UsdVolVolumeFieldBase : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolVolumeFieldBase_AddRotateXOp_46", Handle, __w.ToArray());
@@ -152274,13 +152274,13 @@ public sealed partial class UsdVolVolumeFieldBase : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolVolumeFieldBase_AddRotateYOp_50", Handle, __w.ToArray());
@@ -152323,13 +152323,13 @@ public sealed partial class UsdVolVolumeFieldBase : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolVolumeFieldBase_AddRotateZOp_54", Handle, __w.ToArray());
@@ -152372,13 +152372,13 @@ public sealed partial class UsdVolVolumeFieldBase : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXYZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXYZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolVolumeFieldBase_AddRotateXYZOp_58", Handle, __w.ToArray());
@@ -152421,13 +152421,13 @@ public sealed partial class UsdVolVolumeFieldBase : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateXZYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateXZYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolVolumeFieldBase_AddRotateXZYOp_62", Handle, __w.ToArray());
@@ -152470,13 +152470,13 @@ public sealed partial class UsdVolVolumeFieldBase : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYXZOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYXZOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolVolumeFieldBase_AddRotateYXZOp_66", Handle, __w.ToArray());
@@ -152519,13 +152519,13 @@ public sealed partial class UsdVolVolumeFieldBase : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateYZXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateYZXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolVolumeFieldBase_AddRotateYZXOp_70", Handle, __w.ToArray());
@@ -152568,13 +152568,13 @@ public sealed partial class UsdVolVolumeFieldBase : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZXYOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZXYOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolVolumeFieldBase_AddRotateZXYOp_74", Handle, __w.ToArray());
@@ -152617,13 +152617,13 @@ public sealed partial class UsdVolVolumeFieldBase : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddRotateZYXOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddRotateZYXOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolVolumeFieldBase_AddRotateZYXOp_78", Handle, __w.ToArray());
@@ -152666,13 +152666,13 @@ public sealed partial class UsdVolVolumeFieldBase : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddOrientOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddOrientOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolVolumeFieldBase_AddOrientOp_82", Handle, __w.ToArray());
@@ -152715,13 +152715,13 @@ public sealed partial class UsdVolVolumeFieldBase : UsdHandleObject
             return __result;
         }
     }
-    public UsdGeomXformOp AddTransformOp(int precision, string opSuffix, bool isInverseOp)
+    public UsdGeomXformOp AddTransformOp(UsdGeomXformOpPrecision precision, string opSuffix, bool isInverseOp)
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
-            __w.WriteLong(precision);
+            __w.WriteLong((long)precision);
             __w.WriteToken(opSuffix);
             __w.WriteBool(isInverseOp);
             var __r = UsdRuntime.Call("usdgen_UsdVolVolumeFieldBase_AddTransformOp_86", Handle, __w.ToArray());
@@ -153446,14 +153446,14 @@ public sealed partial class UsdVolVolumeFieldBase : UsdHandleObject
             return __result;
         }
     }
-    public int GetSchemaKind()
+    public UsdSchemaKind GetSchemaKind()
     {
         lock (UsdRuntime.Gate)
         {
             ThrowIfDisposed();
             var __w = new WireWriter();
             var __r = UsdRuntime.Call("usdgen_UsdVolVolumeFieldBase_GetSchemaKind_147", Handle, __w.ToArray());
-            var __result = __r.ReadInt();
+            var __result = (UsdSchemaKind)__r.ReadInt();
             return __result;
         }
     }
@@ -153479,4 +153479,254 @@ public sealed partial class UsdVolVolumeFieldBase : UsdHandleObject
             return __result;
         }
     }
+}
+
+
+// ---- typed enums for USD C++ enum types (wire format stays the raw integer) ----
+/// <summary>Typed form of the C++ enum SdfNamespaceEditDetail::Result; values match the C++ enumerators exactly.</summary>
+public enum SdfNamespaceEditDetailResult : int
+{
+    Error = 0,
+    Unbatched = 1,
+    Okay = 2,
+}
+
+/// <summary>Typed form of the C++ enum SdfPathExpression::Op; values match the C++ enumerators exactly.</summary>
+public enum SdfPathExpressionOp : int
+{
+    Complement = 0,
+    ImpliedUnion = 1,
+    Union = 2,
+    Intersection = 3,
+    Difference = 4,
+    ExpressionRef = 5,
+    Pattern = 6,
+}
+
+/// <summary>Typed form of the C++ enum SdfPermission; values match the C++ enumerators exactly.</summary>
+public enum SdfPermission : int
+{
+    SdfPermissionPublic = 0,
+    SdfPermissionPrivate = 1,
+    SdfNumPermissions = 2,
+}
+
+/// <summary>Typed form of the C++ enum SdfPredicateExpression::Op; values match the C++ enumerators exactly.</summary>
+public enum SdfPredicateExpressionOp : int
+{
+    Call = 0,
+    Not = 1,
+    ImpliedAnd = 2,
+    And = 3,
+    Or = 4,
+}
+
+/// <summary>Typed form of the C++ enum SdfPredicateFunctionResult::Constancy; values match the C++ enumerators exactly.</summary>
+public enum SdfPredicateFunctionResultConstancy : int
+{
+    ConstantOverDescendants = 0,
+    MayVaryOverDescendants = 1,
+}
+
+/// <summary>Typed form of the C++ enum SdfSpecType; values match the C++ enumerators exactly.</summary>
+public enum SdfSpecType : int
+{
+    SdfSpecTypeUnknown = 0,
+    SdfSpecTypeAttribute = 1,
+    SdfSpecTypeConnection = 2,
+    SdfSpecTypeExpression = 3,
+    SdfSpecTypeMapper = 4,
+    SdfSpecTypeMapperArg = 5,
+    SdfSpecTypePrim = 6,
+    SdfSpecTypePseudoRoot = 7,
+    SdfSpecTypeRelationship = 8,
+    SdfSpecTypeRelationshipTarget = 9,
+    SdfSpecTypeVariant = 10,
+    SdfSpecTypeVariantSet = 11,
+    SdfNumSpecTypes = 12,
+}
+
+/// <summary>Typed form of the C++ enum SdfSpecifier; values match the C++ enumerators exactly.</summary>
+public enum SdfSpecifier : int
+{
+    SdfSpecifierDef = 0,
+    SdfSpecifierOver = 1,
+    SdfSpecifierClass = 2,
+    SdfNumSpecifiers = 3,
+}
+
+/// <summary>Typed form of the C++ enum SdfVariability; values match the C++ enumerators exactly.</summary>
+public enum SdfVariability : int
+{
+    SdfVariabilityVarying = 0,
+    SdfVariabilityUniform = 1,
+    SdfNumVariabilities = 2,
+}
+
+/// <summary>Typed form of the C++ enum UsdGeomPointInstancer::MaskApplication; values match the C++ enumerators exactly.</summary>
+public enum UsdGeomPointInstancerMaskApplication : int
+{
+    ApplyMask = 0,
+    IgnoreMask = 1,
+}
+
+/// <summary>Typed form of the C++ enum UsdGeomPointInstancer::ProtoXformInclusion; values match the C++ enumerators exactly.</summary>
+public enum UsdGeomPointInstancerProtoXformInclusion : int
+{
+    IncludeProtoXform = 0,
+    ExcludeProtoXform = 1,
+}
+
+/// <summary>Typed form of the C++ enum UsdGeomXformCommonAPI::OpFlags; values match the C++ enumerators exactly.</summary>
+public enum UsdGeomXformCommonAPIOpFlags : int
+{
+    OpNone = 0,
+    OpTranslate = 1,
+    OpPivot = 2,
+    OpRotate = 4,
+    OpScale = 8,
+}
+
+/// <summary>Typed form of the C++ enum UsdGeomXformCommonAPI::RotationOrder; values match the C++ enumerators exactly.</summary>
+public enum UsdGeomXformCommonAPIRotationOrder : int
+{
+    RotationOrderXYZ = 0,
+    RotationOrderXZY = 1,
+    RotationOrderYXZ = 2,
+    RotationOrderYZX = 3,
+    RotationOrderZXY = 4,
+    RotationOrderZYX = 5,
+}
+
+/// <summary>Typed form of the C++ enum UsdGeomXformOp::Precision; values match the C++ enumerators exactly.</summary>
+public enum UsdGeomXformOpPrecision : int
+{
+    PrecisionDouble = 0,
+    PrecisionFloat = 1,
+    PrecisionHalf = 2,
+}
+
+/// <summary>Typed form of the C++ enum UsdGeomXformOp::Type; values match the C++ enumerators exactly.</summary>
+public enum UsdGeomXformOpType : int
+{
+    TypeInvalid = 0,
+    TypeTranslateX = 1,
+    TypeTranslateY = 2,
+    TypeTranslateZ = 3,
+    TypeTranslate = 4,
+    TypeScaleX = 5,
+    TypeScaleY = 6,
+    TypeScaleZ = 7,
+    TypeScale = 8,
+    TypeRotateX = 9,
+    TypeRotateY = 10,
+    TypeRotateZ = 11,
+    TypeRotateXYZ = 12,
+    TypeRotateXZY = 13,
+    TypeRotateYXZ = 14,
+    TypeRotateYZX = 15,
+    TypeRotateZXY = 16,
+    TypeRotateZYX = 17,
+    TypeOrient = 18,
+    TypeTransform = 19,
+}
+
+/// <summary>Typed form of the C++ enum UsdInterpolationType; values match the C++ enumerators exactly.</summary>
+public enum UsdInterpolationType : int
+{
+    UsdInterpolationTypeHeld = 0,
+    UsdInterpolationTypeLinear = 1,
+}
+
+/// <summary>Typed form of the C++ enum UsdListPosition; values match the C++ enumerators exactly.</summary>
+public enum UsdListPosition : int
+{
+    UsdListPositionFrontOfPrependList = 0,
+    UsdListPositionBackOfPrependList = 1,
+    UsdListPositionFrontOfAppendList = 2,
+    UsdListPositionBackOfAppendList = 3,
+}
+
+/// <summary>Typed form of the C++ enum UsdLoadPolicy; values match the C++ enumerators exactly.</summary>
+public enum UsdLoadPolicy : int
+{
+    UsdLoadWithDescendants = 0,
+    UsdLoadWithoutDescendants = 1,
+}
+
+/// <summary>Typed form of the C++ enum UsdLuxLightListAPI::ComputeMode; values match the C++ enumerators exactly.</summary>
+public enum UsdLuxLightListAPIComputeMode : int
+{
+    ComputeModeConsultModelHierarchyCache = 0,
+    ComputeModeIgnoreCache = 1,
+}
+
+/// <summary>Typed form of the C++ enum UsdLuxListAPI::ComputeMode; values match the C++ enumerators exactly.</summary>
+public enum UsdLuxListAPIComputeMode : int
+{
+    ComputeModeConsultModelHierarchyCache = 0,
+    ComputeModeIgnoreCache = 1,
+}
+
+/// <summary>Typed form of the C++ enum UsdModelAPI::KindValidation; values match the C++ enumerators exactly.</summary>
+public enum UsdModelAPIKindValidation : int
+{
+    KindValidationNone = 0,
+    KindValidationModelHierarchy = 1,
+}
+
+/// <summary>Typed form of the C++ enum UsdResolveInfoSource; values match the C++ enumerators exactly.</summary>
+public enum UsdResolveInfoSource : int
+{
+    UsdResolveInfoSourceNone = 0,
+    UsdResolveInfoSourceFallback = 1,
+    UsdResolveInfoSourceDefault = 2,
+    UsdResolveInfoSourceTimeSamples = 3,
+    UsdResolveInfoSourceValueClips = 4,
+    UsdResolveInfoSourceSpline = 5,
+}
+
+/// <summary>Typed form of the C++ enum UsdSchemaKind; values match the C++ enumerators exactly.</summary>
+public enum UsdSchemaKind : int
+{
+    Invalid = 0,
+    AbstractBase = 1,
+    AbstractTyped = 2,
+    ConcreteTyped = 3,
+    NonAppliedAPI = 4,
+    SingleApplyAPI = 5,
+    MultipleApplyAPI = 6,
+}
+
+/// <summary>Typed form of the C++ enum UsdSchemaRegistry::VersionPolicy; values match the C++ enumerators exactly.</summary>
+public enum UsdSchemaRegistryVersionPolicy : int
+{
+    All = 0,
+    GreaterThan = 1,
+    GreaterThanOrEqual = 2,
+    LessThan = 3,
+    LessThanOrEqual = 4,
+}
+
+/// <summary>Typed form of the C++ enum UsdShadeAttributeType; values match the C++ enumerators exactly.</summary>
+public enum UsdShadeAttributeType : int
+{
+    Invalid = 0,
+    Input = 1,
+    Output = 2,
+}
+
+/// <summary>Typed form of the C++ enum UsdStage::InitialLoadSet; values match the C++ enumerators exactly.</summary>
+public enum UsdStageInitialLoadSet : int
+{
+    LoadAll = 0,
+    LoadNone = 1,
+}
+
+/// <summary>Typed form of the C++ enum UsdStageLoadRules::Rule; values match the C++ enumerators exactly.</summary>
+public enum UsdStageLoadRulesRule : int
+{
+    AllRule = 0,
+    OnlyRule = 1,
+    NoneRule = 2,
 }
