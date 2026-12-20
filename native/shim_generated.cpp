@@ -7267,6 +7267,20 @@ extern "C" EMSCRIPTEN_KEEPALIVE int usdgen_SdfLayerTree_EnableNotification2_8(in
     }
 }
 
+extern "C" EMSCRIPTEN_KEEPALIVE int usdgen_SdfOpaqueValue_ctor_0(int self, const uint8_t* in, int inLen, uint8_t* out, int outCap) {
+    try {
+        Reader r{in, (size_t)inLen};
+        auto resultPtr = std::make_shared<SdfOpaqueValue>();
+        Writer w;
+        encodeHandleShared(w, resultPtr, "SdfOpaqueValue");
+        return finish(w, out, outCap);
+    } catch (const std::exception& e) {
+        return fail(e.what());
+    } catch (...) {
+        return fail("unknown C++ exception in SdfOpaqueValue.SdfOpaqueValue");
+    }
+}
+
 extern "C" EMSCRIPTEN_KEEPALIVE int usdgen_SdfPathExpression_ctor_0(int self, const uint8_t* in, int inLen, uint8_t* out, int outCap) {
     try {
         Reader r{in, (size_t)inLen};

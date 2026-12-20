@@ -29,3 +29,6 @@ __pycache__/
 # Local build dependencies / caches
 .deps/
 .cache/
+
+# ClangSharp extractor: provisioned builtin headers (tools/extractor/README.md)
+tools/extractor/clang-resource/

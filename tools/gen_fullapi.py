@@ -235,6 +235,20 @@ def _cursor_text(cur):
 _traits_memo = {}
 
 
+# Member types that make the implicit copy ctor deleted even though the
+# field-type recursion cannot resolve them (template specializations such
+# as std::unique_ptr<T> have no usable declaration to recurse into).
+# "atomic" was already special-cased inline; it lives here now too.
+_NONCOPYABLE_MEMBER_TOKENS = (
+    "std::unique_ptr", "std::mutex", "std::recursive_mutex",
+    "std::condition_variable", "std::unique_lock", "std::lock_guard",
+    "std::scoped_lock", "std::atomic")
+
+
+def _member_forbids_copy(spelling):
+    return any(tok in spelling for tok in _NONCOPYABLE_MEMBER_TOKENS)
+
+
 def class_traits(cursor, depth=0):
     key = cursor.spelling + "@" + (cursor.location.file.name
                                    if cursor.location.file else "")
@@ -317,7 +331,7 @@ def class_traits(cursor, depth=0):
             if bt and not bt["copyable"]:
                 copyable = False
         for m in members:
-            if "atomic" in m.type.spelling:
+            if _member_forbids_copy(m.type.spelling):
                 copyable = False
             mt = sub_traits(m.type.get_declaration())
             if mt and not mt["copyable"]:
@@ -337,6 +351,21 @@ def class_traits(cursor, depth=0):
               "copyable": copyable, "movable": movable}
     _traits_memo[key] = traits
     return traits
+
+
+def finalize_traits(traits):
+    """Align the stored per-target traits with std::is_* semantics: an
+    abstract class is neither copy-constructible nor default-constructible
+    (std::is_copy_constructible_v / is_default_constructible_v are false
+    for abstract classes). Applied only where main() stores TRAITS; the
+    recursion inside class_traits() keeps the declaration-based view so
+    derived classes of an abstract base are judged on their own merits.
+    Verified output-neutral by the oracle sweep (ORACLE-SWEEP.md)."""
+    t = dict(traits)
+    if t.get("abstract"):
+        t["copyable"] = False
+        t["default_ctor"] = False
+    return t
 
 
 def storage_copyable(cls):
@@ -1203,12 +1232,30 @@ def main():
     with open(umbrella_path, "w", encoding="utf-8") as f:
         for h in headers:
             f.write(f'#include "{os.path.relpath(h, USD_INC)}"\n')
-    tu = Index.create().parse(umbrella_path, args=clang_args(),
-                              options=TranslationUnit.PARSE_SKIP_FUNCTION_BODIES)
-    class_defs = collect_class_defs(tu, set(TARGETS))
-    print(f"class defs: {len(class_defs)}/{len(TARGETS)}")
-    for _cls, _cur in class_defs.items():
-        TRAITS[_cls] = class_traits(_cur)
+    if os.environ.get("GEN_FRONTEND") == "clangsharp":
+        # ClangSharp hybrid front-end: the extractor (extractor/) parses
+        # the TU and emits a JSON model; gen_model presents it through
+        # the cindex surface, so everything below is unchanged. Traits
+        # come from the model (first-class IsAbstract/IsDeleted there).
+        import gen_model
+        # The extractor uses its bundled clang resource dir for builtin
+        # headers; clang_args()' gcc builtin -I (needed by the cindex
+        # path) would shadow it and produce 8 builtin-redefinition
+        # diagnostics, so it is dropped here (model verified identical).
+        model_path = gen_model.run_extractor(
+            umbrella_path, sorted(TARGETS),
+            [a for a in clang_args() if a != f"-I{CLANG_INC}"], OUT_DIR)
+        class_defs = gen_model.load_class_defs(model_path, set(TARGETS))
+        print(f"class defs: {len(class_defs)}/{len(TARGETS)} (clangsharp)")
+        for _cls, _cur in class_defs.items():
+            TRAITS[_cls] = finalize_traits(_cur.traits)
+    else:
+        tu = Index.create().parse(umbrella_path, args=clang_args(),
+                                  options=TranslationUnit.PARSE_SKIP_FUNCTION_BODIES)
+        class_defs = collect_class_defs(tu, set(TARGETS))
+        print(f"class defs: {len(class_defs)}/{len(TARGETS)}")
+        for _cls, _cur in class_defs.items():
+            TRAITS[_cls] = finalize_traits(class_traits(_cur))
 
     shim_parts = []
     cs_parts = []

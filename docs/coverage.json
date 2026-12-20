@@ -2,8 +2,8 @@
  "classes": 181,
  "methods_total": 9335,
  "methods_generated": 8850,
- "ctors_total": 320,
- "ctors_generated": 283,
+ "ctors_total": 321,
+ "ctors_generated": 284,
  "excluded_by_reason": {
   "戻り値未対応: UsdPrimDefinition*": 101,
   "引数未対応: TfType": 25,
@@ -196,8 +196,8 @@
   },
   "SdfOpaqueValue": {
    "methods": 0,
-   "ctors": 0,
-   "generated": 0
+   "ctors": 1,
+   "generated": 1
   },
   "SdfPathExpression": {
    "methods": 27,

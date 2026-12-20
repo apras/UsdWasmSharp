@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Parsing front-end for gen_fullapi.py (ClangSharp hybrid).
+       All ClangSharp/libclang package versions are pinned lock-step
+       with LLVM: 23.1.5. Do not bump one without the others.
+       NOTE: the NuGet libclang runtime ships no builtin (resource-dir)
+       headers; provision clang-resource/ next to this project (see
+       README in this directory) and pass the resource-dir option, or pass a
+       compatible builtin include dir in the clang args. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <RuntimeIdentifier>linux-x64</RuntimeIdentifier>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AssemblyName>UsdExtractor</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="ClangSharp" Version="23.1.5" />
+    <PackageReference Include="ClangSharp.Interop" Version="23.1.5" />
+    <PackageReference Include="libclang" Version="23.1.5" />
+    <PackageReference Include="libClangSharp" Version="23.1.5" />
+  </ItemGroup>
+
+</Project>

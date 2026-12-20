@@ -3805,7 +3805,15 @@ public sealed partial class SdfNotice : UsdHandleObject
 public sealed partial class SdfOpaqueValue : UsdHandleObject
 {
     internal SdfOpaqueValue(int handle) : base(handle) { }
-
+    public SdfOpaqueValue()
+    {
+        lock (UsdRuntime.Gate)
+        {
+            var __w = new WireWriter();
+            var __r = UsdRuntime.Call("usdgen_SdfOpaqueValue_ctor_0", 0, __w.ToArray());
+            SetHandle(__r.ReadHandle());
+        }
+    }
 }
 
 /// <summary>Generated wrapper for C++ SdfPathExpression (storage: SdfPathExpression).</summary>

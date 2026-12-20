@@ -121,7 +121,7 @@ pxr との差分テスト・実 OSS アセット・エラー系・ファズ的
 | 対象クラス | 181 |
 | 生成メソッド | 8,850 / 9,335（94.8%） |
 | 生成コンストラクタ | 283 / 320 |
-| 生成 export | 12,868（総 export 12,900） |
+| 生成 export | 12,869（総 export 12,901） |
 
 除外 485 メソッドの主な内訳: 戻り値 `UsdPrimDefinition*` 101件
 （コピー不可）、`TfType` 引数/戻り値 42件、`SdfDictionaryProxy` 17件、
@@ -517,7 +517,7 @@ WASI プリオープンで明示したディレクトリと、ホストから渡
 | Wasmtime（NuGet） | 50.0.1 |
 | .NET | 8.0 / 10.0 |
 
-基準モジュール: `usd_fullapi.wasm` 15,841,297 bytes
+基準モジュール: `usd_fullapi.wasm` 15,842,233 bytes
 （OpenUSD 本体 -O3 + shim -Oz リンク）、
 SHA-256 は [`native/usd_fullapi.wasm.sha256`](native/usd_fullapi.wasm.sha256)
 を参照。
@@ -526,7 +526,10 @@ SHA-256 は [`native/usd_fullapi.wasm.sha256`](native/usd_fullapi.wasm.sha256)
 
 再現ビルド手順は [BUILDING.md](BUILDING.md) を参照してください。
 生成器（`tools/gen_fullapi.py`）は OpenUSD の C++ ヘッダから
-C# バインディングと C++ shim を生成します。OpenUSD の新版では
+C# バインディングと C++ shim を生成します。解析フロントエンドは
+既定で ClangSharp ベースの抽出器（`tools/extractor/`、JSON モデル経由）
+で、再生成時には traits の g++ オラクル照合
+（`tools/oracle_check.py`）が回帰チェックとして走ります。OpenUSD の新版では
 再生成 + 再ビルドで追随する設計ですが、新しい型パターンで
 カバレッジが落ちる可能性と意味的変更の再検証が必要です
 （他バージョンでの実証は未実施）。
