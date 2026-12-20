@@ -29,6 +29,7 @@ RAW_WASI("fd_filestat_get") __wasi_errno_t raw_fd_filestat_get(__wasi_fd_t, __wa
 }
 
 #include "shim_common.h"
+#include "pxr/base/gf/timeCode.h"
 #include "pxr/base/plug/registry.h"
 #include "pxr/base/tf/errorMark.h"
 #include "pxr/usd/sdf/schema.h"
@@ -68,6 +69,9 @@ template <> void writeElem<SdfAssetPath>(Writer& w, const SdfAssetPath& v) { w.s
 template <> void writeElem<UsdTimeCode>(Writer& w, const UsdTimeCode& v) {
     w.pod<double>(v.IsDefault() ? std::numeric_limits<double>::quiet_NaN()
                                 : v.GetValue());
+}
+template <> void writeElem<GfTimeCode>(Writer& w, const GfTimeCode& v) {
+    w.pod<double>(v.GetValue());
 }
 #define WE_VEC(Type, N, Elem)                                                  \
     template <> void writeElem<Type>(Writer& w, const Type& v) {               \
@@ -175,6 +179,7 @@ void encodeValue(Writer& w, const VtValue& v) {
     TRY_BOTH(std::string, TString)
     TRY_BOTH(SdfPath, TPath)
     TRY_BOTH(SdfAssetPath, TAssetPath)
+    TRY_BOTH(GfTimeCode, TTimeCode)
     TRY_BOTH(UsdTimeCode, TTimeCode)
     TRY_BOTH_POD(GfVec4f, TVec4f, 16)
     TRY_BOTH_POD(GfVec2d, TVec2d, 16) TRY_BOTH_POD(GfVec3d, TVec3d, 24)
@@ -214,6 +219,9 @@ template <> SdfAssetPath readElem<SdfAssetPath>(Reader& r) { return SdfAssetPath
 template <> UsdTimeCode readElem<UsdTimeCode>(Reader& r) {
     double d = r.pod<double>();
     return std::isnan(d) ? UsdTimeCode::Default() : UsdTimeCode(d);
+}
+template <> GfTimeCode readElem<GfTimeCode>(Reader& r) {
+    return GfTimeCode(r.pod<double>());
 }
 #define RE_VEC(Type, N, Elem)                                                  \
     template <> Type readElem<Type>(Reader& r) {                               \
@@ -318,7 +326,7 @@ bool decodeValue(Reader& r, VtValue& out) {
             DEC_SCALAR(TToken, TfToken)
             DEC_SCALAR(TPath, SdfPath)
             DEC_SCALAR(TAssetPath, SdfAssetPath)
-            DEC_SCALAR(TTimeCode, UsdTimeCode)
+            DEC_SCALAR(TTimeCode, GfTimeCode)
             DEC_SCALAR(TVec2f, GfVec2f) DEC_SCALAR(TVec3f, GfVec3f)
             DEC_SCALAR(TVec4f, GfVec4f) DEC_SCALAR(TVec2d, GfVec2d)
             DEC_SCALAR(TVec3d, GfVec3d) DEC_SCALAR(TVec4d, GfVec4d)
@@ -367,7 +375,7 @@ bool decodeValue(Reader& r, VtValue& out) {
                     DEC_ARRAY(TToken, TfToken)
                     DEC_ARRAY(TPath, SdfPath)
                     DEC_ARRAY(TAssetPath, SdfAssetPath)
-                    DEC_ARRAY(TTimeCode, UsdTimeCode)
+                    DEC_ARRAY(TTimeCode, GfTimeCode)
                     DEC_ARRAY_POD(TVec2f, GfVec2f, 8)
                     DEC_ARRAY_POD(TVec3f, GfVec3f, 12)
                     DEC_ARRAY_POD(TVec4f, GfVec4f, 16)
@@ -851,6 +859,13 @@ extern "C" int usd_release(int handle) {
     return 0;
 }
 extern "C" int usd_handle_count() { return (int)g_table.size(); }
+// Library/module pairing handshake: the C# host reads this at
+// Initialize and refuses a module whose version differs from the
+// library's ExpectedModuleApiVersion (a module built before this
+// export existed is refused as well). Bump together with the C#
+// constant when the wire protocol or the required-export set
+// changes incompatibly.
+extern "C" int usd_module_api_version() { return 1; }
 extern "C" int usd_last_error(uint8_t* out, int cap) {
     if (out && cap >= (int)g_lastError.size())
         memcpy(out, g_lastError.data(), g_lastError.size());
