@@ -17,11 +17,14 @@ Fidelity notes (what the model carries that cindex made awkward):
     first-class there); finalize_traits() is applied by main() as
     usual, and oracle_check.py verifies the values against g++.
 """
+from __future__ import annotations
+
 import json
 import os
 import subprocess
 import sys
 from types import SimpleNamespace
+from typing import Any
 
 from clang.cindex import AccessSpecifier, CursorKind, TypeKind
 
@@ -53,23 +56,35 @@ _ACCESS = {
 
 
 class JsonType:
-    def __init__(self, node, model):
+    """A cindex Type view backed by one JSON model type node."""
+
+    def __init__(self, node: dict[str, Any] | None, model: Model) -> None:
+        """Wrap a model type node (None means an empty type)."""
         self._node = node or {"spelling": "", "kind": "other",
                               "pointee": None, "decl": None}
         self._model = model
 
     @property
-    def spelling(self):
+    def spelling(self) -> str:
+        """The type spelling exactly as written in the header."""
         return self._node["spelling"]
 
     @property
-    def kind(self):
+    def kind(self) -> TypeKind:
+        """The cindex TypeKind corresponding to the model kind."""
         return _TYPE_KINDS[self._node["kind"]]
 
-    def get_pointee(self):
+    def get_pointee(self) -> JsonType:
+        """Return the pointee type (for pointer/reference kinds)."""
         return JsonType(self._node.get("pointee"), self._model)
 
-    def get_declaration(self):
+    def get_declaration(self) -> JsonDecl | JsonCursor | None:
+        """Return the declaration cursor for this type, if any.
+
+        Class/struct declarations resolve to the model's class cursor
+        (so traits and members are available); other declarations
+        return a lightweight JsonDecl view.
+        """
         decl = self._node.get("decl")
         if decl is None:
             return None
@@ -83,42 +98,57 @@ class JsonType:
 class JsonDecl:
     """Typedef/alias/enum declaration view (non-record declarations)."""
 
-    def __init__(self, node, model):
+    def __init__(self, node: dict[str, Any], model: Model) -> None:
+        """Wrap a model declaration node."""
         self._node = node
         self._model = model
 
     @property
-    def kind(self):
+    def kind(self) -> CursorKind:
+        """The cindex CursorKind for this declaration."""
         return _DECL_KINDS[self._node["kind"]]
 
     @property
-    def spelling(self):
+    def spelling(self) -> str:
+        """The declared name."""
         return self._node["spelling"]
 
     @property
-    def underlying_typedef_type(self):
+    def underlying_typedef_type(self) -> JsonType:
+        """The type a typedef/alias refers to."""
         return JsonType(self._node.get("underlying"), self._model)
 
     @property
-    def semantic_parent(self):
+    def semantic_parent(self) -> SimpleNamespace:
+        """Namespace-like parent view (kind + spelling)."""
         return SimpleNamespace(
             kind=_PARENT_KINDS[self._node.get("parentKind", "other")],
             spelling=self._node.get("parentSpelling"))
 
-    def is_definition(self):
+    def is_definition(self) -> bool:
+        """Whether this declaration is a definition."""
         return bool(self._node.get("isDefinition"))
 
 
 class JsonParam:
-    def __init__(self, node, model):
+    """A function-parameter view (type + name + default flag)."""
+
+    def __init__(self, node: dict[str, Any], model: Model) -> None:
+        """Wrap a model parameter node."""
         self._node = node
         self.type = JsonType(node["type"], model)
 
     @property
-    def spelling(self):
+    def spelling(self) -> str:
+        """The parameter name (may be empty)."""
         return self._node["name"]
 
-    def get_children(self):
+    def get_children(self) -> list[SimpleNamespace]:
+        """Fake child cursors answering gen_fullapi.has_default().
+
+        Returns one UNEXPOSED_EXPR child when the parameter has a
+        default argument, else no children.
+        """
         if self._node.get("hasDefault"):
             # has_default() scans child kind names for "EXPR"/"LITERAL".
             return [SimpleNamespace(kind=CursorKind.UNEXPOSED_EXPR)]
@@ -126,128 +156,167 @@ class JsonParam:
 
 
 class JsonMethod:
-    def __init__(self, node, model, parent_name):
+    """A C++ method view backed by a model method node."""
+
+    def __init__(self, node: dict[str, Any], model: Model,
+                 parent_name: str) -> None:
+        """Wrap a model method node of the class named parent_name."""
         self._node = node
         self._model = model
         self._parent_name = parent_name
 
     @property
-    def kind(self):
+    def kind(self) -> CursorKind:
+        """CXX_METHOD, or DESTRUCTOR for destructor nodes."""
         return (CursorKind.DESTRUCTOR if self._node.get("destructor")
                 else CursorKind.CXX_METHOD)
 
     @property
-    def spelling(self):
+    def spelling(self) -> str:
+        """The method name."""
         return self._node["name"]
 
     @property
-    def access_specifier(self):
+    def access_specifier(self) -> AccessSpecifier:
+        """The declared access (public/protected/private)."""
         return _ACCESS[self._node["access"]]
 
     @property
-    def semantic_parent(self):
+    def semantic_parent(self) -> SimpleNamespace:
+        """Parent view carrying the owning class name."""
         return SimpleNamespace(spelling=self._parent_name)
 
     @property
-    def result_type(self):
+    def result_type(self) -> JsonType:
+        """The return type."""
         return JsonType(self._node.get("resultType"), self._model)
 
-    def get_arguments(self):
+    def get_arguments(self) -> list[JsonParam]:
+        """The method parameters, in declaration order."""
         return [JsonParam(p, self._model) for p in self._node["params"]]
 
-    def is_static_method(self):
+    def is_static_method(self) -> bool:
+        """Whether the method is static."""
         return bool(self._node.get("isStatic"))
 
-    def is_pure_virtual_method(self):
+    def is_pure_virtual_method(self) -> bool:
+        """Whether the method is pure virtual."""
         return bool(self._node.get("isPureVirtual"))
 
-    def is_deleted_method(self):
+    def is_deleted_method(self) -> bool:
+        """Whether the method is declared = delete."""
         return bool(self._node.get("isDeleted"))
 
 
 class JsonCtor:
-    def __init__(self, node, model, parent_name=None):
+    """A constructor view backed by a model ctor node."""
+
+    def __init__(self, node: dict[str, Any], model: Model,
+                 parent_name: str | None = None) -> None:
+        """Wrap a model ctor node of the class named parent_name."""
         self._node = node
         self._model = model
         self._parent_name = parent_name
 
     @property
-    def semantic_parent(self):
+    def semantic_parent(self) -> SimpleNamespace:
+        """Parent view carrying the owning class name."""
         return SimpleNamespace(spelling=self._parent_name)
 
     @property
-    def kind(self):
+    def kind(self) -> CursorKind:
+        """Always CONSTRUCTOR."""
         return CursorKind.CONSTRUCTOR
 
     @property
-    def access_specifier(self):
+    def access_specifier(self) -> AccessSpecifier:
+        """The declared access (public/protected/private)."""
         return _ACCESS[self._node["access"]]
 
-    def get_arguments(self):
+    def get_arguments(self) -> list[JsonParam]:
+        """The constructor parameters, in declaration order."""
         return [JsonParam(p, self._model) for p in self._node["params"]]
 
-    def is_copy_constructor(self):
+    def is_copy_constructor(self) -> bool:
+        """Whether this is a copy constructor."""
         return bool(self._node.get("isCopy"))
 
-    def is_move_constructor(self):
+    def is_move_constructor(self) -> bool:
+        """Whether this is a move constructor."""
         return bool(self._node.get("isMove"))
 
-    def is_deleted_method(self):
+    def is_deleted_method(self) -> bool:
+        """Whether the constructor is declared = delete."""
         return bool(self._node.get("isDeleted"))
 
 
 class JsonBase:
-    def __init__(self, node, model):
+    """A base-class specifier view."""
+
+    def __init__(self, node: dict[str, Any], model: Model) -> None:
+        """Wrap a model base node."""
         self.type = JsonType(node["type"], model)
 
     @property
-    def kind(self):
+    def kind(self) -> CursorKind:
+        """Always CXX_BASE_SPECIFIER."""
         return CursorKind.CXX_BASE_SPECIFIER
 
 
 class JsonField:
-    def __init__(self, node, model):
+    """A field declaration view."""
+
+    def __init__(self, node: dict[str, Any], model: Model) -> None:
+        """Wrap a model field node."""
         self.type = JsonType(node["type"], model)
 
     @property
-    def kind(self):
+    def kind(self) -> CursorKind:
+        """Always FIELD_DECL."""
         return CursorKind.FIELD_DECL
 
 
 class JsonCursor:
     """A class-record definition cursor backed by the JSON model."""
 
-    def __init__(self, usr, record, model):
-        self._usr = usr
+    def __init__(self, usr: str, record: dict[str, Any],
+                 model: Model) -> None:
+        """Wrap the model record identified by usr."""
         self._record = record
         self._model = model
-        self.traits = record["traits"]
+        self.traits: dict[str, Any] = record["traits"]
 
     @property
-    def spelling(self):
+    def spelling(self) -> str:
+        """The class name."""
         return self._record["name"]
 
     @property
-    def kind(self):
+    def kind(self) -> CursorKind:
+        """STRUCT_DECL for structs, CLASS_DECL otherwise."""
         return (CursorKind.STRUCT_DECL if self._record.get("isStruct")
                 else CursorKind.CLASS_DECL)
 
     @property
-    def location(self):
+    def location(self) -> SimpleNamespace:
+        """Source location view (file name only)."""
         return SimpleNamespace(
             file=SimpleNamespace(name=self._record.get("file")))
 
     @property
-    def semantic_parent(self):
+    def semantic_parent(self) -> SimpleNamespace:
+        """Parent view (the model does not track namespaces here)."""
         return SimpleNamespace(spelling=None)
 
-    def is_definition(self):
+    def is_definition(self) -> bool:
+        """Always True: model records are definitions by construction."""
         return True
 
-    def get_children(self):
+    def get_children(self) -> list[Any]:
+        """Child views in generator order: bases, ctors, methods, fields."""
         rec = self._record
         name = rec["name"]
-        children = []
+        children: list[Any] = []
         children += [JsonBase(b, self._model) for b in rec["bases"]]
         children += [JsonCtor(c, self._model, name) for c in rec["ctors"]]
         children += [JsonMethod(m, self._model, name) for m in rec["methods"]]
@@ -256,11 +325,15 @@ class JsonCursor:
 
 
 class Model:
-    def __init__(self, data):
-        self.data = data
-        self._cursors = {}
+    """The extractor's JSON model plus a per-USR cursor cache."""
 
-    def cursor_for_usr(self, usr):
+    def __init__(self, data: dict[str, Any]) -> None:
+        """Wrap the parsed model JSON document."""
+        self.data = data
+        self._cursors: dict[str, JsonCursor] = {}
+
+    def cursor_for_usr(self, usr: str | None) -> JsonCursor | None:
+        """Return the (cached) class cursor for a USR, or None."""
         if usr is None:
             return None
         if usr not in self._cursors:
@@ -271,7 +344,17 @@ class Model:
         return self._cursors[usr]
 
 
-def load_class_defs(model_path, wanted):
+def load_class_defs(model_path: str,
+                    wanted: set[str]) -> dict[str, JsonCursor]:
+    """Load class cursors for the wanted class names from a model file.
+
+    Args:
+        model_path: Path to the extractor's model.json.
+        wanted: Class names to resolve.
+
+    Returns:
+        Mapping of class name to its JsonCursor, for names found.
+    """
     with open(model_path, encoding="utf-8") as f:
         model = Model(json.load(f))
     found = {}
@@ -283,12 +366,24 @@ def load_class_defs(model_path, wanted):
     return found
 
 
-def run_extractor(umbrella_path, target_names, clang_args_list, out_dir):
-    """Build (if needed) and run the ClangSharp extractor; returns the
-    model JSON path. Extractor dir: GEN_EXTRACTOR_DIR or ./extractor
-    next to this file. Resource dir: GEN_RESOURCE_DIR or the bundled
-    extractor/clang-resource (llvm-21 headers, works with libclang 23;
-    see extractor/UsdExtractor.csproj header)."""
+def run_extractor(umbrella_path: str, target_names: list[str],
+                  clang_args_list: list[str], out_dir: str) -> str:
+    """Build (if needed) and run the ClangSharp extractor.
+
+    Extractor dir: GEN_EXTRACTOR_DIR or ./extractor next to this file.
+    Resource dir: GEN_RESOURCE_DIR or the bundled extractor/clang-
+    resource (llvm-21 headers, works with libclang 23; see
+    extractor/UsdExtractor.csproj header).
+
+    Args:
+        umbrella_path: Umbrella header the extractor parses.
+        target_names: Class names to extract records for.
+        clang_args_list: Clang arguments forwarded to the extractor.
+        out_dir: Directory for extractor-targets.txt and model.json.
+
+    Returns:
+        The model JSON path.
+    """
     here = os.path.dirname(os.path.abspath(__file__))
     ext_dir = os.environ.get("GEN_EXTRACTOR_DIR",
                              os.path.join(here, "extractor"))
@@ -300,7 +395,7 @@ def run_extractor(umbrella_path, target_names, clang_args_list, out_dir):
         r = subprocess.run([dotnet, "build", "-c", "Release", "--nologo",
                             "-v", "q", os.path.join(ext_dir,
                                                     "UsdExtractor.csproj")],
-                           capture_output=True, text=True)
+                           capture_output=True, text=True, check=False)
         if r.returncode != 0:
             sys.exit(f"extractor build failed:\n{r.stdout}\n{r.stderr}")
     targets_path = os.path.join(out_dir, "extractor-targets.txt")
@@ -319,7 +414,7 @@ def run_extractor(umbrella_path, target_names, clang_args_list, out_dir):
     if resource_dir:
         cmd += ["--resource-dir", resource_dir]
     cmd += ["--"] + list(clang_args_list)
-    r = subprocess.run(cmd, capture_output=True, text=True)
+    r = subprocess.run(cmd, capture_output=True, text=True, check=False)
     if r.returncode != 0:
         sys.exit(f"extractor failed:\n{r.stdout}\n{r.stderr}")
     print(r.stdout.strip())

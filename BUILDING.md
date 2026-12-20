@@ -247,6 +247,25 @@ build are untouched. Differences from the core build:
 The imaging module has **not** been built from a clean checkout
 either; the script mirrors the verified spike sequence.
 
+## Generator Python quality gates
+
+The generator toolchain (`tools/*.py`) is held to a checked-in quality
+bar: Google-style docstrings and full type annotations on every
+function, enforced by ruff and mypy, plus complexity ratchets (xenon
+for cyclomatic complexity, complexipy for cognitive complexity) whose
+thresholds live in `tools/pyproject.toml` and `tools/run_quality.sh`.
+The thresholds are the worst values measured after the 2026-12-20
+cleanup -- a ratchet: no function may become more complex than the
+current worst without a deliberate threshold change. Run everything
+with:
+
+    tools/run_quality.sh
+
+Unit tests for the generator's pure logic (model transforms, traits
+finalization, emitter fragments, oracle comparison helpers) live in
+`tools/tests/`; they need the `clang`/`libclang` Python packages but
+no OpenUSD build, and they also run as the `python-quality` CI job.
+
 ## CI
 
 `.github/workflows/ci.yml` (untested until pushed):

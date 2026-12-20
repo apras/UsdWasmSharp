@@ -35,7 +35,6 @@ name: CI
       - "samples/**"
       - "tests/**"
       - "tools/**"
-      - "gen_fullapi.py"
       - ".github/workflows/ci.yml"
   pull_request:
     paths:
@@ -47,7 +46,6 @@ name: CI
       - "samples/**"
       - "tests/**"
       - "tools/**"
-      - "gen_fullapi.py"
       - ".github/workflows/ci.yml"
   workflow_dispatch:
     inputs:
@@ -210,3 +208,20 @@ jobs:
           DATA_DIR: ${{ github.workspace }}/tests/Verification/data
           PYTHON: python
         run: bash tests/Suite/run_tests.sh
+
+  python-quality:
+    # Cheap gate for the generator toolchain (tools/*.py): ruff +
+    # mypy + complexity ratchets + the generator unit tests. No
+    # OpenUSD build needed; runs in about a minute.
+    name: Generator Python quality
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install quality tools
+        run: pip install ruff mypy pytest clang libclang radon complexipy
+      - name: Run quality gates
+        run: bash tools/run_quality.sh

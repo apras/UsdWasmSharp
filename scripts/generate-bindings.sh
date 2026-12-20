@@ -10,7 +10,8 @@
 #
 # Why maintainer-only: gen_fullapi.py discovers the target class set by
 # importing the native pxr Python modules (pxr.Usd, pxr.Sdf, ...); it
-# also hard-codes Linux libstdc++ include paths (/usr/include/c++/*).
+# also needs the Linux libstdc++ include paths (/usr/include/c++/*;
+# GEN_LIBSTDCXX_INC overrides the auto-detected directories).
 # So it needs, on Linux:
 #   * a Python with the `clang` bindings AND a native OpenUSD Python
 #     install importable as `pxr` (the baseline was generated from a
@@ -41,6 +42,8 @@
 #               front-end instead uses tools/extractor's bundled
 #               resource dir -- see tools/extractor/README.md)
 #   GEN_FRONTEND  clangsharp (default) | cindex (legacy)
+#   GEN_LIBSTDCXX_INC  libstdc++ include dirs, space-separated
+#               (default: auto-detected from /usr/include/c++/*)
 #   OUT_DIR     staging output directory (default <repo>/.deps/generated-out;
 #               files are then distributed into src/, native/, docs/)
 set -euo pipefail

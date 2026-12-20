@@ -1,0 +1,57 @@
+# Quality-gate configuration for the generator toolchain (tools/*.py).
+#
+# Enforced by tools/run_quality.sh and the python-quality CI job:
+# ruff (style + Google-convention docstrings + a complexity ceiling),
+# mypy (all defs typed), xenon (cyclomatic-complexity ratchet) and
+# complexipy (cognitive-complexity ratchet). The numeric thresholds
+# are the worst values measured after the 2026-12-20 cleanup refactor:
+# a ratchet -- no function may become more complex than the current
+# worst without a deliberate, reviewed threshold change.
+
+[tool.ruff]
+target-version = "py310"
+
+[tool.ruff.lint]
+select = [
+    "E", # pycodestyle errors
+    "F", # pyflakes
+    "I", # import sorting
+    "D", # pydocstyle (Google convention, below)
+    "C901", # mccabe complexity (ceiling below)
+    "SIM", # flake8-simplify
+    "PLW", # pylint warnings only (the PLR numeric limits do not fit
+    # branch-heavy type dispatchers; complexity is gated separately
+    # by C901 above and by xenon/complexipy in run_quality.sh)
+    "FURB", # refurb
+    "PIE", # flake8-pie
+    "BLE", # blind except (the one intentional catch-all is noqa'd)
+    "ISC", # implicit string concatenation
+    "EXE", # shebang executability
+]
+
+ignore = [
+    # Line length is not part of the ratchet: several lines are
+    # byte-significant string content (emitted code, the oracle
+    # BOOTSTRAP payload) that must not be rewrapped.
+    "E501",
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.mccabe]
+# Ruff's count; the current worst function (classify_spelling) is 25.
+max-complexity = 25
+
+[tool.ruff.lint.per-file-ignores]
+# Test functions are named as their documentation; docstrings optional.
+"tests/**" = ["D"]
+
+[tool.mypy]
+python_version = "3.10"
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

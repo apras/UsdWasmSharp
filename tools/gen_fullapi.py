@@ -1,22 +1,23 @@
 #!/usr/bin/env python3
-# ====================================================================
-# Stage 2: full-API generator for the typed C# layer over OpenUSD WASM.
-#
-# From OpenUSD C++ headers (libclang) emit:
-#   (a) shim_generated.cpp - one C ABI export per method/ctor, each with
-#       try/catch containment (see shim_common.h for the protocol)
-#   (b) Generated.cs - typed C# classes (lock inside each method,
-#       IDisposable handles, no Wasmtime types in the public surface)
-#   (c) coverage.json - generated/excluded counts with reasons
-#
-# Unlike the pythonnet facade generator, "not exposed to Python" is NOT
-# an exclusion reason (implementation is direct C++). Target class set is
-# discovered the same way (pxr modules Usd/Sdf/UsdGeom/UsdShade/UsdLux/
-# UsdSkel/UsdVol/UsdUI -> same-named C++ class), 183 classes.
-#
-# Env: USD_INC, TBB_INC, CLANG_INC (as gen_facade.py), OUT_DIR.
-# Run with the spike venv python (has clang + pxr).
-# ====================================================================
+"""Full-API generator for the typed C# layer over OpenUSD WASM.
+
+Stage 2: from OpenUSD C++ headers (libclang) emit:
+  (a) shim_generated.cpp - one C ABI export per method/ctor, each with
+      try/catch containment (see shim_common.h for the protocol)
+  (b) Generated.cs - typed C# classes (lock inside each method,
+      IDisposable handles, no Wasmtime types in the public surface)
+  (c) coverage.json - generated/excluded counts with reasons
+
+Unlike the pythonnet facade generator, "not exposed to Python" is NOT
+an exclusion reason (implementation is direct C++). Target class set is
+discovered the same way (pxr modules Usd/Sdf/UsdGeom/UsdShade/UsdLux/
+UsdSkel/UsdVol/UsdUI -> same-named C++ class), 183 classes.
+
+Env: USD_INC, TBB_INC, CLANG_INC (as gen_facade.py), OUT_DIR.
+Run with the spike venv python (has clang + pxr).
+"""
+from __future__ import annotations
+
 import glob
 import importlib
 import json
@@ -24,8 +25,9 @@ import os
 import re
 import sys
 from collections import Counter
+from typing import Any, NamedTuple
 
-from clang.cindex import Index, CursorKind, TranslationUnit, TypeKind
+from clang.cindex import CursorKind, Index, TranslationUnit, TypeKind
 
 USD_INC = os.environ.get("USD_INC", "")
 TBB_INC = os.environ.get("TBB_INC", "")
@@ -54,19 +56,34 @@ CS_KEYWORDS = {
     "ushort", "using", "virtual", "void", "volatile", "while",
 }
 
-TARGETS = {}          # cpp class -> (header, module, py name)
-TRAITS = {}           # cpp class -> dict(abstract, default_ctor, copyable)
-HANDLE_SPECS = set()  # (cpp type spelling, class) needing decode/encode overloads
-STORAGE = {}          # cpp class -> canonical storage type spelling
-DECODE_SPECS = {}     # cpp type spelling -> impl expression template
-COVERAGE = Counter()
-EXCLUDED = Counter()
+# NOTE: the literal line "TARGETS = {}" below is a patch marker for
+# oracle_check.py's regen_check (it string-replaces it); do not
+# reformat or annotate it. The traits storage lines in main() are
+# patch markers for the same reason.
+TARGETS = {}          # type: ignore[var-annotated]  # cpp class -> (header, module, py name)
+TRAITS: dict[str, dict[str, bool]] = {}
+# cpp class -> dict(abstract, default_ctor, copyable, movable)
+HANDLE_SPECS: set[tuple[str, str]] = set()
+# (cpp type spelling, class) needing decode/encode overloads
+STORAGE: dict[str, str] = {}  # cpp class -> canonical storage spelling
+DECODE_SPECS: dict[str, str] = {}  # cpp type spelling -> impl template
+COVERAGE: Counter = Counter()
+EXCLUDED: Counter = Counter()
+
+# A classify() result: keys cs, kind, cpp, plus kind-specific entries
+# (wr/rd writer/reader names, elem/key/val sub-infos, cls for handles).
+Info = dict[str, Any]
 
 
 # --------------------------------------------------------------------
 # small helpers (adapted from gen_facade.py)
 # --------------------------------------------------------------------
 def base_name(spelling: str) -> str:
+    """Reduce a C++ type spelling to its unqualified base name.
+
+    Strips a leading const, trailing reference/pointer markers and any
+    template argument list, then drops namespace qualifiers.
+    """
     s = spelling.strip()
     s = re.sub(r"^(const\s+)", "", s)
     s = s.rstrip("&* ").strip()
@@ -75,7 +92,8 @@ def base_name(spelling: str) -> str:
     return s.split("::")[-1].strip()
 
 
-def split_template_args(inner: str):
+def split_template_args(inner: str) -> list[str]:
+    """Split a template argument list on top-level commas."""
     parts, depth, cur = [], 0, ""
     for ch in inner:
         if ch == "<":
@@ -92,18 +110,32 @@ def split_template_args(inner: str):
     return parts
 
 
-def clang_args():
-    cpp_inc = glob.glob("/usr/include/c++/*")[0]
+def _libstdcxx_includes() -> list[str]:
+    """Include dirs for the host libstdc++ (legacy cindex front-end).
+
+    The default resolution is the historical one: the first
+    /usr/include/c++/* directory plus the matching multiarch dirs.
+    Set GEN_LIBSTDCXX_INC to that directory to pin it explicitly
+    (e.g. when several libstdc++ versions are installed).
+    """
+    cpp_inc = os.environ.get("GEN_LIBSTDCXX_INC") or glob.glob(
+        "/usr/include/c++/*")[0]
     ver = cpp_inc.rstrip("/").split("/")[-1]
-    return ["-x", "c++", "-std=c++17",
-            f"-I{CLANG_INC}", f"-I{USD_INC}", f"-I{TBB_INC}",
-            f"-I{cpp_inc}",
+    return [f"-I{cpp_inc}",
             f"-I/usr/include/x86_64-linux-gnu/c++/{ver}",
             "-I/usr/include/x86_64-linux-gnu"]
 
 
-def build_header_index():
-    index = {}
+def clang_args() -> list[str]:
+    """Clang arguments for parsing the umbrella header."""
+    return ["-x", "c++", "-std=c++17",
+            f"-I{CLANG_INC}", f"-I{USD_INC}", f"-I{TBB_INC}",
+            *_libstdcxx_includes()]
+
+
+def build_header_index() -> dict[str, str]:
+    """Map Usd*/Sdf* class names to the header declaring them."""
+    index: dict[str, str] = {}
     pat = re.compile(
         r"class\s+(?:[A-Za-z_][A-Za-z0-9_]*\s+)?(Usd\w+|Sdf\w+)\s*(?:final\s*)?(?::|\{)")
     for root, _dirs, files in os.walk(USD_INC):
@@ -112,7 +144,8 @@ def build_header_index():
                 continue
             path = os.path.join(root, fn)
             try:
-                text = open(path, encoding="utf-8", errors="ignore").read()
+                with open(path, encoding="utf-8", errors="ignore") as f:
+                    text = f.read()
             except OSError:
                 continue
             for m in pat.finditer(text):
@@ -122,29 +155,50 @@ def build_header_index():
     return index
 
 
-def discover_targets(header_index):
+def _module_targets(mod_name: str,
+                    header_index: dict[str, str]) -> tuple[dict, list]:
+    """Discover the target classes exposed by one pxr module."""
     targets, not_found = {}, []
-    for mod_name in MODULES:
-        mod = importlib.import_module(mod_name)
-        prefix = mod_name.split(".")[-1]
-        for py_name in dir(mod):
-            obj = getattr(mod, py_name)
-            if not isinstance(obj, type) or getattr(obj, "__module__", None) != mod_name:
-                continue
-            if py_name.startswith("_"):
-                continue
-            cpp_name = prefix + py_name
-            if cpp_name in EXCLUDE_CLASSES:
-                continue
-            header = header_index.get(cpp_name)
-            if header is None:
-                not_found.append(f"{mod_name}.{py_name}")
-                continue
-            targets[cpp_name] = (header, mod_name, py_name)
+    mod = importlib.import_module(mod_name)
+    prefix = mod_name.split(".")[-1]
+    for py_name in dir(mod):
+        obj = getattr(mod, py_name)
+        if not isinstance(obj, type) or getattr(obj, "__module__", None) != mod_name:
+            continue
+        if py_name.startswith("_"):
+            continue
+        cpp_name = prefix + py_name
+        if cpp_name in EXCLUDE_CLASSES:
+            continue
+        header = header_index.get(cpp_name)
+        if header is None:
+            not_found.append(f"{mod_name}.{py_name}")
+            continue
+        targets[cpp_name] = (header, mod_name, py_name)
     return targets, not_found
 
 
-def collect_class_defs(tu, wanted):
+def discover_targets(header_index: dict[str, str]) -> tuple[dict, list]:
+    """Discover all target classes from the pxr Python modules.
+
+    Args:
+        header_index: Class name -> header path (build_header_index()).
+
+    Returns:
+        (targets, not_found): targets maps C++ class name to
+        (header, module, py name); not_found lists "module.Name"
+        strings for classes with no declaring header.
+    """
+    targets, not_found = {}, []
+    for mod_name in MODULES:
+        t, nf = _module_targets(mod_name, header_index)
+        targets.update(t)
+        not_found += nf
+    return targets, not_found
+
+
+def collect_class_defs(tu: Any, wanted: set[str]) -> dict[str, Any]:
+    """Collect class/struct definition cursors for the wanted names."""
     found = {}
     stack = [tu.cursor]
     while stack:
@@ -157,24 +211,34 @@ def collect_class_defs(tu, wanted):
     return found
 
 
-def collect_members(class_cursor):
-    """Public methods/ctors, derived class first (flattened, deduped)."""
-    methods, ctors = {}, {}
-    method_order, ctor_order = [], []
+class _MemberCollector:
+    """Collects public methods/ctors of a class and its bases.
 
-    def add(cur, own=False):
+    Methods are flattened (derived class first) and deduped by
+    (name, parameter type spellings); ctors only from the class itself.
+    """
+
+    def __init__(self) -> None:
+        """Create an empty collector."""
+        self.methods: dict[tuple, Any] = {}
+        self.ctors: dict[tuple, Any] = {}
+        self.method_order: list[tuple] = []
+        self.ctor_order: list[tuple] = []
+
+    def add(self, cur: Any, own: bool = False) -> None:
+        """Add the direct method/ctor children of a class cursor."""
         for child in cur.get_children():
             if child.kind == CursorKind.CXX_METHOD:
                 if str(child.access_specifier) != "AccessSpecifier.PUBLIC":
                     continue
                 name = child.spelling
-                if not name or name.startswith("operator") or name.startswith("~"):
+                if not name or name.startswith(("operator", "~")):
                     continue
                 params = list(child.get_arguments())
                 key = (name, tuple(p.type.spelling for p in params))
-                if key not in methods:
-                    methods[key] = (child, params)
-                    method_order.append(key)
+                if key not in self.methods:
+                    self.methods[key] = (child, params)
+                    self.method_order.append(key)
             elif child.kind == CursorKind.CONSTRUCTOR and own:
                 if str(child.access_specifier) != "AccessSpecifier.PUBLIC":
                     continue
@@ -182,23 +246,34 @@ def collect_members(class_cursor):
                     continue
                 params = list(child.get_arguments())
                 key = tuple(p.type.spelling for p in params)
-                if key not in ctors:
-                    ctors[key] = (child, params)
-                    ctor_order.append(key)
+                if key not in self.ctors:
+                    self.ctors[key] = (child, params)
+                    self.ctor_order.append(key)
 
-    def walk(cur, own=False):
-        add(cur, own)
+    def walk(self, cur: Any, own: bool = False) -> None:
+        """Add a class cursor, then recurse into its base classes."""
+        self.add(cur, own)
         for child in cur.get_children():
             if child.kind == CursorKind.CXX_BASE_SPECIFIER:
                 base = child.type.get_declaration()
                 if base and base.is_definition():
-                    walk(base)
+                    self.walk(base)
 
-    walk(class_cursor, own=True)
-    return [methods[k] for k in method_order], [ctors[k] for k in ctor_order]
+    def result(self) -> tuple[list, list]:
+        """Return (methods, ctors) as (cursor, params) lists, in order."""
+        return ([self.methods[k] for k in self.method_order],
+                [self.ctors[k] for k in self.ctor_order])
 
 
-def has_default(parm) -> bool:
+def collect_members(class_cursor: Any) -> tuple[list, list]:
+    """Public methods/ctors, derived class first (flattened, deduped)."""
+    collector = _MemberCollector()
+    collector.walk(class_cursor, own=True)
+    return collector.result()
+
+
+def has_default(parm: Any) -> bool:
+    """Whether a parameter cursor has a default argument expression."""
     for c in parm.get_children():
         n = c.kind.name
         if "EXPR" in n or "LITERAL" in n or n in (
@@ -208,7 +283,8 @@ def has_default(parm) -> bool:
     return False
 
 
-def arg_name(parm, i):
+def arg_name(parm: Any, i: int) -> str:
+    """C# parameter name for a parameter cursor (keyword-escaped)."""
     name = parm.spelling
     if not name or not re.match(r"^[A-Za-z_][A-Za-z0-9_]*$", name):
         name = f"arg{i}"
@@ -217,22 +293,23 @@ def arg_name(parm, i):
     return name
 
 
-_file_text_cache = {}
+_file_text_cache: dict[str, str] = {}
 
 
-def _cursor_text(cur):
+def _cursor_text(cur: Any) -> str:
+    """Source text covered by a cursor's extent ("" on any failure)."""
     try:
         ext = cur.extent
         path = ext.start.file.name
         if path not in _file_text_cache:
-            _file_text_cache[path] = open(path, encoding="utf-8",
-                                          errors="ignore").read()
+            with open(path, encoding="utf-8", errors="ignore") as f:
+                _file_text_cache[path] = f.read()
         return _file_text_cache[path][ext.start.offset:ext.end.offset]
-    except Exception:
+    except Exception:  # noqa: BLE001 - any failure means "no text"
         return ""
 
 
-_traits_memo = {}
+_traits_memo: dict[str, dict[str, bool]] = {}
 
 
 # Member types that make the implicit copy ctor deleted even though the
@@ -245,22 +322,23 @@ _NONCOPYABLE_MEMBER_TOKENS = (
     "std::scoped_lock", "std::atomic")
 
 
-def _member_forbids_copy(spelling):
+def _member_forbids_copy(spelling: str) -> bool:
+    """Whether a member type spelling names a non-copyable token."""
     return any(tok in spelling for tok in _NONCOPYABLE_MEMBER_TOKENS)
 
 
-def class_traits(cursor, depth=0):
-    key = cursor.spelling + "@" + (cursor.location.file.name
-                                   if cursor.location.file else "")
-    if key in _traits_memo:
-        return _traits_memo[key]
-    if depth > 8:
-        return {"abstract": False, "default_ctor": True,
-                "copyable": True, "movable": True}
-    _traits_memo[key] = {"abstract": False, "default_ctor": True,
-                         "copyable": True, "movable": True}  # cycle guard
+class _PureVirtualScan(NamedTuple):
+    """Result of scanning a class and its bases for pure virtuals."""
+
+    bases: list  # base-class definition cursors, in walk order
+    own_pure: set  # names of pure virtuals declared by the class itself
+    own_declared: set  # names of methods/dtors the class itself declares
+    base_pure: set  # names of pure virtuals declared by any base
+
+
+def _scan_pure_virtuals(cursor: Any) -> _PureVirtualScan:
+    """Collect bases and pure-virtual name sets for class_traits()."""
     bases = []
-    members = []
     own_pure = set()
     own_declared = set()
     for child in cursor.get_children():
@@ -288,10 +366,22 @@ def class_traits(cursor, depth=0):
                 if base and base.is_definition():
                     bases.append(base)
                     stack.append(base)
-    abstract = bool(own_pure) or bool(base_pure - own_declared)
-    for child in cursor.get_children():
-        if child.kind == CursorKind.FIELD_DECL:
-            members.append(child)
+    return _PureVirtualScan(bases, own_pure, own_declared, base_pure)
+
+
+class _CtorTraits(NamedTuple):
+    """Constructor-declaration facts used by class_traits()."""
+
+    default_ctor: bool  # a usable public default ctor exists
+    copy_declared: bool  # a copy ctor is declared
+    copy_bad: bool  # the declared copy ctor is deleted/non-public
+    move_declared: bool  # a move ctor is declared
+    move_bad: bool  # the declared move ctor is deleted/non-public
+    has_any_ctor: bool  # any ctor is declared at all
+
+
+def _declared_ctor_traits(cursor: Any) -> _CtorTraits:
+    """Evaluate the class's own constructor declarations."""
     default_ctor = False
     copy_declared = copy_bad = False
     move_declared = move_bad = False
@@ -313,38 +403,67 @@ def class_traits(cursor, depth=0):
             move_declared = True
             if deleted or not public:
                 move_bad = True
-    if not has_any_ctor:
+    return _CtorTraits(default_ctor, copy_declared, copy_bad,
+                       move_declared, move_bad, has_any_ctor)
+
+
+def _sub_traits(decl: Any, depth: int) -> dict[str, bool] | None:
+    """class_traits() of a base/member declaration, or None if unusable."""
+    if decl is None or not decl.is_definition():
+        return None
+    if decl.kind not in (CursorKind.CLASS_DECL, CursorKind.STRUCT_DECL):
+        return None
+    return class_traits(decl, depth + 1)
+
+
+def class_traits(cursor: Any, depth: int = 0) -> dict[str, bool]:
+    """Judge abstract/default_ctor/copyable/movable for a class cursor.
+
+    Declaration-based view (see finalize_traits() for the std::is_*
+    alignment applied when main() stores the result). Recursive over
+    bases and members, memoized per cursor, with a depth cap.
+    """
+    key = cursor.spelling + "@" + (cursor.location.file.name
+                                   if cursor.location.file else "")
+    if key in _traits_memo:
+        return _traits_memo[key]
+    if depth > 8:
+        return {"abstract": False, "default_ctor": True,
+                "copyable": True, "movable": True}
+    _traits_memo[key] = {"abstract": False, "default_ctor": True,
+                         "copyable": True, "movable": True}  # cycle guard
+    scan = _scan_pure_virtuals(cursor)
+    abstract = bool(scan.own_pure) or bool(scan.base_pure - scan.own_declared)
+    members = [child for child in cursor.get_children()
+               if child.kind == CursorKind.FIELD_DECL]
+    ct = _declared_ctor_traits(cursor)
+    default_ctor = ct.default_ctor
+    if not ct.has_any_ctor:
         default_ctor = True
-    copyable = not copy_bad and not (move_declared and not copy_declared)
-    movable = not move_bad and not (copy_declared and not move_declared)
+    copyable = not ct.copy_bad and not (ct.move_declared and not ct.copy_declared)
+    movable = not ct.move_bad and not (ct.copy_declared and not ct.move_declared)
     # Implicit copy/move/default are deleted if a base/member forbids it
     # (only matters when not user-declared usable).
-    def sub_traits(decl):
-        if decl is None or not decl.is_definition():
-            return None
-        if decl.kind not in (CursorKind.CLASS_DECL, CursorKind.STRUCT_DECL):
-            return None
-        return class_traits(decl, depth + 1)
-    if not copy_declared:
-        for b in bases:
-            bt = sub_traits(b)
+    if not ct.copy_declared:
+        for b in scan.bases:
+            bt = _sub_traits(b, depth)
             if bt and not bt["copyable"]:
                 copyable = False
         for m in members:
             if _member_forbids_copy(m.type.spelling):
                 copyable = False
-            mt = sub_traits(m.type.get_declaration())
+            mt = _sub_traits(m.type.get_declaration(), depth)
             if mt and not mt["copyable"]:
                 copyable = False
-    if not move_declared:
-        for b in bases:
-            bt = sub_traits(b)
+    if not ct.move_declared:
+        for b in scan.bases:
+            bt = _sub_traits(b, depth)
             if bt and not bt["movable"]:
                 movable = False
         for m in members:
             if "atomic" in m.type.spelling:
                 movable = False
-            mt = sub_traits(m.type.get_declaration())
+            mt = _sub_traits(m.type.get_declaration(), depth)
             if mt and not mt["movable"]:
                 movable = False
     traits = {"abstract": abstract, "default_ctor": default_ctor,
@@ -353,14 +472,17 @@ def class_traits(cursor, depth=0):
     return traits
 
 
-def finalize_traits(traits):
-    """Align the stored per-target traits with std::is_* semantics: an
-    abstract class is neither copy-constructible nor default-constructible
-    (std::is_copy_constructible_v / is_default_constructible_v are false
-    for abstract classes). Applied only where main() stores TRAITS; the
-    recursion inside class_traits() keeps the declaration-based view so
-    derived classes of an abstract base are judged on their own merits.
-    Verified output-neutral by the oracle sweep (ORACLE-SWEEP.md)."""
+def finalize_traits(traits: dict[str, bool]) -> dict[str, bool]:
+    """Align stored per-target traits with std::is_* semantics.
+
+    An abstract class is neither copy-constructible nor
+    default-constructible (std::is_copy_constructible_v /
+    is_default_constructible_v are false for abstract classes).
+    Applied only where main() stores TRAITS; the recursion inside
+    class_traits() keeps the declaration-based view so derived classes
+    of an abstract base are judged on their own merits. Verified
+    output-neutral by the oracle sweep (ORACLE-SWEEP.md).
+    """
     t = dict(traits)
     if t.get("abstract"):
         t["copyable"] = False
@@ -368,7 +490,8 @@ def finalize_traits(traits):
     return t
 
 
-def storage_copyable(cls):
+def storage_copyable(cls: str) -> bool:
+    """Whether the class's storage form is copyable + default-ctorable."""
     # RefPtr/Handle storage is always copyable/default-constructible.
     if STORAGE[cls] != cls:
         return True
@@ -376,9 +499,13 @@ def storage_copyable(cls):
     return bool(t.get("copyable")) and not t.get("abstract")
 
 
-def determine_storage():
-    """Canonical stored type per class: RefPtr/Handle where the C++ API
-    uses one, otherwise the value class itself."""
+def _scan_storage_patterns() -> tuple[set, set, set, set, set]:
+    """Regex-scan all USD headers for handle/refptr declaration patterns.
+
+    Returns:
+        (sdf_handles, refptrs, typedefs, weakbase_classes,
+        sharedptr_refptrs) name sets used by determine_storage().
+    """
     sdf_handles, refptrs, typedefs = set(), set(), set()
     weakbase_classes = set()
     sharedptr_refptrs = set()
@@ -386,8 +513,9 @@ def determine_storage():
         for fn in files:
             if not fn.endswith(".h"):
                 continue
-            text = open(os.path.join(root, fn), encoding="utf-8",
-                        errors="ignore").read()
+            with open(os.path.join(root, fn), encoding="utf-8",
+                      errors="ignore") as f:
+                text = f.read()
             sdf_handles.update(re.findall(r"SDF_DECLARE_HANDLES\((\w+)\)", text))
             refptrs.update(re.findall(
                 r"TF_DECLARE_(?:WEAK_AND_)?REF_PTRS\((\w+)\)", text))
@@ -396,10 +524,22 @@ def determine_storage():
                 text))
             weakbase_classes.update(re.findall(
                 r"class\s+(\w+)\s*(?::[^\{]*?\bTf(?:Weak|Ref)Base\b)",
-                text, re.S))
+                text, re.DOTALL))
             sharedptr_refptrs.update(re.findall(
                 r"(?:using|typedef)\s+(?:std::shared_ptr<[^>]+>\s+)?(\w+RefPtr)\s*(?:=\s*std::shared_ptr|;)",
                 text))
+    return (sdf_handles, refptrs, typedefs, weakbase_classes,
+            sharedptr_refptrs)
+
+
+def determine_storage() -> None:
+    """Fill STORAGE: canonical stored type per target class.
+
+    RefPtr/Handle where the C++ API uses one, otherwise the value
+    class itself.
+    """
+    (sdf_handles, refptrs, typedefs, weakbase_classes,
+     sharedptr_refptrs) = _scan_storage_patterns()
     for cls in TARGETS:
         if cls in sdf_handles and cls != "SdfLayer":
             STORAGE[cls] = cls + "Handle"
@@ -484,9 +624,12 @@ GF_TYPES = {
 }
 
 
-def resolve_typedef(ctype):
+def resolve_typedef(ctype: Any) -> tuple[Any, str | None]:
     """Follow typedef/alias declarations to the underlying type.
-    Returns (type, was_typedef_name or None)."""
+
+    Returns:
+        (type, typedef name or None).
+    """
     seen = 0
     name = None
     while seen < 8:
@@ -501,12 +644,13 @@ def resolve_typedef(ctype):
     return ctype, name
 
 
-def is_enum(ctype):
+def is_enum(ctype: Any) -> bool:
+    """Whether the type's declaration is an enum."""
     decl = ctype.get_declaration()
     return decl is not None and decl.kind == CursorKind.ENUM_DECL
 
 
-def handle_candidate(bn):
+def handle_candidate(bn: str) -> str | None:
     """Target class for a type base name, stripping RefPtr/Handle/etc."""
     if bn in TARGETS:
         return bn
@@ -517,16 +661,145 @@ def handle_candidate(bn):
     return None
 
 
-def classify(ctype, depth=0):
-    """Classify a clang Type (already stripped of ref/pointer by caller
-    for the top level; nested types come from spelling parse)."""
+def classify(ctype: Any, depth: int = 0) -> Info | None:
+    """Classify a clang Type into a marshalling info dict, or None.
+
+    The top level is already stripped of ref/pointer by the caller;
+    nested types come from spelling parse (classify_spelling()).
+    """
     if depth > 6:
         return None
     spelling = ctype.spelling.strip()
     return classify_spelling(spelling, ctype, depth)
 
 
-def classify_spelling(spelling, ctype=None, depth=0):
+# Element spellings for Vt*Array typedef names clang did not resolve.
+_VT_ARRAY_ELEM_MAP = {
+    "Bool": "bool", "Int": "int", "Int64": "int64_t",
+    "UInt": "unsigned int", "UInt64": "uint64_t",
+    "Float": "float", "Double": "double", "Half": "GfHalf",
+    "String": "std::string", "Token": "TfToken",
+    "Vec2f": "GfVec2f", "Vec3f": "GfVec3f", "Vec4f": "GfVec4f",
+    "Vec2d": "GfVec2d", "Vec3d": "GfVec3d", "Vec4d": "GfVec4d",
+    "Vec2i": "GfVec2i", "Vec3i": "GfVec3i", "Vec4i": "GfVec4i",
+    "Vec2h": "GfVec2h", "Vec3h": "GfVec3h", "Vec4h": "GfVec4h",
+    "Matrix2d": "GfMatrix2d", "Matrix3d": "GfMatrix3d",
+    "Matrix4d": "GfMatrix4d", "Matrix2f": "GfMatrix2f",
+    "Matrix3f": "GfMatrix3f", "Matrix4f": "GfMatrix4f",
+    "Quatf": "GfQuatf", "Quatd": "GfQuatd", "Quath": "GfQuath",
+    "Range1f": "GfRange1f", "Range1d": "GfRange1d",
+    "Range2f": "GfRange2f", "Range2d": "GfRange2d",
+    "Range3f": "GfRange3f", "Range3d": "GfRange3d",
+}
+
+
+def _classify_template(s: str, bn: str, depth: int) -> tuple[bool, Info | None]:
+    """Classify container/refptr template spellings.
+
+    Returns:
+        (handled, info): handled is True when the spelling matched a
+        template form (info is then the classification, or None when
+        the form is not marshalable); False means "not a template
+        form — keep classifying".
+    """
+    m = re.match(r"(?:std::)?(vector|set|unordered_set)<\s*(.+)>$", s)
+    if m:
+        elem = classify_spelling(split_template_args(m.group(2))[0],
+                                 None, depth + 1)
+        if elem is None:
+            return True, None
+        if elem["kind"] == "handle" and not storage_copyable(elem["cls"]):
+            return True, None
+        cpp = normalize_cpp(s if s.startswith("std::") else f"std::{s}")
+        register_decode_spec(cpp, m.group(1), elem)
+        return True, {"cs": f"IReadOnlyList<{elem['cs']}>", "kind": "list",
+                      "cpp": cpp, "elem": elem}
+    m = re.match(r"VtArray<\s*(.+)>$", s)
+    if m:
+        elem = classify_spelling(m.group(1), None, depth + 1)
+        if elem is None:
+            return True, None
+        if elem["kind"] == "handle" and not storage_copyable(elem["cls"]):
+            return True, None
+        cpp = f"VtArray<{elem['cpp']}>"
+        register_decode_spec(cpp, "vtarray", elem)
+        return True, {"cs": f"IReadOnlyList<{elem['cs']}>", "kind": "list",
+                      "cpp": cpp, "elem": elem}
+    m = re.match(r"(?:std::)?(map|unordered_map)<\s*(.+)>$", s)
+    if m:
+        kv = split_template_args(m.group(2))
+        if len(kv) < 2:
+            return True, None
+        k = classify_spelling(kv[0], None, depth + 1)
+        v = classify_spelling(kv[1], None, depth + 1)
+        if k is None or v is None or k["kind"] not in (
+                "string", "token", "path", "scalar", "enum"):
+            return True, None
+        cpp = normalize_cpp(s if s.startswith("std::") else f"std::{s}")
+        register_decode_spec(cpp, m.group(1), (k, v))
+        return True, {"cs": f"Dictionary<{k['cs']}, {v['cs']}>",
+                      "kind": "map", "cpp": cpp, "key": k, "val": v}
+    m = re.match(r"(?:std::)?pair<\s*(.+)>$", s)
+    if m:
+        ab = split_template_args(m.group(1))
+        if len(ab) != 2:
+            return True, None
+        a = classify_spelling(ab[0], None, depth + 1)
+        b = classify_spelling(ab[1], None, depth + 1)
+        if a is None or b is None:
+            return True, None
+        cpp = f"std::pair<{a['cpp']}, {b['cpp']}>"
+        register_decode_spec(cpp, "pair", (a, b))
+        return True, {"cs": f"({a['cs']}, {b['cs']})", "kind": "pair",
+                      "cpp": cpp, "key": a, "val": b}
+    m = re.match(r"(?:std::)?optional<\s*(.+)>$", s)
+    if m:
+        elem = classify_spelling(m.group(1), None, depth + 1)
+        if elem is None or elem["kind"] in ("list", "map", "pair", "dict"):
+            return True, None
+        cpp = f"std::optional<{elem['cpp']}>"
+        register_decode_spec(cpp, "optional", elem)
+        cs = elem["cs"] if elem["cs"].endswith("?") else elem["cs"] + "?"
+        return True, {"cs": cs, "kind": "optional", "cpp": cpp, "elem": elem}
+    m = re.match(r"(?:TfRefPtr|TfWeakPtr|SdfHandle|std::shared_ptr)<\s*(.+)>$", s)
+    if m:
+        inner = m.group(1).strip()
+        if inner.startswith("const "):
+            return True, None  # const refptr: cannot store as mutable storage
+        cls = handle_candidate(base_name(inner))
+        if cls:
+            return True, handle_info(cls, s)
+        return True, None
+
+    # *Vector / *Set typedef spellings that clang didn't resolve
+    # (nested template arguments): map known element names.
+    for suffix, tmpl in (("Vector", "std::vector"), ("Set", "std::set")):
+        if bn.endswith(suffix) and len(bn) > len(suffix):
+            elem_bn = bn[: -len(suffix)]
+            elem = classify_spelling(elem_bn, None, depth + 1)
+            if elem is not None:
+                cpp = f"{tmpl}<{elem['cpp']}>"
+                register_decode_spec(cpp, tmpl.split("::")[-1], elem)
+                return True, {"cs": f"IReadOnlyList<{elem['cs']}>",
+                              "kind": "list", "cpp": cpp, "elem": elem}
+    if bn.startswith("Vt") and bn.endswith("Array"):
+        elem_bn = bn[2: -len("Array")]
+        if elem_bn in _VT_ARRAY_ELEM_MAP:
+            elem = classify_spelling(_VT_ARRAY_ELEM_MAP[elem_bn],
+                                     None, depth + 1)
+            if elem is None:
+                return True, None
+            cpp = f"VtArray<{elem['cpp']}>"
+            register_decode_spec(cpp, "vtarray", elem)
+            return True, {"cs": f"IReadOnlyList<{elem['cs']}>",
+                          "kind": "list", "cpp": cpp, "elem": elem}
+        return True, None
+    return False, None
+
+
+def classify_spelling(spelling: str, ctype: Any = None,
+                      depth: int = 0) -> Info | None:
+    """Classify a type spelling into a marshalling info dict, or None."""
     s = spelling.strip()
     s = re.sub(r"^(const\s+)", "", s)
     s = re.sub(r"^(class|struct|enum)\s+", "", s)
@@ -551,8 +824,7 @@ def classify_spelling(spelling, ctype=None, depth=0):
             # expand everything else (vectors, maps, scalars, ...).
             bn = base_name(s)
             cls = handle_candidate(bn)
-            if cls and (bn.endswith("Handle") or bn.endswith("RefPtr")
-                        or bn.endswith("WeakPtr") or bn.endswith("Ptr")):
+            if cls and bn.endswith(("Handle", "RefPtr", "WeakPtr", "Ptr")):
                 return handle_info(cls, s)
             if rs != s:
                 return classify_spelling(rs, None, depth + 1)
@@ -606,110 +878,9 @@ def classify_spelling(spelling, ctype=None, depth=0):
                 "cpp": "UsdPrimRange"}
 
     # Templates
-    m = re.match(r"(?:std::)?(vector|set|unordered_set)<\s*(.+)>$", s)
-    if m:
-        elem = classify_spelling(split_template_args(m.group(2))[0],
-                                 None, depth + 1)
-        if elem is None:
-            return None
-        if elem["kind"] == "handle" and not storage_copyable(elem["cls"]):
-            return None
-        cpp = normalize_cpp(s if s.startswith("std::") else f"std::{s}")
-        register_decode_spec(cpp, m.group(1), elem)
-        return {"cs": f"IReadOnlyList<{elem['cs']}>", "kind": "list",
-                "cpp": cpp, "elem": elem}
-    m = re.match(r"VtArray<\s*(.+)>$", s)
-    if m:
-        elem = classify_spelling(m.group(1), None, depth + 1)
-        if elem is None:
-            return None
-        if elem["kind"] == "handle" and not storage_copyable(elem["cls"]):
-            return None
-        cpp = f"VtArray<{elem['cpp']}>"
-        register_decode_spec(cpp, "vtarray", elem)
-        return {"cs": f"IReadOnlyList<{elem['cs']}>", "kind": "list",
-                "cpp": cpp, "elem": elem}
-    m = re.match(r"(?:std::)?(map|unordered_map)<\s*(.+)>$", s)
-    if m:
-        kv = split_template_args(m.group(2))
-        if len(kv) < 2:
-            return None
-        k = classify_spelling(kv[0], None, depth + 1)
-        v = classify_spelling(kv[1], None, depth + 1)
-        if k is None or v is None or k["kind"] not in (
-                "string", "token", "path", "scalar", "enum"):
-            return None
-        cpp = normalize_cpp(s if s.startswith("std::") else f"std::{s}")
-        register_decode_spec(cpp, m.group(1), (k, v))
-        return {"cs": f"Dictionary<{k['cs']}, {v['cs']}>", "kind": "map",
-                "cpp": cpp, "key": k, "val": v}
-    m = re.match(r"(?:std::)?pair<\s*(.+)>$", s)
-    if m:
-        ab = split_template_args(m.group(1))
-        if len(ab) != 2:
-            return None
-        a = classify_spelling(ab[0], None, depth + 1)
-        b = classify_spelling(ab[1], None, depth + 1)
-        if a is None or b is None:
-            return None
-        cpp = f"std::pair<{a['cpp']}, {b['cpp']}>"
-        register_decode_spec(cpp, "pair", (a, b))
-        return {"cs": f"({a['cs']}, {b['cs']})", "kind": "pair",
-                "cpp": cpp, "key": a, "val": b}
-    m = re.match(r"(?:std::)?optional<\s*(.+)>$", s)
-    if m:
-        elem = classify_spelling(m.group(1), None, depth + 1)
-        if elem is None or elem["kind"] in ("list", "map", "pair", "dict"):
-            return None
-        cpp = f"std::optional<{elem['cpp']}>"
-        register_decode_spec(cpp, "optional", elem)
-        cs = elem["cs"] if elem["cs"].endswith("?") else elem["cs"] + "?"
-        return {"cs": cs, "kind": "optional", "cpp": cpp, "elem": elem}
-    m = re.match(r"(?:TfRefPtr|TfWeakPtr|SdfHandle|std::shared_ptr)<\s*(.+)>$", s)
-    if m:
-        inner = m.group(1).strip()
-        if inner.startswith("const "):
-            return None  # const refptr: cannot store as mutable storage
-        cls = handle_candidate(base_name(inner))
-        if cls:
-            return handle_info(cls, s)
-        return None
-
-    # *Vector / *Set / *Array typedef spellings that clang didn't resolve
-    # (nested template arguments): map known element names.
-    for suffix, tmpl in (("Vector", "std::vector"), ("Set", "std::set")):
-        if bn.endswith(suffix) and len(bn) > len(suffix):
-            elem_bn = bn[: -len(suffix)]
-            elem = classify_spelling(elem_bn, None, depth + 1)
-            if elem is not None:
-                cpp = f"{tmpl}<{elem['cpp']}>"
-                register_decode_spec(cpp, tmpl.split("::")[-1], elem)
-                return {"cs": f"IReadOnlyList<{elem['cs']}>", "kind": "list",
-                        "cpp": cpp, "elem": elem}
-    if bn.startswith("Vt") and bn.endswith("Array"):
-        elem_bn = bn[2: -len("Array")]
-        elem_map = {"Bool": "bool", "Int": "int", "Int64": "int64_t",
-                    "UInt": "unsigned int", "UInt64": "uint64_t",
-                    "Float": "float", "Double": "double", "Half": "GfHalf",
-                    "String": "std::string", "Token": "TfToken",
-                    "Vec2f": "GfVec2f", "Vec3f": "GfVec3f", "Vec4f": "GfVec4f",
-                    "Vec2d": "GfVec2d", "Vec3d": "GfVec3d", "Vec4d": "GfVec4d",
-                    "Vec2i": "GfVec2i", "Vec3i": "GfVec3i", "Vec4i": "GfVec4i",
-                    "Vec2h": "GfVec2h", "Vec3h": "GfVec3h", "Vec4h": "GfVec4h",
-                    "Matrix2d": "GfMatrix2d", "Matrix3d": "GfMatrix3d",
-                    "Matrix4d": "GfMatrix4d", "Matrix2f": "GfMatrix2f",
-                    "Matrix3f": "GfMatrix3f", "Matrix4f": "GfMatrix4f",
-                    "Quatf": "GfQuatf", "Quatd": "GfQuatd", "Quath": "GfQuath",
-                    "Range1f": "GfRange1f", "Range1d": "GfRange1d",
-                    "Range2f": "GfRange2f", "Range2d": "GfRange2d",
-                    "Range3f": "GfRange3f", "Range3d": "GfRange3d"}
-        if elem_bn in elem_map:
-            elem = classify_spelling(elem_map[elem_bn], None, depth + 1)
-            cpp = f"VtArray<{elem['cpp']}>"
-            register_decode_spec(cpp, "vtarray", elem)
-            return {"cs": f"IReadOnlyList<{elem['cs']}>", "kind": "list",
-                    "cpp": cpp, "elem": elem}
-        return None
+    handled, info = _classify_template(s, bn, depth)
+    if handled:
+        return info
 
     cls = handle_candidate(bn)
     if cls:
@@ -742,15 +913,18 @@ VT_ARRAY_TYPEDEFS = {
     "VtMatrix4fArray": "VtArray<GfMatrix4f>",
     "VtQuatfArray": "VtArray<GfQuatf>", "VtQuatdArray": "VtArray<GfQuatd>",
     "VtQuathArray": "VtArray<GfQuath>", "VtRange1fArray": "VtArray<GfRange1f>",
-    "VtRange1dArray": "VtArray<GfRange1d>",
-    "VtRange2fArray": "VtArray<GfRange2f>",
-    "VtRange2dArray": "VtArray<GfRange2d>",
-    "VtRange3fArray": "VtArray<GfRange3f>",
+    "VtRange1dArray": "VtArray<GfRange1d>", "VtRange2fArray": "VtArray<GfRange2f>",
+    "VtRange2dArray": "VtArray<GfRange2d>", "VtRange3fArray": "VtArray<GfRange3f>",
     "VtRange3dArray": "VtArray<GfRange3d>",
 }
 
 
-def normalize_cpp(s):
+def normalize_cpp(s: str) -> str:
+    """Canonicalize a C++ spelling for the generated shim code.
+
+    Strips the pxrInternal inline-namespace prefix and class/struct/
+    enum keywords, and expands Vt*Array typedefs to VtArray<...> form.
+    """
     s = re.sub(r"pxrInternal_v0_\d+_\d+__pxrReserved__::", "", s)
     s = re.sub(r"\b(class|struct|enum)\s+", "", s)
     for td, real in VT_ARRAY_TYPEDEFS.items():
@@ -758,7 +932,12 @@ def normalize_cpp(s):
     return s.strip()
 
 
-def handle_info(cls, spelling):
+def handle_info(cls: str, spelling: str) -> Info:
+    """Build the info dict for a handle (target-class) type.
+
+    Also records the (cpp type, class) pair in HANDLE_SPECS so main()
+    emits the per-type decode/encode overloads.
+    """
     bn = base_name(spelling)
     if bn == cls:
         cpp = cls
@@ -774,7 +953,15 @@ def handle_info(cls, spelling):
             "spelling": spelling}
 
 
-def register_decode_spec(cpp, container, sub):
+def register_decode_spec(cpp: str, container: str, sub: Any) -> None:
+    """Record the decodeAs<> implementation template for a container type.
+
+    Args:
+        cpp: Canonical C++ spelling of the container type.
+        container: vector/set/unordered_set/vtarray/map/unordered_map/
+            pair/optional.
+        sub: Element info dict (key/value info pair for map/pair).
+    """
     if cpp in DECODE_SPECS:
         return
     if container in ("vector", "set", "unordered_set"):
@@ -795,7 +982,8 @@ def register_decode_spec(cpp, container, sub):
 # --------------------------------------------------------------------
 # C# write/read expression generation
 # --------------------------------------------------------------------
-def cs_write(info, var, depth=0):
+def cs_write(info: Info, var: str, depth: int = 0) -> str:
+    """C# expression writing a value of this type to the wire writer."""
     k = info["kind"]
     if k in ("scalar", "string", "token", "path", "assetpath",
              "timecode", "gf"):
@@ -829,7 +1017,8 @@ def cs_write(info, var, depth=0):
     raise AssertionError(k)
 
 
-def cs_read(info, depth=0):
+def cs_read(info: Info, depth: int = 0) -> str:
+    """C# expression reading a value of this type from the wire reader."""
     k = info["kind"]
     if k in ("scalar", "string", "token", "path", "assetpath",
              "timecode", "gf"):
@@ -857,29 +1046,35 @@ def cs_read(info, depth=0):
     raise AssertionError(k)
 
 
-def cpp_decode_expr(info):
+def cpp_decode_expr(info: Info) -> str:
+    """C++ expression decoding a value of this type from Reader r."""
     if info["kind"] == "enum":
         return f"({info['cpp']})decodeAs<int64_t>(r)"
     return f"decodeAs<{info['cpp']}>(r)"
 
 
-def cpp_encode_stmt(info, var, move_ok=True):
-    """Statement(s) encoding `var` (C++ value) into Writer w."""
-    k = info["kind"]
-    if k == "handle" and info.get("ptr_return"):
+def _encode_handle_stmt(info: Info, var: str, move_ok: bool) -> str:
+    """Encoding statement for a handle-typed value (see cpp_encode_stmt)."""
+    if info.get("ptr_return"):
         cls = info["cls"]
         return (f'if ({var}) encodeHandleShared(w, '
                 f'std::make_shared<{cls}>(*{var}), "{cls}"); '
                 f'else {{ w.u8(THandle); w.pod<int32_t>(0); }}')
+    cls = info["cls"]
+    storage = STORAGE[cls]
+    if info["cpp"] != cls and storage != cls:
+        return f"encodeAs(w, {var});"
+    nullable = "true" if storage != cls else "false"
+    expr = f"std::move({var})" if move_ok else var
+    return (f'encodeHandle<{storage}, {nullable}>'
+            f'(w, {storage}({expr}), "{cls}");')
+
+
+def cpp_encode_stmt(info: Info, var: str, move_ok: bool = True) -> str:
+    """Statement(s) encoding `var` (C++ value) into Writer w."""
+    k = info["kind"]
     if k == "handle":
-        cls = info["cls"]
-        storage = STORAGE[cls]
-        if info["cpp"] != cls and storage != cls:
-            return f"encodeAs(w, {var});"
-        nullable = "true" if storage != cls else "false"
-        expr = f"std::move({var})" if move_ok else var
-        return (f'encodeHandle<{storage}, {nullable}>'
-                f'(w, {storage}({expr}), "{cls}");')
+        return _encode_handle_stmt(info, var, move_ok)
     if k == "enum":
         return f"encodeAs(w, (int64_t){var});"
     if k == "primrange":
@@ -900,10 +1095,28 @@ def cpp_encode_stmt(info, var, move_ok=True):
 # Parameter analysis
 # --------------------------------------------------------------------
 class Param:
-    pass
+    """One analyzed method parameter.
+
+    Attributes:
+        name: C# parameter name (keyword-escaped).
+        mode: "in", "out" or "inout".
+        info: classify() info dict for the parameter type.
+        local_cpp: C++ type spelling for the shim-side local variable.
+        pass_kind: How the shim passes the value: value, ref, move,
+            cstr, ptr_in or ptr_out.
+    """
+
+    def __init__(self) -> None:
+        """Create a parameter with default (in-mode) fields."""
+        self.name: str = ""
+        self.mode: str = "in"  # in | out | inout
+        self.info: Info = {}
+        self.local_cpp: str = ""
+        self.pass_kind: str = ""
 
 
-def local_cpp_for(info, spelling):
+def local_cpp_for(info: Info, spelling: str) -> str:
+    """Exact C++ local type for a parameter (vs. the canonical decode type)."""
     exact = normalize_cpp(spelling.replace("const ", "").strip())
     exact = {"long": "int64_t", "unsigned long": "uint64_t",
              "long long": "int64_t",
@@ -915,12 +1128,52 @@ def local_cpp_for(info, spelling):
     return info["cpp"]
 
 
-def analyze_param(parm, i):
-    """Returns Param or None (with reason in .reason via tuple)."""
+def _analyze_pointer_param(parm: Any, i: int, inner: Any,
+                           spelling: str) -> Param | tuple[None, str]:
+    """Analyze a pointer-typed parameter (char*/void*/T* cases).
+
+    Args:
+        parm: The parameter cursor (for naming).
+        i: Parameter index (for fallback naming).
+        inner: The pointer type (reference already stripped).
+        spelling: The parameter type's full spelling.
+    """
     p = Param()
     p.name = arg_name(parm, i)
-    p.mode = "in"           # in | out | inout
-    p.pass_expr = None      # filled later with local var name
+    pointee = inner.get_pointee()
+    pspelling = pointee.spelling.strip()
+    if base_name(pspelling) == "char":
+        if "const" in spelling:
+            p.info = {"cs": "string", "kind": "string",
+                      "cpp": "std::string", "wr": "WriteString",
+                      "rd": "ReadString"}
+            p.mode = "in"
+            p.pass_kind = "cstr"
+            return p
+        return None, "char* 引数"
+    if base_name(pspelling) == "void":
+        return None, "void* 引数"
+    info = classify(pointee)
+    if info is None:
+        return None, f"引数未対応: {base_name(pspelling)}*"
+    p.info = info
+    p.local_cpp = local_cpp_for(info, pspelling)
+    if "const" in spelling:
+        p.mode = "in"
+        p.pass_kind = "ptr_in"
+    else:
+        p.mode = "out"
+        p.pass_kind = "ptr_out"
+    return p
+
+
+def analyze_param(parm: Any, i: int) -> Param | tuple[None, str]:
+    """Analyze one parameter cursor.
+
+    Returns:
+        A Param, or (None, reason) when the parameter type is not
+        marshalable.
+    """
     t = parm.type
     spelling = t.spelling.strip()
 
@@ -931,32 +1184,11 @@ def analyze_param(parm, i):
     is_const = "const" in spelling.split("&")[0].split("*")[0]
 
     if inner.kind == TypeKind.POINTER:
-        pointee = inner.get_pointee()
-        pspelling = pointee.spelling.strip()
-        if base_name(pspelling) == "char":
-            if "const" in spelling:
-                p.info = {"cs": "string", "kind": "string",
-                          "cpp": "std::string", "wr": "WriteString",
-                          "rd": "ReadString"}
-                p.mode = "in"
-                p.pass_kind = "cstr"
-                return p
-            return None, "char* 引数"
-        if base_name(pspelling) == "void":
-            return None, "void* 引数"
-        info = classify(pointee)
-        if info is None:
-            return None, f"引数未対応: {base_name(pspelling)}*"
-        p.info = info
-        p.local_cpp = local_cpp_for(info, pspelling)
-        if "const" in spelling:
-            p.mode = "in"
-            p.pass_kind = "ptr_in"
-        else:
-            p.mode = "out"
-            p.pass_kind = "ptr_out"
-        return p
+        return _analyze_pointer_param(parm, i, inner, spelling)
 
+    p = Param()
+    p.name = arg_name(parm, i)
+    p.mode = "in"           # in | out | inout
     info = classify(inner)
     if info is None:
         return None, f"引数未対応: {base_name(spelling)}"
@@ -976,9 +1208,16 @@ def analyze_param(parm, i):
     return p
 
 
-def analyze_return(cursor):
+def analyze_return(cursor: Any) -> tuple[Info | None, str | None]:
+    """Analyze a method cursor's return type.
+
+    Returns:
+        (info, None) on success, or (None, reason) when the return
+        type is not marshalable.
+    """
     t = cursor.result_type
     spelling = t.spelling.strip()
+    info: Info | None
     if spelling == "void":
         return {"cs": "void", "kind": "void", "cpp": "void"}, None
     if t.kind == TypeKind.POINTER:
@@ -1011,108 +1250,77 @@ def analyze_return(cursor):
 # --------------------------------------------------------------------
 # Emission
 # --------------------------------------------------------------------
-def emit_method(cls, cursor, params, export_name, is_ctor,
-                trim_defaults=True):
-    """Returns (shim_code, cs_code) or (None, reason)."""
-    name = cls if is_ctor else cursor.spelling
-    is_static = (not is_ctor) and cursor.is_static_method()
+def _emit_param_shim(lines: list[str], call_args: list[str],
+                     out_params: list, p: Param, local: str) -> str | None:
+    """Emit the shim lines decoding one parameter.
 
-    # Trim trailing defaulted params (C++ defaults apply). The caller
-    # also emits an untrimmed variant when defaults exist, so e.g.
-    # UsdGeomCube() and UsdGeomCube(UsdPrim) both exist in C#.
-    trimmed = list(params)
-    if trim_defaults:
-        while trimmed and has_default(trimmed[-1]):
-            trimmed.pop()
+    Appends to lines/call_args/out_params in place.
 
-    analyzed = []
-    for i, parm in enumerate(trimmed):
-        res = analyze_param(parm, i)
-        if isinstance(res, tuple):
-            return None, res[1]
-        analyzed.append(res)
-
-    if is_ctor:
-        ret = {"cs": cls, "kind": "handle", "cpp": STORAGE[cls], "cls": cls}
-    else:
-        ret, reason = analyze_return(cursor)
-        if ret is None:
-            return None, reason
-
-    # ---- shim ----
-    lines = []
-    lines.append(f'extern "C" EMSCRIPTEN_KEEPALIVE int {export_name}'
-                 "(int self, const uint8_t* in, int inLen, "
-                 "uint8_t* out, int outCap) {")
-    lines.append("    try {")
-    lines.append("        Reader r{in, (size_t)inLen};")
-    call_args = []
-    out_params = []
-    for i, p in enumerate(analyzed):
-        local = f"a{i}"
-        if p.mode == "out":
-            # default-construct local of the exact pointee type
-            lines.append(f"        {p.local_cpp} {local}{{}};")
-            call_args.append(f"&{local}")
-            out_params.append((p, local))
-        elif p.info["kind"] == "handle" and p.pass_kind in ("value", "ref", "move", "ptr_in"):
-            hcls = p.info["cls"]
-            hstorage = STORAGE[hcls]
-            if p.pass_kind == "ptr_in" and hstorage != hcls:
-                return None, f"引数未対応: {hcls}*"
-            lines.append(f"        int {local}h = r.handle();")
-            if hstorage != hcls or TRAITS.get(hcls, {}).get("default_ctor"):
-                lines.append(
-                    f"        auto {local}p = {local}h == 0 ? "
-                    f"std::make_shared<{hstorage}>() : "
-                    f'getHandle<{hstorage}>({local}h, "{hcls}");')
-            else:
-                lines.append(
-                    f'        auto {local}p = getHandle<{hstorage}>({local}h, "{hcls}");')
+    Returns:
+        An exclusion reason, or None on success.
+    """
+    if p.mode == "out":
+        # default-construct local of the exact pointee type
+        lines.append(f"        {p.local_cpp} {local}{{}};")
+        call_args.append(f"&{local}")
+        out_params.append((p, local))
+        return None
+    if p.info["kind"] == "handle" and p.pass_kind in ("value", "ref", "move", "ptr_in"):
+        hcls = p.info["cls"]
+        hstorage = STORAGE[hcls]
+        if p.pass_kind == "ptr_in" and hstorage != hcls:
+            return f"引数未対応: {hcls}*"
+        lines.append(f"        int {local}h = r.handle();")
+        if hstorage != hcls or TRAITS.get(hcls, {}).get("default_ctor"):
             lines.append(
-                f'        if (!{local}p) throw std::runtime_error('
-                f'"bad/stale handle for {hcls}");')
-            if p.pass_kind == "ptr_in":
-                if p.local_cpp != hcls:
-                    return None, f"引数未対応: {p.local_cpp}*"
-                call_args.append(f"{local}p.get()")
-            elif p.pass_kind == "move":
-                call_args.append(f"std::move(*{local}p)")
-            elif p.mode == "inout":
-                lines.append(f"        {p.local_cpp} {local} = {p.local_cpp}(*{local}p);")
-                call_args.append(local)
-            elif p.info["cpp"] == hstorage:
-                call_args.append(f"*{local}p")
-            else:
-                call_args.append(f"{p.info['cpp']}(*{local}p)")
-            if p.mode == "inout":
-                out_params.append((p, local))
+                f"        auto {local}p = {local}h == 0 ? "
+                f"std::make_shared<{hstorage}>() : "
+                f'getHandle<{hstorage}>({local}h, "{hcls}");')
         else:
-            if p.mode == "inout":
-                lines.append(f"        {p.local_cpp} {local} = {cpp_decode_expr(p.info)};")
-            else:
-                lines.append(f"        auto {local} = {cpp_decode_expr(p.info)};")
-            if p.info.get("valueref"):
-                call_args.append(f"VtValueRef({local})")
-            elif p.pass_kind == "cstr":
-                call_args.append(f"{local}.c_str()")
-            elif p.pass_kind == "ptr_in":
-                call_args.append(f"&{local}")
-            elif p.pass_kind == "move":
-                call_args.append(f"std::move({local})")
-            else:
-                call_args.append(local)
-            if p.mode == "inout":
-                out_params.append((p, local))
-    args_str = ", ".join(call_args)
-    storage = STORAGE[cls]
-    parent = cursor.semantic_parent
-    decl_cls = parent.spelling if parent is not None else cls
-    # Value-storage handle results are constructed directly on the heap
-    # (prvalue elision) so non-copyable/non-movable classes still work.
-    heap_result = (ret["kind"] == "handle" and not ret.get("ptr_return")
-                   and STORAGE[ret["cls"]] == ret["cls"]
-                   and ret["cpp"] == ret["cls"])
+            lines.append(
+                f'        auto {local}p = getHandle<{hstorage}>({local}h, "{hcls}");')
+        lines.append(
+            f'        if (!{local}p) throw std::runtime_error('
+            f'"bad/stale handle for {hcls}");')
+        if p.pass_kind == "ptr_in":
+            if p.local_cpp != hcls:
+                return f"引数未対応: {p.local_cpp}*"
+            call_args.append(f"{local}p.get()")
+        elif p.pass_kind == "move":
+            call_args.append(f"std::move(*{local}p)")
+        elif p.mode == "inout":
+            lines.append(f"        {p.local_cpp} {local} = {p.local_cpp}(*{local}p);")
+            call_args.append(local)
+        elif p.info["cpp"] == hstorage:
+            call_args.append(f"*{local}p")
+        else:
+            call_args.append(f"{p.info['cpp']}(*{local}p)")
+        if p.mode == "inout":
+            out_params.append((p, local))
+        return None
+    if p.mode == "inout":
+        lines.append(f"        {p.local_cpp} {local} = {cpp_decode_expr(p.info)};")
+    else:
+        lines.append(f"        auto {local} = {cpp_decode_expr(p.info)};")
+    if p.info.get("valueref"):
+        call_args.append(f"VtValueRef({local})")
+    elif p.pass_kind == "cstr":
+        call_args.append(f"{local}.c_str()")
+    elif p.pass_kind == "ptr_in":
+        call_args.append(f"&{local}")
+    elif p.pass_kind == "move":
+        call_args.append(f"std::move({local})")
+    else:
+        call_args.append(local)
+    if p.mode == "inout":
+        out_params.append((p, local))
+    return None
+
+
+def _emit_invocation(lines: list[str], cls: str, name: str, ret: Info,
+                     is_ctor: bool, is_static: bool, decl_cls: str,
+                     storage: str, args_str: str, heap_result: bool) -> None:
+    """Emit the shim lines performing the actual C++ call."""
     if is_ctor:
         if heap_result:
             lines.append(f"        auto resultPtr = std::make_shared<{cls}>({args_str});")
@@ -1136,6 +1344,11 @@ def emit_method(cls, cursor, params, export_name, is_ctor,
             lines.append(f"        auto resultPtr = std::make_shared<{ret['cls']}>({deref}->{qual}{name}({args_str}));")
         else:
             lines.append(f"        auto result = {deref}->{qual}{name}({args_str});")
+
+
+def _emit_result_encoding(lines: list[str], ret: Info,
+                          heap_result: bool) -> None:
+    """Emit the shim lines encoding the call result into Writer w."""
     lines.append("        Writer w;")
     if ret["kind"] == "void":
         lines.append("        w.u8(TNone);")
@@ -1147,6 +1360,41 @@ def emit_method(cls, cursor, params, export_name, is_ctor,
         lines.append(f'        encodeHandleShared(w, resultPtr, "{ret["cls"]}");')
     else:
         lines.append(f"        {cpp_encode_stmt(ret, 'result')}")
+
+
+def _build_shim(cls: str, cursor: Any, analyzed: list[Param], ret: Info,
+                is_ctor: bool, is_static: bool,
+                export_name: str) -> tuple[str, list] | tuple[None, str]:
+    """Build the shim export body for one method/ctor.
+
+    Returns:
+        (shim_code, out_params) on success, or (None, reason).
+    """
+    name = cls if is_ctor else cursor.spelling
+    lines = []
+    lines.append(f'extern "C" EMSCRIPTEN_KEEPALIVE int {export_name}'
+                 "(int self, const uint8_t* in, int inLen, "
+                 "uint8_t* out, int outCap) {")
+    lines.append("    try {")
+    lines.append("        Reader r{in, (size_t)inLen};")
+    call_args: list[str] = []
+    out_params: list = []
+    for i, p in enumerate(analyzed):
+        reason = _emit_param_shim(lines, call_args, out_params, p, f"a{i}")
+        if reason is not None:
+            return None, reason
+    args_str = ", ".join(call_args)
+    storage = STORAGE[cls]
+    parent = cursor.semantic_parent
+    decl_cls = parent.spelling if parent is not None else cls
+    # Value-storage handle results are constructed directly on the heap
+    # (prvalue elision) so non-copyable/non-movable classes still work.
+    heap_result = (ret["kind"] == "handle" and not ret.get("ptr_return")
+                   and STORAGE[ret["cls"]] == ret["cls"]
+                   and ret["cpp"] == ret["cls"])
+    _emit_invocation(lines, cls, name, ret, is_ctor, is_static,
+                     decl_cls, storage, args_str, heap_result)
+    _emit_result_encoding(lines, ret, heap_result)
     for p, local in out_params:
         lines.append(f"        {cpp_encode_stmt(p.info, local, move_ok=(p.mode == 'out'))}")
     lines.append("        return finish(w, out, outCap);")
@@ -1156,9 +1404,13 @@ def emit_method(cls, cursor, params, export_name, is_ctor,
     lines.append(f'        return fail("unknown C++ exception in {cls}.{name}");')
     lines.append("    }")
     lines.append("}")
-    shim = "\n".join(lines)
+    return "\n".join(lines), out_params
 
-    # ---- C# ----
+
+def _build_cs(cls: str, name: str, analyzed: list[Param], ret: Info,
+              is_ctor: bool, is_static: bool, export_name: str,
+              out_params: list) -> str:
+    """Build the C# method/ctor text for one method/ctor."""
     cs_params = []
     for p in analyzed:
         if p.mode == "out":
@@ -1192,20 +1444,67 @@ def emit_method(cls, cursor, params, export_name, is_ctor,
         body.append("    return __result;")
     body.append("}")
     indent = "        "
-    body_str = "\n".join(indent + l if l else l for l in body)
+    body_str = "\n".join(indent + line if line else line
+                         for line in body)
     if is_ctor:
-        cs = (f"    public {cls}({', '.join(cs_params)})\n    {{\n"
-              f"{body_str}\n    }}")
+        return (f"    public {cls}({', '.join(cs_params)})\n    {{\n"
+                f"{body_str}\n    }}")
+    static_kw = "static " if is_static else ""
+    if name == "IsValid" and not is_static:
+        static_kw = "new "
+    return (f"    public {static_kw}{ret['cs']} {name}"
+            f"({', '.join(cs_params)})\n    {{\n{body_str}\n    }}")
+
+
+def emit_method(cls: str, cursor: Any, params: list, export_name: str,
+                is_ctor: bool, trim_defaults: bool = True
+                ) -> tuple[tuple[str, str] | None, str | None]:
+    """Emit one method/ctor as a (shim, C#) pair.
+
+    Trailing defaulted parameters are trimmed (the C++ defaults
+    apply); the caller also emits an untrimmed variant when defaults
+    exist, so e.g. UsdGeomCube() and UsdGeomCube(UsdPrim) both exist
+    in C#.
+
+    Returns:
+        ((shim_code, cs_code), None) on success, or (None, reason).
+    """
+    name = cls if is_ctor else cursor.spelling
+    is_static = (not is_ctor) and cursor.is_static_method()
+
+    trimmed = list(params)
+    if trim_defaults:
+        while trimmed and has_default(trimmed[-1]):
+            trimmed.pop()
+
+    analyzed = []
+    for i, parm in enumerate(trimmed):
+        res = analyze_param(parm, i)
+        if isinstance(res, tuple):
+            return None, res[1]
+        analyzed.append(res)
+
+    ret: Info | None
+    if is_ctor:
+        ret = {"cs": cls, "kind": "handle", "cpp": STORAGE[cls],
+               "cls": cls}
     else:
-        static_kw = "static " if is_static else ""
-        if name == "IsValid" and not is_static:
-            static_kw = "new "
-        cs = (f"    public {static_kw}{ret['cs']} {name}"
-              f"({', '.join(cs_params)})\n    {{\n{body_str}\n    }}")
+        ret, reason = analyze_return(cursor)
+        if ret is None:
+            return None, reason
+
+    shim_res = _build_shim(cls, cursor, analyzed, ret, is_ctor,
+                           is_static, export_name)
+    if shim_res[0] is None:
+        return None, shim_res[1]
+    shim, out_params = shim_res
+    cs = _build_cs(cls, name, analyzed, ret, is_ctor, is_static,
+                   export_name, out_params)
     return (shim, cs), None
 
 
-def cs_signature(cs_code):
+def cs_signature(cs_code: str) -> Any:
+    """Dedup key for a generated C# method: (name, parameter types)."""
     first = cs_code.split("\n")[0]
     m = re.search(r"(\w+)\((.*)\)$", first.strip())
     if not m:
@@ -1214,53 +1513,109 @@ def cs_signature(cs_code):
     types = []
     if params.strip():
         for part in split_template_args(params):
-            part = part.strip()
-            types.append(part.rsplit(" ", 1)[0])
+            stripped = part.strip()
+            types.append(stripped.rsplit(" ", 1)[0])
     return (m.group(1), tuple(types))
 
 
-def main():
-    header_index = build_header_index()
-    targets, not_found = discover_targets(header_index)
-    TARGETS.update(targets)
-    determine_storage()
-    print(f"targets: {len(TARGETS)} (python-only/no-header: {len(not_found)})")
+def _emit_class(cls: str, cursor: Any, export_index: Counter,
+                shim_parts: list[str]) -> tuple[str, int, int, int]:
+    """Emit all ctors/methods of one class.
 
-    os.makedirs(OUT_DIR, exist_ok=True)
-    umbrella_path = os.path.join(OUT_DIR, "umbrella.h")
-    headers = sorted({h for h, _m, _p in TARGETS.values()})
-    with open(umbrella_path, "w", encoding="utf-8") as f:
-        for h in headers:
-            f.write(f'#include "{os.path.relpath(h, USD_INC)}"\n')
-    if os.environ.get("GEN_FRONTEND") == "clangsharp":
-        # ClangSharp hybrid front-end: the extractor (extractor/) parses
-        # the TU and emits a JSON model; gen_model presents it through
-        # the cindex surface, so everything below is unchanged. Traits
-        # come from the model (first-class IsAbstract/IsDeleted there).
-        import gen_model
-        # The extractor uses its bundled clang resource dir for builtin
-        # headers; clang_args()' gcc builtin -I (needed by the cindex
-        # path) would shadow it and produce 8 builtin-redefinition
-        # diagnostics, so it is dropped here (model verified identical).
-        model_path = gen_model.run_extractor(
-            umbrella_path, sorted(TARGETS),
-            [a for a in clang_args() if a != f"-I{CLANG_INC}"], OUT_DIR)
-        class_defs = gen_model.load_class_defs(model_path, set(TARGETS))
-        print(f"class defs: {len(class_defs)}/{len(TARGETS)} (clangsharp)")
-        for _cls, _cur in class_defs.items():
-            TRAITS[_cls] = finalize_traits(_cur.traits)
-    else:
-        tu = Index.create().parse(umbrella_path, args=clang_args(),
-                                  options=TranslationUnit.PARSE_SKIP_FUNCTION_BODIES)
-        class_defs = collect_class_defs(tu, set(TARGETS))
-        print(f"class defs: {len(class_defs)}/{len(TARGETS)}")
-        for _cls, _cur in class_defs.items():
-            TRAITS[_cls] = finalize_traits(class_traits(_cur))
+    Appends shim code to shim_parts (mutated) and updates the global
+    COVERAGE/EXCLUDED counters.
 
-    shim_parts = []
-    cs_parts = []
+    Returns:
+        (cs_class_block, n_generated, n_methods, n_ctors) for the class.
+    """
+    raw_methods, raw_ctors = collect_members(cursor)
+    emitted_cs = []
+    seen_sigs = set()
+    n_gen = 0
+
+    # constructors (value-storage classes only)
+    for c_cursor, c_params in raw_ctors:
+        COVERAGE["ctors_total"] += 1
+        if TRAITS.get(cls, {}).get("abstract"):
+            EXCLUDED["コンストラクタ(抽象クラス)"] += 1
+            continue
+        if STORAGE[cls] != cls:
+            EXCLUDED["コンストラクタ(RefPtr/Handle型)"] += 1
+            continue
+        variants = [True, False] if c_params and has_default(c_params[-1]) else [True]
+        emitted_any = False
+        last_reason = None
+        for trim in variants:
+            export_name = f"usdgen_{cls}_ctor_{export_index[cls]}"
+            res, reason = emit_method(cls, c_cursor, c_params,
+                                      export_name, is_ctor=True,
+                                      trim_defaults=trim)
+            if res is None:
+                last_reason = reason
+                continue
+            sig = cs_signature(res[1])
+            if sig in seen_sigs:
+                last_reason = "重複署名(C#)"
+                continue
+            seen_sigs.add(sig)
+            shim_parts.append(res[0])
+            emitted_cs.append(res[1])
+            export_index[cls] += 1
+            emitted_any = True
+        if emitted_any:
+            n_gen += 1
+            COVERAGE["ctors_generated"] += 1
+        else:
+            EXCLUDED[last_reason] += 1
+
+    for m_cursor, m_params in raw_methods:
+        COVERAGE["methods_total"] += 1
+        variants = [True, False] if m_params and has_default(m_params[-1]) else [True]
+        emitted_any = False
+        last_reason = None
+        for trim in variants:
+            export_name = (f"usdgen_{cls}_{m_cursor.spelling}_"
+                           f"{export_index[cls]}")
+            res, reason = emit_method(cls, m_cursor, m_params,
+                                      export_name, is_ctor=False,
+                                      trim_defaults=trim)
+            if res is None:
+                last_reason = reason
+                continue
+            sig = cs_signature(res[1])
+            if sig in seen_sigs:
+                last_reason = "重複署名(C#)"
+                continue
+            seen_sigs.add(sig)
+            shim_parts.append(res[0])
+            emitted_cs.append(res[1])
+            export_index[cls] += 1
+            emitted_any = True
+        if emitted_any:
+            n_gen += 1
+            COVERAGE["methods_generated"] += 1
+        else:
+            EXCLUDED[last_reason] += 1
+
+    cs_block = (
+        f"/// <summary>Generated wrapper for C++ {cls} "
+        f"(storage: {STORAGE[cls]}).</summary>\n"
+        f"public sealed partial class {cls} : UsdHandleObject\n{{\n"
+        f"    internal {cls}(int handle) : base(handle) {{ }}\n"
+        + "\n".join(emitted_cs) + "\n}\n")
+    return cs_block, n_gen, len(raw_methods), len(raw_ctors)
+
+
+def _emit_all_classes(class_defs: dict) -> tuple[list, list, dict, Counter]:
+    """Emit every target class.
+
+    Returns:
+        (shim_parts, cs_parts, per_class, export_index).
+    """
+    shim_parts: list[str] = []
+    cs_parts: list[str] = []
     per_class = {}
-    export_index = Counter()
+    export_index: Counter = Counter()
 
     for cls in sorted(TARGETS):
         cursor = class_defs.get(cls)
@@ -1268,93 +1623,16 @@ def main():
             EXCLUDED["クラス定義が見つからない"] += 1
             per_class[cls] = {"methods": 0, "generated": 0}
             continue
-        raw_methods, raw_ctors = collect_members(cursor)
-        emitted_cs = []
-        seen_sigs = set()
-        n_gen = 0
+        cs_block, n_gen, n_methods, n_ctors = _emit_class(
+            cls, cursor, export_index, shim_parts)
+        per_class[cls] = {"methods": n_methods,
+                          "ctors": n_ctors, "generated": n_gen}
+        cs_parts.append(cs_block)
+    return shim_parts, cs_parts, per_class, export_index
 
-        # constructors (value-storage classes only)
-        for c_cursor, c_params in raw_ctors:
-            COVERAGE["ctors_total"] += 1
-            if TRAITS.get(cls, {}).get("abstract"):
-                EXCLUDED["コンストラクタ(抽象クラス)"] += 1
-                continue
-            if STORAGE[cls] != cls:
-                EXCLUDED["コンストラクタ(RefPtr/Handle型)"] += 1
-                continue
-            variants = [True, False] if c_params and has_default(c_params[-1]) else [True]
-            emitted_any = False
-            last_reason = None
-            for trim in variants:
-                export_name = f"usdgen_{cls}_ctor_{export_index[cls]}"
-                res, reason = emit_method(cls, c_cursor, c_params,
-                                          export_name, is_ctor=True,
-                                          trim_defaults=trim)
-                if res is None:
-                    last_reason = reason
-                    continue
-                sig = cs_signature(res[1])
-                if sig in seen_sigs:
-                    last_reason = "重複署名(C#)"
-                    continue
-                seen_sigs.add(sig)
-                shim_parts.append(res[0])
-                emitted_cs.append(res[1])
-                export_index[cls] += 1
-                emitted_any = True
-            if emitted_any:
-                n_gen += 1
-                COVERAGE["ctors_generated"] += 1
-            else:
-                EXCLUDED[last_reason] += 1
 
-        for m_cursor, m_params in raw_methods:
-            COVERAGE["methods_total"] += 1
-            variants = [True, False] if m_params and has_default(m_params[-1]) else [True]
-            emitted_any = False
-            last_reason = None
-            for trim in variants:
-                export_name = (f"usdgen_{cls}_{m_cursor.spelling}_"
-                               f"{export_index[cls]}")
-                res, reason = emit_method(cls, m_cursor, m_params,
-                                          export_name, is_ctor=False,
-                                          trim_defaults=trim)
-                if res is None:
-                    last_reason = reason
-                    continue
-                sig = cs_signature(res[1])
-                if sig in seen_sigs:
-                    last_reason = "重複署名(C#)"
-                    continue
-                seen_sigs.add(sig)
-                shim_parts.append(res[0])
-                emitted_cs.append(res[1])
-                export_index[cls] += 1
-                emitted_any = True
-            if emitted_any:
-                n_gen += 1
-                COVERAGE["methods_generated"] += 1
-            else:
-                EXCLUDED[last_reason] += 1
-
-        per_class[cls] = {"methods": len(raw_methods),
-                          "ctors": len(raw_ctors), "generated": n_gen}
-        cs_parts.append(
-            f"/// <summary>Generated wrapper for C++ {cls} "
-            f"(storage: {STORAGE[cls]}).</summary>\n"
-            f"public sealed partial class {cls} : UsdHandleObject\n{{\n"
-            f"    internal {cls}(int handle) : base(handle) {{ }}\n"
-            + "\n".join(emitted_cs) + "\n}\n")
-
-    # ---- shim file ----
-    shim_header = """// shim_generated.cpp - GENERATED by gen_fullapi.py. Do not edit.
-// One C ABI export per method/ctor; see shim_common.h for the protocol.
-#include "shim_common.h"
-#include <emscripten/emscripten.h>
-#include "umbrella.h"
-
-"""
-    # per-type encode/decode overloads (variant spellings included)
+def _build_overloads() -> list[str]:
+    """Per-type encode/decode overloads for the shim (variant spellings)."""
     overloads = []
     for cpp_type, cls in sorted(HANDLE_SPECS):
         storage = STORAGE[cls]
@@ -1391,7 +1669,20 @@ def main():
         overloads.append(
             f"template <> inline {cpp} decodeAs<{cpp}>(Reader& r) {{\n"
             f"    return {impl};\n}}")
+    return overloads
 
+
+def _write_outputs(shim_parts: list[str], cs_parts: list[str],
+                   per_class: dict, export_index: Counter) -> None:
+    """Write shim_generated.cpp / Generated.cs / coverage.json + summary."""
+    shim_header = """// shim_generated.cpp - GENERATED by gen_fullapi.py. Do not edit.
+// One C ABI export per method/ctor; see shim_common.h for the protocol.
+#include "shim_common.h"
+#include <emscripten/emscripten.h>
+#include "umbrella.h"
+
+"""
+    overloads = _build_overloads()
     with open(os.path.join(OUT_DIR, "shim_generated.cpp"), "w",
               encoding="utf-8") as f:
         f.write(shim_header)
@@ -1430,6 +1721,50 @@ def main():
         print(f"    {cnt:5d}  {reason}")
     print(f"exports: {sum(export_index.values())}")
     print(f"out: {OUT_DIR}")
+
+
+def main() -> None:
+    """Run the full generation (discovery, parse, emit, write)."""
+    header_index = build_header_index()
+    targets, not_found = discover_targets(header_index)
+    TARGETS.update(targets)
+    determine_storage()
+    print(f"targets: {len(TARGETS)} (python-only/no-header: {len(not_found)})")
+
+    os.makedirs(OUT_DIR, exist_ok=True)
+    umbrella_path = os.path.join(OUT_DIR, "umbrella.h")
+    headers = sorted({h for h, _m, _p in TARGETS.values()})
+    with open(umbrella_path, "w", encoding="utf-8") as f:
+        f.write("".join(f'#include "{os.path.relpath(h, USD_INC)}"\n'
+                        for h in headers))
+    if os.environ.get("GEN_FRONTEND") == "clangsharp":
+        # ClangSharp hybrid front-end: the extractor (extractor/) parses
+        # the TU and emits a JSON model; gen_model presents it through
+        # the cindex surface, so everything below is unchanged. Traits
+        # come from the model (first-class IsAbstract/IsDeleted there).
+        import gen_model
+        # The extractor uses its bundled clang resource dir for builtin
+        # headers; clang_args()' gcc builtin -I (needed by the cindex
+        # path) would shadow it and produce 8 builtin-redefinition
+        # diagnostics, so it is dropped here (model verified identical).
+        model_path = gen_model.run_extractor(
+            umbrella_path, sorted(TARGETS),
+            [a for a in clang_args() if a != f"-I{CLANG_INC}"], OUT_DIR)
+        class_defs = gen_model.load_class_defs(model_path, set(TARGETS))
+        print(f"class defs: {len(class_defs)}/{len(TARGETS)} (clangsharp)")
+        for _cls, _cur in class_defs.items():
+            TRAITS[_cls] = finalize_traits(_cur.traits)
+    else:
+        tu = Index.create().parse(umbrella_path, args=clang_args(),
+                                  options=TranslationUnit.PARSE_SKIP_FUNCTION_BODIES)
+        class_defs = collect_class_defs(tu, set(TARGETS))
+        print(f"class defs: {len(class_defs)}/{len(TARGETS)}")
+        for _cls, _cur in class_defs.items():
+            TRAITS[_cls] = finalize_traits(class_traits(_cur))
+
+    shim_parts, cs_parts, per_class, export_index = _emit_all_classes(
+        class_defs)
+    _write_outputs(shim_parts, cs_parts, per_class, export_index)
 
 
 if __name__ == "__main__":
