@@ -10,6 +10,7 @@
   sha256-verified into a cache outside the repo, never committed).
   Run via `bash tests/Suite/run_tests.sh` (needs a Python with
   `pxr`: `pip install usd-core`; `SKIP_ASSETS=1` skips asset
-  downloads). The Linux CI job runs it with `SKIP_ASSETS=1`; the
-  OSS-asset portion is a maintainer/local step.
+  downloads). The Linux CI job runs the full suite
+  including the OSS-asset portion (assets cached, keyed on
+  `tests/Suite/assets.json`).
 - Samples with self-checks live in [`../samples/`](../samples/).

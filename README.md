@@ -289,8 +289,8 @@ Unsupported geometry/subsets are reported, never silently dropped.
 |---|---:|
 | 対象クラス | 181 |
 | 生成メソッド | 8,850 / 9,335（94.8%） |
-| 生成コンストラクタ | 283 / 320 |
-| 生成 export | 12,869（総 export 12,901） |
+| 生成コンストラクタ | 284 / 321 |
+| 生成 export | 12,869（総 export 12,905） |
 
 除外 485 メソッドの主な内訳: 戻り値 `UsdPrimDefinition*` 101件
 （コピー不可）、`TfType` 引数/戻り値 42件、`SdfDictionaryProxy` 17件、
@@ -742,16 +742,11 @@ sandbox safety, and a typed C# API.
   観測がありましたが、ベンチ条件の不一致（custom 明示有無）で
   説明できる可能性が高く、同一引数での確定確認が残っています。
   往復で custom フラグを厳密に保ちたい場合は要検証です。
-- `timecode` / `timecode[]` 値の codec に既知の劣化があります
-  （読みは `UsdUnknownValue("GfTimeCode")`、`timecode[]` の Set は
-  false。最適化前からの既存問題）。
 - モジュール約15.9MB（Brotli 約2.17MB）、冷間コンパイル約16.5秒、
   キャッシュ約61.3MB。代替構成: OpenUSD 本体 -Os で13.1MB
   （冷間14.9秒、属性Get +11%）、本体 -Oz で11.5MB（属性Get +27%）。
 - 動作確認済みは現時点で **Linux x64 のみ**です。Windows / macOS は
   CI マトリクスで確認するまで「クロスプラットフォーム」とは言いません。
-- OpenUSD 本体オブジェクトは内部 `-pthread` コンパイルのまま
-  単一スレッドリンク/ホストで動作確認しています。
 - WASM の `long` は32bitのため、C++ `long` を取る API では
   C# `long`（64bit）との変換で切り捨てが起こり得ますが、
   現行の生成対象181クラスのメソッド署名に C++ `long` /
