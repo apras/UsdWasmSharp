@@ -15,7 +15,12 @@
 # platform-independent; what this matrix actually proves is the
 # .NET 8/10 + Wasmtime 51.0.2 hosting layer on each OS.
 #
-# Both jobs live in one workflow because download-artifact only sees
+# Job 3 (test-suite, Linux): the full differential suite vs pxr,
+# including the OSS-asset portion (1,654 leaf comparisons total).
+# Job 4 (godot-sample, Linux): build the Godot C# sample against
+# the same module artifact and run it headless in Godot 4.8 (.NET).
+#
+# All jobs live in one workflow because download-artifact only sees
 # artifacts from the same run (cross-workflow needs run-id + token
 # plumbing). NOTE: this workflow has never been run -- it becomes real
 # only once pushed to GitHub. Expect first-run fixes (runner image
@@ -33,6 +38,7 @@ name: CI
       - "src/**"
       - "sample/**"
       - "samples/**"
+      - "samples-godot/**"
       - "tests/**"
       - "tools/**"
       - ".github/workflows/ci.yml"
@@ -44,6 +50,7 @@ name: CI
       - "src/**"
       - "sample/**"
       - "samples/**"
+      - "samples-godot/**"
       - "tests/**"
       - "tools/**"
       - ".github/workflows/ci.yml"
@@ -179,9 +186,15 @@ jobs:
         run: bash samples/run_samples.sh
 
   test-suite:
-    # Differential suite vs Python pxr (Linux only; the pxr oracle
-    # needs the usd-core wheel). OSS-asset downloads are skipped in
-    # CI (SKIP_ASSETS=1) and remain a maintainer/local step.
+    # Full differential suite vs Python pxr (Linux only; the pxr
+    # oracle needs the usd-core wheel), INCLUDING the OSS-asset
+    # portion: 1,654 differential leaf comparisons in total, vs
+    # 872 with SKIP_ASSETS=1 (measured 2026-12-20). The assets are
+    # pinned, sha256-verified downloads (~53 MiB) cached under
+    # .cache/test-assets, keyed on tests/Suite/assets.json.
+    # Measured locally at ~2-4 min with a warm asset cache; the
+    # 30 min timeout leaves headroom for a cold cache and the
+    # first (uncached) module compile.
     name: Test suite vs pxr (Linux)
     needs: build-module
     runs-on: ubuntu-24.04
@@ -201,9 +214,14 @@ jobs:
           python-version: "3.12"
       - name: Install pxr (usd-core)
         run: pip install usd-core
-      - name: Run test suite (no OSS assets)
+      - name: Cache OSS test assets
+        uses: actions/cache@v4
+        with:
+          path: .cache/test-assets
+          key: test-assets-${{ hashFiles('tests/Suite/assets.json') }}
+      - name: Run full test suite (incl. OSS assets)
         env:
-          SKIP_ASSETS: "1"
+          USDWASM_TEST_ASSET_CACHE: ${{ github.workspace }}/.cache/test-assets
           WASM: ${{ github.workspace }}/native/usd_fullapi.wasm
           DATA_DIR: ${{ github.workspace }}/tests/Verification/data
           PYTHON: python
@@ -225,3 +243,46 @@ jobs:
         run: pip install ruff mypy pytest clang libclang radon complexipy xenon
       - name: Run quality gates
         run: bash tools/run_quality.sh
+
+  godot-sample:
+    # Godot C# sample (samples-godot/): build the project against
+    # the freshly built module, then run it in Godot 4.8 (.NET)
+    # headless and assert the prim-tree output. Linux only; the
+    # Godot binary is a pinned official release download (~130 MB).
+    # The build must use the default (Debug) configuration: Godot
+    # loads the project assembly from .godot/mono/temp/bin/Debug
+    # (a Release build is not found at game-run time).
+    # Expected duration ~3-5 min including the Godot download.
+    name: Godot sample (Linux)
+    needs: build-module
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download module artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: usd_fullapi-wasm
+          path: .
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: Download Godot 4.8 (.NET)
+        shell: bash
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/godot.zip" \
+            https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_mono_linux_x86_64.zip
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
+      - name: Prepare module in the sample project
+        shell: bash
+        run: bash samples-godot/GodotUsdSample/prepare.sh
+      - name: Build sample (Debug - see job comment)
+        shell: bash
+        run: dotnet build samples-godot/GodotUsdSample/GodotUsdSample.csproj --nologo -v q
+      - name: Run sample headless and check output
+        shell: bash
+        run: |
+          GODOT="$RUNNER_TEMP/godot/Godot_v4.8-stable_mono_linux_x86_64/Godot_v4.8-stable_mono_linux.x86_64"
+          cd samples-godot/GodotUsdSample
+          timeout 240 "$GODOT" --headless --path . 2>&1 | tee /tmp/godot-run.log
+          grep -q "Cube.size = 2.5" /tmp/godot-run.log

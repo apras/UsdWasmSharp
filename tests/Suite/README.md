@@ -17,7 +17,8 @@ with `pxr` (`pip install usd-core`, override interpreter with
 `PYTHON=`). The differential oracle needs pxr; without it, use
 `scripts/verify.sh` + `samples/run_samples.sh` (no Python needed),
 which is also what the cross-platform CI matrix runs. The Linux CI
-job installs usd-core and runs this suite with `SKIP_ASSETS=1`. First run compiles the WASM module
+job installs usd-core and runs this full suite, OSS assets included
+(the asset cache is kept between runs, keyed on `assets.json`). First run compiles the WASM module
 (~16 s) and caches it in `work/module-<name>.cwasm`.
 
 ## What is tested
