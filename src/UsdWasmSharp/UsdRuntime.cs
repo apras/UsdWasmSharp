@@ -12,7 +12,26 @@ using Wasmtime;
 
 namespace UsdWasmSharp;
 
-public sealed class UsdException(string message) : Exception(message);
+public class UsdException : Exception
+{
+    public UsdException(string message) : base(message) { }
+    public UsdException(string message, Exception inner)
+        : base(message, inner) { }
+}
+
+/// <summary>The guest module trapped (WASM trap: out-of-bounds,
+/// unreachable, allocation failure inside the guest, ...). The trap
+/// is wrapped so Wasmtime's own exception types never appear on the
+/// public surface. A trap is unrecoverable for the runtime instance
+/// that raised it: the instance is marked dead and every further
+/// call on it throws <see cref="InvalidOperationException"/>; shut
+/// down (or dispose the pool) and initialize again to recover.</summary>
+public sealed class UsdTrapException(string message, Exception inner)
+    : UsdException(message)
+{
+    /// <summary>The original Wasmtime trap exception.</summary>
+    public Exception Trap => inner;
+}
 
 /// <summary>Options for <see cref="Usd.Initialize(UsdOptions)"/> /
 /// <see cref="UsdRuntime.Initialize(UsdOptions)"/>. All properties are
@@ -213,6 +232,14 @@ public static class UsdRuntime
     private static Module? _module;
     private static RuntimeInstance? _default;
     private static bool _initialized;
+
+    /// <summary>Module API version this library build pairs with.
+    /// The shim reports its version via the usd_module_api_version
+    /// export and Initialize refuses a module whose reported version
+    /// differs (or which has no such export, i.e. predates the
+    /// handshake). Bump together with the shim when the wire protocol
+    /// or the required-export set changes incompatibly.</summary>
+    internal const int ExpectedModuleApiVersion = 1;
     private static int _activePools;
     private static int _nextInstanceId = 1;
 
@@ -350,33 +377,6 @@ public static class UsdRuntime
     {
         ArgumentNullException.ThrowIfNull(options);
         InitializeCore(options, idempotent: false);
-    }
-
-    /// <summary>Explicit-path initialization, kept for samples, tests
-    /// and CI. No auto-discovery: <paramref name="wasmPath"/> must
-    /// exist. Note: unlike the pre-publish version, a null
-    /// <paramref name="moduleCachePath"/> now means "default
-    /// persistent per-user cache" instead of "no cache"; pass options
-    /// with EnableModuleCache=false (or set USD_WASM_SHARP_NO_CACHE=1)
-    /// to opt out.</summary>
-    /// <param name="wasmPath">usd_fullapi.wasm built from the shim.</param>
-    /// <param name="dataDir">Optional host directory preopened as guest
-    /// "/data" (WASI fd 3) for UsdStage.OpenWasi. Mirrored into the WASM
-    /// filesystem at init; guest writes under /data are written back by
-    /// SyncDataDir, so the directory must be writable.</param>
-    /// <param name="moduleCachePath">Optional explicit file for the
-    /// serialized (precompiled) module; written on first run, reused
-    /// after. Null = default cache location.</param>
-    public static void Initialize(string wasmPath, string? dataDir = null,
-                                  string? moduleCachePath = null)
-    {
-        ArgumentException.ThrowIfNullOrEmpty(wasmPath);
-        InitializeCore(new UsdOptions
-        {
-            WasmPath = wasmPath,
-            DataDirectory = dataDir,
-            ModuleCachePath = moduleCachePath,
-        }, idempotent: false);
     }
 
     internal static void InitializeCore(UsdOptions? options, bool idempotent)
@@ -1115,6 +1115,54 @@ internal sealed class RuntimeInstance
     private Memory? _memory;
     private bool _alive;
     internal bool IsAlive => _alive;
+    // Set when a guest call traps: the instance is dead from then on
+    // (see UsdTrapException). EnsureAlive() reports it; DisposeStore
+    // remains allowed so shutdown/pool disposal can proceed.
+    private bool _trapped;
+    private string? _trapMessage;
+    internal bool IsTrapped => _trapped;
+
+    /// <summary>Record a trap and produce the public exception for
+    /// it. The first trap wins; later ones (e.g. from cleanup paths)
+    /// keep the original message.</summary>
+    private UsdTrapException MarkTrapped(TrapException ex)
+    {
+        if (!_trapped)
+        {
+            _trapped = true;
+            _trapMessage = ex.Message;
+        }
+        return new UsdTrapException(
+            $"WASM module trapped in runtime '{Name}': {_trapMessage} " +
+            "The runtime instance is dead; shut down (or dispose the " +
+            "pool) and initialize again.", ex);
+    }
+
+    /// <summary>Invoke guest code, translating a Wasmtime trap into
+    /// the public trap contract (see UsdTrapException).</summary>
+    private T Guard<T>(Func<T> call)
+    {
+        try { return call(); }
+        catch (TrapException ex) { throw MarkTrapped(ex); }
+    }
+
+    /// <summary>Void-returning counterpart of Guard.</summary>
+    private void GuardV(Action call)
+    {
+        try { call(); }
+        catch (TrapException ex) { throw MarkTrapped(ex); }
+    }
+
+    /// <summary>Free guest memory from a finally/cleanup path: after
+    /// a trap even free may fail, and that secondary failure must not
+    /// mask the primary one, so traps here are recorded and
+    /// swallowed.</summary>
+    private void FreeQuiet(int ptr)
+    {
+        if (ptr == 0 || _free == null) return;
+        try { _free.Invoke(ptr); }
+        catch (TrapException ex) { _ = MarkTrapped(ex); }
+    }
     internal int LastBatchResponseBytes;
 
 
@@ -1253,7 +1301,7 @@ internal sealed class RuntimeInstance
             _instance = linker.Instantiate(_store, module);
             _memory = _instance.GetMemory("memory")
                 ?? throw new UsdException("no exported memory");
-            _instance.GetFunction("_initialize")?.Invoke();
+            GuardV(() => _instance.GetFunction("_initialize")?.Invoke());
 
             _malloc = _instance.GetFunction<int, int>("malloc")
                 ?? _instance.GetFunction<int, int>("usd_mem_malloc")
@@ -1272,7 +1320,8 @@ internal sealed class RuntimeInstance
             _syncData = _instance.GetFunction<int>("usd_sync_data");
 
             var init = Req<Func<int>>("usd_init");
-            if (init.Invoke() != 0) throw new UsdException("usd_init failed");
+            if (Guard(() => init.Invoke()) != 0) throw new UsdException("usd_init failed");
+            VerifyModuleApiVersion();
             _alive = true;
         }
         catch
@@ -1282,9 +1331,45 @@ internal sealed class RuntimeInstance
         }
     }
 
+    /// <summary>Library/module pairing handshake: the module must
+    /// report the API version this library build expects (see
+    /// UsdRuntime.ExpectedModuleApiVersion). A missing export means
+    /// the module predates the handshake; a different value means
+    /// the pairing is off. Either way the error names the remedy
+    /// instead of surfacing later as a missing-export failure.
+    /// Runs once per instance (default and each pool instance).</summary>
+    private void VerifyModuleApiVersion()
+    {
+        var fn = _instance!.GetFunction<int>("usd_module_api_version");
+        if (fn == null)
+            throw new UsdException(
+                "the WASM module has no usd_module_api_version export: " +
+                "it predates the library/module version handshake and " +
+                "cannot be paired with this UsdWasmSharp build. Use " +
+                "the module built for this library version (rebuild " +
+                "with scripts/build-module.sh, or fetch the matching " +
+                "release module with scripts/fetch-module.sh).");
+        int reported = Guard(() => fn.Invoke());
+        if (reported != UsdRuntime.ExpectedModuleApiVersion)
+            throw new UsdException(
+                $"WASM module API version mismatch: this UsdWasmSharp " +
+                $"build expects module API version " +
+                $"{UsdRuntime.ExpectedModuleApiVersion}, but the module " +
+                $"reports {reported}. Use the module built for this " +
+                "library version (rebuild with " +
+                "scripts/build-module.sh, or fetch the matching " +
+                "release module with scripts/fetch-module.sh).");
+    }
+
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal void EnsureAlive()
     {
+        if (_trapped)
+            throw new InvalidOperationException(
+                $"UsdWasmSharp runtime '{Name}' trapped and is dead " +
+                $"(trap: {_trapMessage}); shut down (or dispose the " +
+                "pool) and call Usd.Initialize() again before further " +
+                "use");
         if (!_alive)
             throw new InvalidOperationException(
                 $"UsdWasmSharp runtime '{Name}' is not initialized " +
@@ -1324,7 +1409,7 @@ internal sealed class RuntimeInstance
                 throw new UsdException(
                     "module has no usd_sync_data export (rebuild shim)");
             _callGeneration++;
-            int n = _syncData.Invoke();
+            int n = Guard(() => _syncData.Invoke());
             if (n < 0) throw new UsdException(LastError());
             return n;
         }
@@ -1379,15 +1464,15 @@ internal sealed class RuntimeInstance
     {
         _callGeneration++;
         byte[] bytes = Encoding.UTF8.GetBytes(rel + "\0");
-        int ptr = _malloc.Invoke(bytes.Length);
+        int ptr = Guard(() => _malloc.Invoke(bytes.Length));
         try
         {
             bytes.CopyTo(_memory!.GetSpan(ptr, bytes.Length));
-            int rc = export.Invoke(ptr);
+            int rc = Guard(() => export.Invoke(ptr));
             if (rc < 0) throw new UsdException(LastError());
             return rc;
         }
-        finally { _free.Invoke(ptr); }
+        finally { FreeQuiet(ptr); }
     }
 
     /// <summary>Cap the backing allocation for large PROT_NONE virtual
@@ -1409,7 +1494,7 @@ internal sealed class RuntimeInstance
                 ?? throw new UsdException(
                     "module has no usd_mem_set_reserve_cap export " +
                     "(rebuild the shim with the reserve-cap interposition)");
-            return _setReserveCap.Invoke(bytes);
+            return Guard(() => _setReserveCap.Invoke(bytes));
         }
     }
 
@@ -1452,29 +1537,30 @@ internal sealed class RuntimeInstance
     /// <summary>Live WASM-side handles; 0 after everything is disposed.</summary>
     public int LiveHandleCount
     {
-        get { lock (Gate) { EnsureAlive(); _callGeneration++; return _handleCount.Invoke(); } }
+        get { lock (Gate) { EnsureAlive(); _callGeneration++; return Guard(() => _handleCount.Invoke()); } }
     }
 
     internal void Release(int handle)
     {
         lock (Gate)
         {
-            if (!_alive || handle == 0) return;
+            if (!_alive || _trapped || handle == 0) return;
             _callGeneration++;
-            _release.Invoke(handle);  // double release is a safe no-op in shim
+            try { _release.Invoke(handle); }  // double release is a safe no-op in shim
+            catch (TrapException ex) { _ = MarkTrapped(ex); }
         }
     }
 
     internal string LastError()
     {
         int cap = 8192;
-        int ptr = _malloc.Invoke(cap);
+        int ptr = Guard(() => _malloc.Invoke(cap));
         try
         {
-            int len = Math.Min(_lastError.Invoke(ptr, cap), cap);
+            int len = Math.Min(Guard(() => _lastError.Invoke(ptr, cap)), cap);
             return Encoding.UTF8.GetString(_memory!.GetSpan(ptr, len));
         }
-        finally { _free.Invoke(ptr); }
+        finally { FreeQuiet(ptr); }
     }
 
     private void EnsureScratch(ref int ptr, ref int cap, int needed,
@@ -1500,15 +1586,16 @@ internal sealed class RuntimeInstance
                 || lastUsed > _scratchSmallUse
                 || needed > _scratchSmallUse)
                 return;
-            _free.Invoke(ptr);
+            FreeQuiet(ptr);
             ptr = 0;
             cap = 0;
         }
-        if (ptr != 0) _free.Invoke(ptr);
+        if (ptr != 0) FreeQuiet(ptr);
         long grown = Math.Max((long)needed,
                               Math.Max(ScratchFloor, (long)cap * 2));
         cap = (int)Math.Min(grown, int.MaxValue);
-        ptr = _malloc.Invoke(cap);
+        int want = cap;
+        ptr = Guard(() => _malloc.Invoke(want));
         if (ptr == 0) throw new UsdException("wasm malloc failed");
     }
 
@@ -1540,7 +1627,7 @@ internal sealed class RuntimeInstance
     private void MaybeClearLargePending()
     {
         if (_pendingBytes <= _pendingClearThreshold) return;
-        ResolvePendingClear()?.Invoke();
+        GuardV(() => ResolvePendingClear()?.Invoke());
         _pendingBytes = 0;
     }
 
@@ -1554,7 +1641,7 @@ internal sealed class RuntimeInstance
         if (raw.Pending && raw.Len > _pendingClearThreshold
             && _pendingBytes == raw.Len)
         {
-            ResolvePendingClear()?.Invoke();
+            GuardV(() => ResolvePendingClear()?.Invoke());
             _pendingBytes = 0;
         }
     }
@@ -1570,17 +1657,17 @@ internal sealed class RuntimeInstance
             _callGeneration++;  // expire span leases
             if (_pendingBytes > 0)
             {
-                ResolvePendingClear()?.Invoke();
+                GuardV(() => ResolvePendingClear()?.Invoke());
                 _pendingBytes = 0;
             }
             if (_inCap > ScratchFloor && _inPtr != 0)
             {
-                _free.Invoke(_inPtr);
+                FreeQuiet(_inPtr);
                 _inPtr = 0; _inCap = 0; _inLastUsed = 0;
             }
             if (_outCap > ScratchFloor && _outPtr != 0)
             {
-                _free.Invoke(_outPtr);
+                FreeQuiet(_outPtr);
                 _outPtr = 0; _outCap = 0; _outLastUsed = 0;
             }
         }
@@ -1648,17 +1735,18 @@ internal sealed class RuntimeInstance
         EnsureScratch(ref _outPtr, ref _outCap, ScratchFloor, _outLastUsed);
         args.CopyTo(_memory!.GetSpan(_inPtr, args.Length));
         _inLastUsed = args.Length;
+        int argsLen = args.Length;
         var pendingPtr = ResolvePendingPtr();
         int cap = pendingPtr != null
             ? Math.Min(_outCap, PendingThreshold) : _outCap;
-        int rc = fn.Invoke(selfHandle, _inPtr, args.Length, _outPtr, cap);
+        int rc = Guard(() => fn.Invoke(selfHandle, _inPtr, argsLen, _outPtr, cap));
         if (rc < 0) throw new UsdException(LastError());
         if (rc > cap)
         {
             if (pendingPtr != null && rc > PendingThreshold)
             {
                 // Parked in the shim pending slot; decode in place.
-                int ptr = pendingPtr.Invoke();
+                int ptr = Guard(() => pendingPtr.Invoke());
                 if (ptr == 0)
                     throw new UsdException("pending result has null ptr");
                 _outLastUsed = PendingThreshold;
@@ -1675,7 +1763,7 @@ internal sealed class RuntimeInstance
             }
             // Round1 path (old module): fetch without re-executing.
             EnsureScratch(ref _outPtr, ref _outCap, rc, _outLastUsed);
-            int got = _fetchPending.Invoke(_outPtr, _outCap);
+            int got = Guard(() => _fetchPending.Invoke(_outPtr, _outCap));
             if (got != rc) throw new UsdException("pending fetch mismatch");
             _pendingBytes = 0;  // fetched (shim clears/releases it)
         }
@@ -1717,7 +1805,7 @@ internal sealed class RuntimeInstance
         EnsureAlive();
         _callGeneration++;
         EnsureScratch(ref _outPtr, ref _outCap, ScratchFloor, _outLastUsed);
-        int rc = fn.Invoke(attrHandle, time.Value, _outPtr);
+        int rc = Guard(() => fn.Invoke(attrHandle, time.Value, _outPtr));
         if (rc < 0) throw new UsdException(LastError());
         if (rc == 0) return UsdRuntime.FastStatus.NoValueOrMismatch;
         if (rc != 1)
@@ -1811,7 +1899,7 @@ internal sealed class RuntimeInstance
             "usd_fast_attr_set_double",
             n => _instance!.GetFunction<int, double, double, int>(n))
             ?? throw UsdRuntime.MissingExport("usd_fast_attr_set_double");
-        _callGeneration++; return FastSetCore(fn.Invoke(attr, time.Value, v),
+        _callGeneration++; return FastSetCore(Guard(() => fn.Invoke(attr, time.Value, v)),
                            "usd_fast_attr_set_double");
     }
 
@@ -1822,7 +1910,7 @@ internal sealed class RuntimeInstance
             "usd_fast_attr_set_float",
             n => _instance!.GetFunction<int, double, float, int>(n))
             ?? throw UsdRuntime.MissingExport("usd_fast_attr_set_float");
-        _callGeneration++; return FastSetCore(fn.Invoke(attr, time.Value, v),
+        _callGeneration++; return FastSetCore(Guard(() => fn.Invoke(attr, time.Value, v)),
                            "usd_fast_attr_set_float");
     }
 
@@ -1833,7 +1921,7 @@ internal sealed class RuntimeInstance
             "usd_fast_attr_set_int32",
             n => _instance!.GetFunction<int, double, int, int>(n))
             ?? throw UsdRuntime.MissingExport("usd_fast_attr_set_int32");
-        _callGeneration++; return FastSetCore(fn.Invoke(attr, time.Value, v),
+        _callGeneration++; return FastSetCore(Guard(() => fn.Invoke(attr, time.Value, v)),
                            "usd_fast_attr_set_int32");
     }
 
@@ -1844,7 +1932,7 @@ internal sealed class RuntimeInstance
             "usd_fast_attr_set_int64",
             n => _instance!.GetFunction<int, double, long, int>(n))
             ?? throw UsdRuntime.MissingExport("usd_fast_attr_set_int64");
-        _callGeneration++; return FastSetCore(fn.Invoke(attr, time.Value, v),
+        _callGeneration++; return FastSetCore(Guard(() => fn.Invoke(attr, time.Value, v)),
                            "usd_fast_attr_set_int64");
     }
 
@@ -1855,7 +1943,7 @@ internal sealed class RuntimeInstance
             "usd_fast_attr_set_bool",
             n => _instance!.GetFunction<int, double, int, int>(n))
             ?? throw UsdRuntime.MissingExport("usd_fast_attr_set_bool");
-        _callGeneration++; return FastSetCore(fn.Invoke(attr, time.Value, v ? 1 : 0),
+        _callGeneration++; return FastSetCore(Guard(() => fn.Invoke(attr, time.Value, v ? 1 : 0)),
                            "usd_fast_attr_set_bool");
     }
 
@@ -1926,21 +2014,21 @@ internal sealed class RuntimeInstance
         {
             EnsureAlive();
             _callGeneration++;
-            int dataPtr = _malloc.Invoke(Math.Max(1, data.Length));
+            int dataPtr = Guard(() => _malloc.Invoke(Math.Max(1, data.Length)));
             byte[] extBytes = Encoding.UTF8.GetBytes(extension + "\0");
-            int extPtr = _malloc.Invoke(extBytes.Length);
+            int extPtr = Guard(() => _malloc.Invoke(extBytes.Length));
             try
             {
                 data.CopyTo(_memory!.GetSpan(dataPtr, data.Length));
                 extBytes.CopyTo(_memory!.GetSpan(extPtr, extBytes.Length));
-                int h = _stageOpenBuffer.Invoke(dataPtr, data.Length, extPtr);
+                int h = Guard(() => _stageOpenBuffer.Invoke(dataPtr, data.Length, extPtr));
                 if (h == 0) throw new UsdException(LastError());
                 return h;
             }
             finally
             {
-                _free.Invoke(dataPtr);
-                _free.Invoke(extPtr);
+                FreeQuiet(dataPtr);
+                FreeQuiet(extPtr);
             }
         }
     }
@@ -1952,15 +2040,15 @@ internal sealed class RuntimeInstance
             EnsureAlive();
             _callGeneration++;
             byte[] bytes = Encoding.UTF8.GetBytes(token + "\0");
-            int ptr = _malloc.Invoke(bytes.Length);
+            int ptr = Guard(() => _malloc.Invoke(bytes.Length));
             try
             {
                 bytes.CopyTo(_memory!.GetSpan(ptr, bytes.Length));
-                int h = _valueTypeNameFromToken.Invoke(ptr);
+                int h = Guard(() => _valueTypeNameFromToken.Invoke(ptr));
                 if (h == 0) throw new UsdException(LastError());
                 return h;
             }
-            finally { _free.Invoke(ptr); }
+            finally { FreeQuiet(ptr); }
         }
     }
 
@@ -1971,15 +2059,15 @@ internal sealed class RuntimeInstance
             EnsureAlive();
             _callGeneration++;
             byte[] bytes = Encoding.UTF8.GetBytes(relativePath + "\0");
-            int ptr = _malloc.Invoke(bytes.Length);
+            int ptr = Guard(() => _malloc.Invoke(bytes.Length));
             try
             {
                 bytes.CopyTo(_memory!.GetSpan(ptr, bytes.Length));
-                int h = _stageOpenWasi.Invoke(ptr);
+                int h = Guard(() => _stageOpenWasi.Invoke(ptr));
                 if (h == 0) throw new UsdException(LastError());
                 return h;
             }
-            finally { _free.Invoke(ptr); }
+            finally { FreeQuiet(ptr); }
         }
     }
 }

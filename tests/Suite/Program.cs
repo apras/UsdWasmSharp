@@ -34,7 +34,8 @@ internal static class Program
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(outJson))!);
 
         var sw = Stopwatch.StartNew();
-        UsdRuntime.Initialize(wasm, dataDir, cache);
+        UsdRuntime.Initialize(new UsdOptions
+        { WasmPath = wasm, DataDirectory = dataDir, ModuleCachePath = cache });
         Console.WriteLine($"module load: {UsdRuntime.ModuleLoadMs} ms " +
                           $"(cache used: {UsdRuntime.UsedModuleCache})");
         try
@@ -91,6 +92,13 @@ internal static class Program
              () => LazyMirror.RunDefaultPhase(wasm, cache));
         Area("lazy-mirror-empty",
              () => LazyMirror.RunEmptyPhase(wasm, cache));
+
+        // API-contract checks (trap contract + timecode codec):
+        // own Initialize cycles, direct assertions.
+        Area("trap-contract",
+             () => ApiContract.RunTrapPhase(wasm, dataDir, cache));
+        Area("timecode",
+             () => ApiContract.RunTimecodePhase(wasm, dataDir, cache));
 
         Console.WriteLine("---- summary ----");
         foreach (var (area, (pass, fail)) in Areas)

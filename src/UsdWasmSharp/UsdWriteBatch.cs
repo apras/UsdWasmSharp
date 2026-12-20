@@ -528,7 +528,7 @@ public sealed partial class UsdStage
 }
 
 /// <summary>Bounds-checked parser for the batch-write response.
-/// Malformed data throws InvalidDataException, never reads out of
+/// Malformed data throws UsdException, never reads out of
 /// range and never speculatively allocates from an unchecked count.</summary>
 internal static class WriteBatchProtocol
 {
@@ -543,14 +543,14 @@ internal static class WriteBatchProtocol
         byte U8(string what)
         {
             if (pos + 1 > response.Length)
-                throw new InvalidDataException(
+                throw new UsdException(
                     $"batch write response truncated reading {what} at {pos}");
             return response[pos++];
         }
         uint U32(string what)
         {
             if (pos + 4 > response.Length)
-                throw new InvalidDataException(
+                throw new UsdException(
                     $"batch write response truncated reading {what} at {pos}");
             uint v = BinaryPrimitives.ReadUInt32LittleEndian(
                 response.AsSpan(pos, 4));
@@ -561,7 +561,7 @@ internal static class WriteBatchProtocol
         {
             uint n = U32(what + " length");
             if (n > (uint)(response.Length - pos))
-                throw new InvalidDataException(
+                throw new UsdException(
                     $"batch write response {what} length {n} exceeds " +
                     $"remaining {response.Length - pos}");
             string s = System.Text.Encoding.UTF8.GetString(
@@ -572,7 +572,7 @@ internal static class WriteBatchProtocol
 
         byte version = U8("version");
         if (version != 1)
-            throw new InvalidDataException(
+            throw new UsdException(
                 $"unsupported batch write response version {version}");
         U8("reserved");
         U8("reserved");
@@ -586,7 +586,7 @@ internal static class WriteBatchProtocol
         if (itemCount != (uint)expectedKinds.Count
             || (long)itemCount * 2 > response.Length - pos
             || (long)succeeded + failed + notAttempted != itemCount)
-            throw new InvalidDataException(
+            throw new UsdException(
                 $"batch write response counts inconsistent: items " +
                 $"{itemCount} (sent {expectedKinds.Count}), succeeded " +
                 $"{succeeded}, failed {failed}, notAttempted {notAttempted}");
@@ -597,11 +597,11 @@ internal static class WriteBatchProtocol
             var kind = (UsdWriteOpKind)U8("item.kind");
             byte statusByte = U8("item.status");
             if (kind != expectedKinds[i])
-                throw new InvalidDataException(
+                throw new UsdException(
                     $"batch write response item[{i}] kind {kind} != " +
                     $"sent {expectedKinds[i]}");
             if (statusByte > 2)
-                throw new InvalidDataException(
+                throw new UsdException(
                     $"batch write response item[{i}] unknown status " +
                     $"{statusByte}");
             var status = (UsdWriteItemStatus)statusByte;

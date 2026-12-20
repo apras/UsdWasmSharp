@@ -72,17 +72,6 @@ public static class ImagingRuntime
         InitializeCore(options, idempotent: false);
     }
 
-    /// <summary>明示パスで初期化する (サンプル / テスト / CI 用)。</summary>
-    public static void Initialize(string wasmPath, string? moduleCachePath = null)
-    {
-        ArgumentException.ThrowIfNullOrEmpty(wasmPath);
-        InitializeCore(new ImagingOptions
-        {
-            WasmPath = wasmPath,
-            ModuleCachePath = moduleCachePath,
-        }, idempotent: false);
-    }
-
     private static void InitializeCore(ImagingOptions? options, bool idempotent)
     {
         options ??= new ImagingOptions();

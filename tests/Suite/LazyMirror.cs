@@ -56,7 +56,8 @@ internal static class LazyMirror
     {
         const string area = "lazy-mirror-manifest";
         string dataDir = StageTree("lazymirror-manifest", true);
-        UsdRuntime.Initialize(wasm, dataDir, cache);
+        UsdRuntime.Initialize(new UsdOptions
+            { WasmPath = wasm, DataDirectory = dataDir, ModuleCachePath = cache });
         try
         {
             void Check(bool cond, string label, string detail = "") =>
@@ -205,7 +206,8 @@ internal static class LazyMirror
     {
         const string area = "lazy-mirror-default";
         string dataDir = StageTree("lazymirror-default", false);
-        UsdRuntime.Initialize(wasm, dataDir, cache);
+        UsdRuntime.Initialize(new UsdOptions
+            { WasmPath = wasm, DataDirectory = dataDir, ModuleCachePath = cache });
         try
         {
             void Check(bool cond, string label, string detail = "") =>

@@ -260,7 +260,7 @@ public sealed partial class UsdStage
 }
 
 /// <summary>Bounds-checked parsers for the batch / prim-info responses.
-/// Malformed data throws InvalidDataException, never reads out of range
+/// Malformed data throws UsdException, never reads out of range
 /// and never speculatively allocates from an unchecked count. Parses
 /// in place from linear memory (Gate held by caller); the byte[]
 /// entry points pin the array for profile/compat use.</summary>
@@ -284,7 +284,7 @@ internal static class BatchProtocol
         private void Ensure(int count, string what)
         {
             if (count < 0 || count > Remaining)
-                throw new InvalidDataException(
+                throw new UsdException(
                     $"batch response truncated reading {what} at {_pos}: " +
                     $"need {count}, have {Remaining}");
         }
@@ -323,7 +323,7 @@ internal static class BatchProtocol
         {
             uint n = U32(what + " length");
             if (n > (uint)Remaining)
-                throw new InvalidDataException(
+                throw new UsdException(
                     $"batch response {what} length {n} exceeds " +
                     $"remaining {Remaining}");
             string s = Encoding.UTF8.GetString(_p + _pos, (int)n);
@@ -336,7 +336,7 @@ internal static class BatchProtocol
         {
             if (count > int.MaxValue
                 || (long)count * minBytesEach > Remaining)
-                throw new InvalidDataException(
+                throw new UsdException(
                     $"batch response {what} count {count} exceeds " +
                     $"remaining {Remaining} bytes");
             return (int)count;
@@ -346,12 +346,12 @@ internal static class BatchProtocol
             var reader = new WireReader(_p, _len, _pos);
             object? v;
             try { v = reader.ReadValue(); }
-            catch (InvalidDataException) { throw; }
+            catch (UsdException) { throw; }
             catch (Exception e) when (e is IndexOutOfRangeException
                                       or ArgumentOutOfRangeException
                                       or OverflowException)
             {
-                throw new InvalidDataException(
+                throw new UsdException(
                     $"batch response malformed {what} value at {_pos}", e);
             }
             _pos = reader.Position;
@@ -369,7 +369,7 @@ internal static class BatchProtocol
         var c = new Cursor(p, len);
         byte version = c.U8("version");
         if (version != 1 && version != 2)
-            throw new InvalidDataException(
+            throw new UsdException(
                 $"unsupported batch response version {version}");
         bool truncated = c.U8("truncated") != 0;
         c.U16("reserved");
@@ -389,7 +389,7 @@ internal static class BatchProtocol
         uint stringTableOffset = c.U32("stringTableOffset");
         if (stringTableOffset < (uint)c.Pos
             || stringTableOffset > (uint)len)
-            throw new InvalidDataException(
+            throw new UsdException(
                 $"batch response stringTableOffset {stringTableOffset} " +
                 $"out of range (len {len})");
         var sc = new Cursor(p, len, (int)stringTableOffset);
@@ -406,7 +406,7 @@ internal static class BatchProtocol
     private static string StringAt(string[] strings, uint id, string what)
     {
         if (id >= (uint)strings.Length)
-            throw new InvalidDataException(
+            throw new UsdException(
                 $"batch response {what} string id {id} out of range " +
                 $"(stringCount {strings.Length})");
         return strings[id];
@@ -429,7 +429,7 @@ internal static class BatchProtocol
             byte status = c.U8("attr.status");
             c.Skip(3, "attr.reserved");
             if (primIndex >= (uint)primCount)
-                throw new InvalidDataException(
+                throw new UsdException(
                     $"batch response attr[{i}] primIndex {primIndex} " +
                     $"out of range (primCount {primCount})");
             string name = StringAt(strings, nameId, "attr.name");
@@ -443,7 +443,7 @@ internal static class BatchProtocol
                 2 => new UsdBatchAttribute(
                     (int)primIndex, name, false, null,
                     c.Str("attr.error")),
-                _ => throw new InvalidDataException(
+                _ => throw new UsdException(
                     $"batch response attr[{i}] unknown status {status}"),
             };
         }
@@ -456,11 +456,11 @@ internal static class BatchProtocol
             uint nAttrs = c.U32("prim.attributeCount");
             string path = c.Str("prim.path");
             if (parent < -1 || parent >= primCount)
-                throw new InvalidDataException(
+                throw new UsdException(
                     $"batch response prim[{i}] parentIndex {parent} " +
                     $"out of range (primCount {primCount})");
             if ((long)firstAttr + nAttrs > attrCount)
-                throw new InvalidDataException(
+                throw new UsdException(
                     $"batch response prim[{i}] attribute range " +
                     $"{firstAttr}+{nAttrs} exceeds attrCount {attrCount}");
             return (parent, StringAt(strings, typeId, "prim.typeName"),
@@ -485,7 +485,7 @@ internal static class BatchProtocol
             {
                 var r = ReadPrim(i);
                 if (r.First != attrCursor)
-                    throw new InvalidDataException(
+                    throw new UsdException(
                         $"batch response prim[{i}] firstAttributeIndex " +
                         $"{r.First} != {attrCursor}");
                 prims[i] = new UsdBatchPrim(
@@ -494,7 +494,7 @@ internal static class BatchProtocol
                     attrs[attrCursor++] = ReadAttr(attrCursor - 1);
             }
             if (attrCursor != attrCount)
-                throw new InvalidDataException(
+                throw new UsdException(
                     $"batch response attrCount {attrCount} != " +
                     $"records {attrCursor}");
         }
@@ -519,7 +519,7 @@ internal static class BatchProtocol
             byte status = c.U8("attr.status");
             c.Skip(3, "attr.reserved");
             if (primIndex >= (uint)primCount)
-                throw new InvalidDataException(
+                throw new UsdException(
                     $"batch response attr[{i}] primIndex {primIndex} " +
                     $"out of range (primCount {primCount})");
             string name = StringAt(strings, nameId, "attr.name");
@@ -533,7 +533,7 @@ internal static class BatchProtocol
                 2 => new UsdBatchAttributeData(
                     (int)primIndex, name, false, null,
                     c.Str("attr.error")),
-                _ => throw new InvalidDataException(
+                _ => throw new UsdException(
                     $"batch response attr[{i}] unknown status {status}"),
             };
         }
@@ -546,11 +546,11 @@ internal static class BatchProtocol
             uint nAttrs = c.U32("prim.attributeCount");
             string path = c.Str("prim.path");
             if (parent < -1 || parent >= primCount)
-                throw new InvalidDataException(
+                throw new UsdException(
                     $"batch response prim[{i}] parentIndex {parent} " +
                     $"out of range (primCount {primCount})");
             if ((long)firstAttr + nAttrs > attrCount)
-                throw new InvalidDataException(
+                throw new UsdException(
                     $"batch response prim[{i}] attribute range " +
                     $"{firstAttr}+{nAttrs} exceeds attrCount {attrCount}");
             return (parent, StringAt(strings, typeId, "prim.typeName"),
@@ -575,7 +575,7 @@ internal static class BatchProtocol
             {
                 var r = ReadPrim(i);
                 if (r.First != attrCursor)
-                    throw new InvalidDataException(
+                    throw new UsdException(
                         $"batch response prim[{i}] firstAttributeIndex " +
                         $"{r.First} != {attrCursor}");
                 prims[i] = new UsdBatchPrimData(
@@ -584,7 +584,7 @@ internal static class BatchProtocol
                     attrs[attrCursor++] = ReadAttr(attrCursor - 1);
             }
             if (attrCursor != attrCount)
-                throw new InvalidDataException(
+                throw new UsdException(
                     $"batch response attrCount {attrCount} != " +
                     $"records {attrCursor}");
         }
@@ -985,7 +985,7 @@ public sealed partial class UsdAttribute
         if (gotElem != elem) return false;
         long bytes = (long)count * wireSize;
         if (bytes > reader.Remaining)
-            throw new InvalidDataException(
+            throw new UsdException(
                 $"VtArray payload {bytes} exceeds remaining " +
                 $"{reader.Remaining} bytes");
         return true;

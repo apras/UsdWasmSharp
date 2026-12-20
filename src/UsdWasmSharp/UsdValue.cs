@@ -560,19 +560,19 @@ internal sealed unsafe class WireReader
     private ReadOnlySpan<byte> SpanAt(int pos, int count) =>
         new(_p + pos, count);
 
-    // Bounds checks: malformed wire data fails with InvalidDataException
+    // Bounds checks: malformed wire data fails with UsdException
     // instead of IndexOutOfRange / huge speculative allocations. Valid
     // data from the shim never trips these.
     private void Ensure(int count)
     {
         if (count < 0 || count > Remaining)
-            throw new InvalidDataException(
+            throw new UsdException(
                 $"wire data truncated at {_pos}: need {count}, have {Remaining}");
     }
     private void EnsureCount(int count, int minBytesEach, string what)
     {
         if (count < 0 || (long)count * minBytesEach > Remaining)
-            throw new InvalidDataException(
+            throw new UsdException(
                 $"wire {what} count {count} exceeds remaining {Remaining} bytes");
     }
 
@@ -609,7 +609,7 @@ internal sealed unsafe class WireReader
     {
         uint n = U32();
         if (n > (uint)Remaining)
-            throw new InvalidDataException(
+            throw new UsdException(
                 $"wire string length {n} exceeds remaining {Remaining}");
         string s = Encoding.UTF8.GetString(_p + _pos, (int)n);
         _pos += (int)n;
@@ -627,7 +627,7 @@ internal sealed unsafe class WireReader
             Tag.Float => F32(),
             Tag.Double => F64(),
             Tag.TimeCode => F64(),
-            var t => throw new InvalidDataException($"expected numeric tag, got {t}"),
+            var t => throw new UsdException($"expected numeric tag, got {t}"),
         };
     }
     private string StringLike()
@@ -637,14 +637,14 @@ internal sealed unsafe class WireReader
         {
             Tag.None => "",
             Tag.String or Tag.Token or Tag.Path or Tag.AssetPath => Str(),
-            _ => throw new InvalidDataException($"expected string tag, got {t}"),
+            _ => throw new UsdException($"expected string tag, got {t}"),
         };
     }
     private void Expect(Tag expected)
     {
         var t = ReadTag();
         if (t != expected)
-            throw new InvalidDataException($"expected {expected}, got {t}");
+            throw new UsdException($"expected {expected}, got {t}");
     }
 
     public void ReadNone() => Expect(Tag.None);
@@ -669,7 +669,7 @@ internal sealed unsafe class WireReader
     {
         var t = ReadTag();
         if (t == Tag.None) return 0;
-        if (t != Tag.Handle) throw new InvalidDataException($"expected Handle, got {t}");
+        if (t != Tag.Handle) throw new UsdException($"expected Handle, got {t}");
         return I32();
     }
 
@@ -727,7 +727,7 @@ internal sealed unsafe class WireReader
     {
         var t = ReadTag();
         if (t == Tag.None) return Array.Empty<T>();
-        if (t != Tag.ValueArray) throw new InvalidDataException($"expected ValueArray, got {t}");
+        if (t != Tag.ValueArray) throw new UsdException($"expected ValueArray, got {t}");
         int n = (int)U32();
         EnsureCount(n, 1, "list");  // each element writes at least a tag
         var list = new List<T>(n);
@@ -739,7 +739,7 @@ internal sealed unsafe class WireReader
     {
         var t = ReadTag();
         if (t == Tag.None) return new Dictionary<K, V>();
-        if (t != Tag.Dict) throw new InvalidDataException($"expected Dict, got {t}");
+        if (t != Tag.Dict) throw new UsdException($"expected Dict, got {t}");
         int n = (int)U32();
         EnsureCount(n, 2, "map");
         var d = new Dictionary<K, V>(n);
@@ -762,7 +762,7 @@ internal sealed unsafe class WireReader
     {
         var t = ReadTag();
         if (t == Tag.None) return new Dictionary<string, object?>();
-        if (t != Tag.Dict) throw new InvalidDataException($"expected Dict, got {t}");
+        if (t != Tag.Dict) throw new UsdException($"expected Dict, got {t}");
         int n = (int)U32();
         EnsureCount(n, 5, "dict");  // u32 key length + at least a value tag
         var d = new Dictionary<string, object?>(n);
@@ -787,7 +787,7 @@ internal sealed unsafe class WireReader
         elem = ReadTag();
         uint n = U32();
         if (n > int.MaxValue)
-            throw new InvalidDataException($"VtArray count {n} too large");
+            throw new UsdException($"VtArray count {n} too large");
         count = (int)n;
         payload = _p + _pos;
         return true;
@@ -804,7 +804,7 @@ internal sealed unsafe class WireReader
             var elem = ReadTag();
             uint count = U32();
             if (count > int.MaxValue)
-                throw new InvalidDataException($"VtArray count {count} too large");
+                throw new UsdException($"VtArray count {count} too large");
             return ReadValueArray(elem, (int)count);
         }
         if (tag == Tag.Dict) return ReadDict();
@@ -830,7 +830,7 @@ internal sealed unsafe class WireReader
             Tag.Range2f => ReadRange2f(), Tag.Range2d => ReadRange2d(),
             Tag.Range3f => ReadRange3f(), Tag.Range3d => ReadRange3d(),
             Tag.BBox3d => ReadBBox3d(), Tag.Interval => ReadInterval(),
-            _ => throw new InvalidDataException($"unknown VtValue tag {tag}"),
+            _ => throw new UsdException($"unknown VtValue tag {tag}"),
         };
     }
 
@@ -852,7 +852,7 @@ internal sealed unsafe class WireReader
             Tag.UInt64 => U64(),
             Tag.Float => F32(),
             Tag.Double => F64(),
-            _ => throw new InvalidDataException("numeric tag"),
+            _ => throw new UsdException("numeric tag"),
         };
     }
 
@@ -865,7 +865,7 @@ internal sealed unsafe class WireReader
         {
             long bytes = (long)count * Unsafe.SizeOf<T>();
             if (bytes > Remaining)
-                throw new InvalidDataException(
+                throw new UsdException(
                     $"VtArray of {count} x {typeof(T).Name} exceeds remaining {Remaining} bytes");
             var a = new T[count];
             SpanAt(_pos, (int)bytes)
@@ -934,7 +934,7 @@ internal sealed unsafe class WireReader
             case Tag.Range2d: return ReadPodArray(count, () => new Range2d(new Vec2d(F64(), F64()), new Vec2d(F64(), F64())));
             case Tag.Range3f: return ReadPodArray(count, () => new Range3f(new Vec3f(F32(), F32(), F32()), new Vec3f(F32(), F32(), F32())));
             case Tag.Range3d: return ReadPodArray(count, () => new Range3d(new Vec3d(F64(), F64(), F64()), new Vec3d(F64(), F64(), F64())));
-            default: throw new InvalidDataException($"unknown VtArray elem tag {elem}");
+            default: throw new UsdException($"unknown VtArray elem tag {elem}");
         }
     }
 

@@ -34,7 +34,8 @@ internal static class SampleHost
             // dataDir はゲスト側では /data として見える。
             // UsdStage.OpenWasi("read-scene.usda") や
             // UsdStage.Open("/data/composition/root.usda") で使う。
-            UsdRuntime.Initialize(wasm, dataDir, cache);
+            UsdRuntime.Initialize(new UsdOptions
+            { WasmPath = wasm, DataDirectory = dataDir, ModuleCachePath = cache });
             body();
 
             // using を漏らしたラッパーがあれば、ここで気付ける。

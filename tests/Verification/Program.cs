@@ -17,7 +17,8 @@ void Check(bool cond, string label)
 }
 
 var swTotal = Stopwatch.StartNew();
-UsdRuntime.Initialize(wasmPath, dataDir, cachePath);
+UsdRuntime.Initialize(new UsdOptions
+    { WasmPath = wasmPath, DataDirectory = dataDir, ModuleCachePath = cachePath });
 Console.WriteLine($"module load: {UsdRuntime.ModuleLoadMs} ms " +
                   $"(cache used: {UsdRuntime.UsedModuleCache})");
 

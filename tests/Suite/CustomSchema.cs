@@ -54,7 +54,8 @@ internal static class CustomSchema
         }
         else
         {
-            UsdRuntime.Initialize(wasm, dataDir, cache);
+            UsdRuntime.Initialize(new UsdOptions
+            { WasmPath = wasm, DataDirectory = dataDir, ModuleCachePath = cache });
         }
         try
         {
