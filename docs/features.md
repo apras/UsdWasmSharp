@@ -1,0 +1,462 @@
+# 機能の詳細 / Feature details
+
+README から移した各機能の詳細です。概要は [README](../README.md) を
+参照してください。
+
+## 初期化の詳細
+
+- `Usd.Initialize()` は `usd_fullapi.wasm` を次の順で探します:
+  環境変数 `USD_WASM_SHARP_WASM_PATH` → アプリのベースディレクトリ →
+  `runtimes/any/native/` 配下 → カレントディレクトリ → 親方向への探索。
+  見つからない場合は探索したパス一覧を含む例外を投げます。
+- 明示指定も可能です:
+  `UsdRuntime.Initialize(new UsdOptions { WasmPath = ..., `
+  `DataDirectory = ..., ModuleCachePath = ... })`。
+  `DataDirectory` は WASI プリオープン（ゲスト `/data`）として
+  `UsdStage.OpenWasi(relativePath)` から使えます。
+- **キャッシュ方針**: 初回実行時にモジュールをコンパイル
+  （冷間 約8.7秒）し、シリアライズ済みキャッシュをユーザーキャッシュ
+  ディレクトリに保存します。2回目以降の初期化は約90ms です
+  （dataDir のミラー分を含む。ミラー代償は dataDir 総量に比例）。
+  キャッシュはモジュール内容ハッシュ + Wasmtime 版 +
+  アーキテクチャでキー付けされ、壊れている・互換性がない場合は
+  自動で再コンパイルにフォールバックします。明示指定した
+  `ModuleCachePath` はこのバージョンキー付けの対象外なので、
+  ライブラリ更新でエンジン設定が変わった場合は旧キャッシュ
+  ファイルを削除してください（残っていても読み込める場合が
+  あり、その場合は新しい設定の利点を受けられません）。
+  初回コンパイルを行ったプロセスは、キャッシュ生成後も
+  常駐メモリがキャッシュヒット時より約250MiB多く残り得ます。
+  メモリが厳しい環境では、初回実行後に再起動するか、
+  子プロセスでキャッシュを生成してから本プロセスを
+  起動してください。
+- **配布形態**: ソースは GitHub リポジトリ
+  [apras/UsdWasmSharp](https://github.com/apras/UsdWasmSharp)、
+  モジュール本体は GitHub Releases で配布します（Brotli 圧縮 約2.17MB + sha256）。
+  モジュール本体は git 履歴に入れず、
+  [`native/usd_fullapi.wasm.sha256`](../native/usd_fullapi.wasm.sha256)
+  にハッシュを記録しています。取得は
+  `bash scripts/fetch-module.sh`（Windows は
+  `scripts/fetch-module.ps1`）で、ダウンロード後に sha256 を
+  検証してから配置します。ライブラリが勝手にダウンロードする
+  ことはありません。NuGet 配布は反応を見てから検討します。
+  モジュールは [BUILDING.md](../BUILDING.md) の手順で再ビルドも
+  できます。リリース手順は
+  [docs/RELEASING.md](RELEASING.md) 参照。
+
+## 大きなツリーの遅延ミラー（ペイロード単位のオンデマンド読み込み）
+
+既定では Initialize は dataDir 全体をゲストへミラーしますが、
+初期ミラー集合を「開くのに必要なファイルだけ」に絞り、
+ペイロードの実体は必要になった時点でコピーインできます。
+USD 自身のペイロード／遅延ロードの発想を、ファイル配置の
+層にそのまま持ち込んだものです。
+
+- 初期集合の指定（どちらか一方。オプション指定が優先）:
+  - dataDir 直下に `_mirror_init.txt` を置く
+    （1行に1つの相対パス、`#` 始まりはコメント）。
+  - `UsdOptions.InitialMirrorFiles` に相対パスのリストを渡す
+    （空リスト = 何もミラーしない。`null` = 従来どおり全量）。
+  どちらも無ければ従来どおり全量ミラーで、既存の使い方の
+  挙動は変わりません。
+- 開き方: `UsdStage.Open(path, loadPolicy: LoadNone)` で
+  骨格だけ開きます。まだミラーされていないペイロードを
+  Load すると、例外にはならず USD の警告が出て、その prim には
+  ペイロードの中身が合成されないだけです（USD 標準の
+  missing payload の意味論そのまま）。
+- コピーイン: `UsdRuntime.SyncFile("sub/payload.usda")`
+  （成功で 0、失敗は例外）/ `UsdRuntime.SyncDirectory("elements/isCoral")`
+  （コピーしたファイル数を返す）。コピーインしたファイルは
+  初期ミラーと同じ扱いで登録されるため、編集後の
+  `SyncDataDir()` 書き戻しも効きます。再 Sync はホスト側の
+  編集を取り込みます（削除の伝播はありません）。
+- ロード: コピーイン後に素の `Load` を再試行しても効きません
+  （失敗したロードは prim index にキャッシュされ、ファイルが
+  増えても再解決されない）。`Unload` を挟むのが正解で、
+  合成ヘルパー `stage.LoadOnDemand(primPath, dataSubtree)` が
+  Sync → Unload → Load をまとめて行います。Sync の粒度は
+  ペイロードの置かれたサブツリーが実用的です（ペイロード自身の
+  参照は同じサブツリー内にあります）。
+- 成功判定: `UsdPrim.IsLoaded()` は「ロード状態」であって
+  合成の成否ではありません（開けなかったペイロードでも
+  loaded と出ます）。中身（子 prim や属性値）があるかで
+  判定してください。
+- プール: `UsdRuntimePoolOptions.InitialMirrorFiles` と
+  リースの `SyncFile` / `SyncDirectory` が同じ形で使えます。
+
+実測（Moana Island Scene、総量 3,277,024,210 bytes のツリー）:
+初期ミラー 22 ファイル / 81,247 bytes で初期化し、LoadNone で
+187 prims を開き（ネイティブ pxr と一致）、
+`SyncDirectory("elements/isCoral")`（104 ファイル /
+435,337,076 bytes、0.75 秒）ののち `LoadOnDemand` で
+114,177 prims、サブツリー一括読み 728,486 属性まで
+ネイティブと一致を確認しました。全量ミラーでは初期化自体が
+上限に当たっていたツリーです。
+
+## カスタムスキーマ（コードレス）
+
+独自スキーマを C++ クラスとして書かず、スキーマ定義レイヤーだけで
+追加する「コードレススキーマ」に対応しています。usdGenSchema が
+生成するのと同じ形式の `plugInfo.json` と
+`resources/generatedSchema.usda`（fallback 値を含むクラス定義）を
+プラグインディレクトリに用意し、データディレクトリ内に配置して、
+初期化時に登録します。
+
+```csharp
+using UsdWasmSharp;
+
+Usd.Initialize(new UsdOptions
+{
+    DataDirectory = "data",                      // ゲスト /data になるフォルダ
+    PluginPaths = new[] { "plugins/MySchemas" }, // DataDirectory からの相対パス
+});
+
+using var stage = UsdStage.CreateInMemory();
+using var prim = stage.DefinePrim("/Widget", "MyWidget"); // 自作スキーマの型名がそのまま使える
+using var size = prim.GetAttribute("size");               // fallback 値も解決される
+```
+
+使うときの注意:
+
+- `PluginPaths` の各要素は **plugInfo.json を含むディレクトリ
+  そのもの**を指してください。親ディレクトリは走査されません。
+- プラグインディレクトリは DataDirectory の下に置く必要があります
+  （ゲストにミラーされるのは /data 配下のため）。DataDirectory
+  配下の絶対パスや、`/data/...` のゲストパスでも指定できます。
+- スキーマの TfType 名と schemaIdentifier を同じ名前にすると
+  エイリアス競合で登録に失敗します。本家の慣習どおり、TfType は
+  `MyLibWidget` のような接頭辞付き、識別子は `MyWidget` のように
+  分けてください。
+- 一般のゲスト環境変数は `UsdOptions.EnvironmentVariables` で
+  渡せます（`PXR_PLUGINPATH_NAME` を直接指定しても登録できます）。
+  プール（`UsdRuntimePoolOptions`）にも同じ2つのオプションが
+  あります。
+- C++ クラスとしてコンパイルする方式（usdGenSchema → モジュール
+  再ビルドへの組み込み）は、ライブラリ利用者のフローではなく
+  上級パスです。
+
+検証はテストスイート（`tests/Suite`）の custom-schema エリアで
+行っています（ネイティブ pxr の ground truth と一致を確認）。
+
+## Imaging（オプション）: レンダリング向けデータ抽出
+
+コアとは別に、**任意の imaging モジュール**
+（`native/usd_imaging.wasm`、14,177,192 bytes (約14.2MB、Brotli 圧縮で 2,335,624 bytes)）と
+`UsdWasmSharp.Imaging` パッケージがあります。コアのモジュールと
+利用者は影響を受けません。
+
+中身は OpenUSD の UsdImaging + Hydra レンダインデックスを WASM 内で
+動かし、手書きのキャプチャデリゲートで「描画に必要なデータ」を
+取り出すものです。公開 API は全面生成ではなく、データクラスを
+厳選生成 + 抽出 API 手書きという構成です。
+
+```csharp
+using UsdWasmSharp.Imaging;
+
+ImagingRuntime.Initialize();  // usd_imaging.wasm を自動探索
+var scene = ImagingStage.Open("scene.usdc").Extract();
+foreach (var mesh in scene.Meshes)
+    Console.WriteLine($"{mesh.Path}: {mesh.Points.Length} points, " +
+                      $"material={mesh.MaterialPath}");
+foreach (var mat in scene.Materials)
+    Console.WriteLine($"{mat.Path}: diffuse=" +
+        string.Join(",", mat.PreviewSurface()?.DiffuseColor ?? []));
+ImagingRuntime.Shutdown();
+```
+
+抽出できるもの: メッシュ（トポロジ・頂点・法線・primvar 全般・
+ワールド変換・マテリアル束縛）、PointInstancer のインスタンシング
+基礎（instance indices / instance primvars / 合成済みワールド変換）、
+UsdPreviewSurface のパラメータとマテリアルネットワーク、
+カメラ（Hydra 報告値 = scene unit の 1/10。mm 換算プロパティ付き）、
+ライト（型・パラメータ・変換）。
+
+**これはレンダラではありません。** WASM 内で HdStorm は動きません
+（GL が無いため）。方針は「Hydra が抽出し、ホストが描く」です。
+ホスト側で描く実演として、抽出データだけで CPU ラスタライズして
+PNG を出すサンプル [`samples/RenderPreview/`](../samples/RenderPreview/)
+があります（`bash samples/run_imaging_sample.sh`）。
+
+制限（黙って落とさず `ExtractedScene.Unsupported` に理由付きで
+報告されるものを含む）:
+
+- 対応外ジオメトリ: Points / BasisCurves / NurbsCurves / Volume は
+  抽出されず unsupported として報告される。
+- GeomSubset 単位のマテリアル分割は未対応（親メッシュは
+  subset なしで抽出され、subset は unsupported として報告される）。
+- ネストしたインスタンシングは未対応（報告され、変換は省略される）。
+- 時刻は Default のみ（アニメーション抽出は未対応）。
+- ステージは単一ファイル前提。外部参照・ペイロードを含むステージは
+  コア API 側の WASI ミラー経路が imaging にはまだ無いため未対応。
+- マテリアルは束縛されたものだけが populated される（Hydra の仕様）。
+  UsdPreviewSurface 以外のシェーダのパラメータはネットワークの
+  ノード情報として得られるが、意味解釈はホスト側の仕事。
+- 法線は subdivisionScheme="none" のときだけ Hydra から流れる
+  （OpenSubdiv による細分割面の生成はホスト側レンダラの仕事）。
+- primvar の `TypeName` は Vt 型名（例 `VtArray<float>`）で、
+  Sdf 型名（`float[]`）ではない。
+- インスタンシングされたプロトタイプは、Hydra の
+  instancer-scoped な rprim ID（例 `/World/Copies/proto0_Box_id0`）
+  で別メッシュとして現れ、元のプロトタイプも非インスタンスとして
+  抽出される。対応付けは `InstancerPath` で行う。
+
+ビルドは `bash scripts/build-imaging-module.sh`、取得は
+`bash scripts/fetch-imaging-module.sh`、テストは
+`bash tests/Imaging/run_imaging_tests.sh` です。詳細は
+[BUILDING.md](../BUILDING.md) の "Imaging module" 節を参照。
+
+**English:** Optional imaging module + `UsdWasmSharp.Imaging`:
+UsdImaging/Hydra runs inside WASM and a hand-written capture delegate
+extracts render-ready data (meshes, primvars, instancing basics,
+UsdPreviewSurface materials, cameras, lights). It is **not** a
+renderer — no HdStorm, no GPU inside WASM; the host renders.
+Unsupported geometry/subsets are reported, never silently dropped.
+
+## 高速 API（バッチ読み / スカラ高速経路）
+
+生成 API に加えて、手書きの高速経路があります（いずれも追加的で、
+生成 API の意味論は不変）:
+
+```csharp
+// サブツリー全体を1回の境界呼び出しで読む（ハンドル生成なし）
+UsdBatchResult batch = stage.ReadBatch(new UsdBatchReadOptions
+{
+    RootPath = "/World",          // 既定 "/"
+    AuthoredAttributesOnly = false,
+    MaxPrims = 0,                 // 0 = 無制限（Truncated で通知）
+});
+foreach (UsdBatchPrim prim in batch.Prims)
+    Console.WriteLine($"{prim.Path} ({prim.TypeName})");
+
+// 完全一致型のみ・変換なしのスカラ高速経路
+if (sizeAttr.TryGetDouble(out double size)) { /* ... */ }
+sizeAttr.SetDouble(4.5);          // 型不一致なら false（値は不変）
+
+// ハンドル生成なしの prim 情報
+if (stage.TryGetPrimInfo("/World/Cube", out UsdPrimInfo info)) { /* ... */ }
+
+// struct レコード版バッチ読み（per-record alloc なし）
+UsdBatchStructResult batch2 = stage.ReadBatchStruct();
+
+// 配列のゼロコピー span（次回 API 呼び出しで失効。下記寿命規則参照）
+if (pointsAttr.TryGetArraySpan<Vec3f>(out var lease) && lease != null)
+{
+    using (lease)
+        Console.WriteLine(lease.Span.Length); // 次の API 呼び出し前に使う
+}
+
+// バッチ書き（構築・一括 authoring 用。原子性なし、下記参照）
+var write = new UsdWriteBatch()
+    .DefinePrim("/World/Box", "Cube")
+    .CreateAndSetAttribute("/World/Box", "size", "double", 2.0, custom: false);
+UsdWriteBatchResult written = stage.WriteBatch(write);
+```
+
+使い分け: **スカラー主体**の全属性走査は `ReadBatch` /
+`ReadBatchStruct` が速く、**大配列主体**（メッシュ点列など）は
+生成 API の `Get`（POD 配列 memcpy 化済み）や
+`TryGetArraySpan<T>` / `TryGetArrayPooled<T>` が速いです
+（ベンチの chess bulk: 旧 API 15.7ms vs バッチ 18.8ms）。
+`TryGetDouble` 等は完全一致型のみで変換しません（値なし・型不一致は
+`false`）。`Get<T>()` は高速経路を試し、必要なら従来経路へ
+フォールバックします。バッチの上限到達時は走査を停止し
+`Truncated=true`、root prim は述語に関わらず常に含まれます。
+バッチ応答の解析は内部ロック（Gate）保持中に行われるため、
+並行利用では他スレッドの API 呼び出しがその間待たされます。
+
+**span の寿命規則**: `TryGetArraySpan<T>` が返す
+`ReadOnlySpan<T>` は WASM 線形メモリへのゼロコピー参照で、
+**次の API 呼び出しで失効**します（generation チェックは
+取得時にのみ働きます）。失効後に保持した span を読むのは
+未定義動作で、解放・再利用されたバッファの無関係な
+データが見えることもあります。呼び出しを跨いで保持したい場合は
+`TryGetArrayPooled<T>`（ArrayPool、返却必須）か通常の `Get`
+を使ってください。
+
+**バッチ書きの意味論**: `WriteBatch` は **原子性がありません**
+（ロールバックしません）。既定では全アイテムを順に試行し、
+項目別ステータス（Success / Failed / NotAttempted + エラー文）を
+返します。`StopOnFirstError` で最初の失敗で停止できます。
+全体が不正なリクエストや dispose 済み stage では例外となり、
+何も適用されません。関係・メタデータ・primvar・variant・参照等の
+authoring は未対応で、生成 API を使ってください。使い分けは
+**構築・一括 authoring は `WriteBatch`、保持ハンドルの繰り返し
+更新は高速スカラー `SetDouble` 等**です（authoring は USD 本体が
+支配的で、境界跨ぎを1回にしても改善は約8%でした）。
+
+**メモリ使用量と仮想メモリ予約の上限**: Linux x64・
+キャッシュヒット時の実測で、初期化直後（after_init）RSS は
+約112MiB、open_big 後は約118MiB、big_test を保持したままの
+チェスセット bulk 後は約160MiBです。RSS には共有クリーン
+ページ（実測で約37MiB）が含まれるため、実コストは PSS の方が
+低く出ます。Initialize 後は既定でホスト側 glibc arena の
+free 保持分を OS へ返します（Linux 以外では no-op。
+`UsdOptions.TrimHostAllocatorAfterInitialize = false` で
+無効化可）。大きな batch 結果バッファも復号後・次回の小さい
+呼び出しで解放され、`UsdRuntime.TrimBuffers()` で明示解放も
+できます。さらに絞りたい場合は
+`UsdOptions.LowMemory = true`（プールは
+`UsdRuntimePoolOptions.LowMemory = true`）で、結果バッファの
+解放閾値、batch 予約 hint、scratch 保持閾値を下げられます。
+
+SdfPath ノードプールは 256MiB + 320MiB の仮想メモリを
+予約します。native では仮想のみですが、Emscripten 上では
+そのまま実確保化して RSS が約710MB に膨らんでいました。
+現在は予約ごとに上限付き backing（既定 **32MiB/予約**、
+prim 約209万 / prop 約168万ノード分）に差し替えています。
+`UsdRuntime.SetVirtualMemoryReserveCap(bytes)` で変更できますが
+（0 = 上限無効、Initialize 後・stage を開く前に呼ぶこと）、
+小さくしても backing が未タッチのため RSS は下がらず、
+線形メモリの footprint と収容ノード数だけが減ります。
+**警告**: 上限超過はきれいなエラーではなく、guest heap の
+破壊から trap となり、そのインスタンスは再利用できません。
+容量が確実に収まる場合以外は既定の32MiBを維持してください。
+168万 prop ノード級の実シーンは未検証です。
+
+**OpenBuffer のレイヤ識別子**: `UsdStage.OpenBuffer` は内容アドレス
+方式（ハッシュ名）の内部ファイルを使うため、root layer の
+identifier がハッシュ名になります（繰り返し open でのメモリ蓄積を
+止めるための観測可能な変更です）。
+
+## 並列処理（マルチインスタンスプール）
+
+WASM モジュール自体は単一スレッドです（WASM スレッドは現行の
+Wasmtime スタックではホストできません）。そのため1つのランタイム
+への呼び出しは内部ロックで直列化されます。複数スレッドから呼ぶ
+こと自体は安全ですが、並列にはなりません。
+
+独立した作業（ファイルごと・ステージごと）を並列化するには
+`UsdRuntimePool` を使います。コンパイル済みモジュールを共有する
+独立した WASM インスタンス（各自 Store・線形メモリ・ハンドル表を
+持つ）を複数持ち、リースしたインスタンス上で通常の API がそのまま
+動きます:
+
+```csharp
+Usd.Initialize();
+using var pool = UsdRuntimePool.Create(4);
+
+var results = files.AsParallel().Select(f => pool.Run(() =>
+{
+    using var stage = UsdStage.OpenBuffer(File.ReadAllBytes(f));
+    return stage.ReadBatch().Prims.Count;
+})).ToArray();
+```
+
+- `pool.Run(work)` / `pool.RunAsync(work)` がリース取得・返却を
+  担います。明示的に取る場合は `using var lease = pool.Lease();`
+  （空きがなければブロック、`TryLease(timeout)` もあります）。
+- **ハンドルは作成したインスタンス専用**です。リースの外や別
+  リースで使うと `InvalidOperationException` になります
+  （Dispose だけはどこからでも可）。ステージを跨いで渡すのではなく、
+  作業単位ごとに開いてください。
+- プール作成は安価です（モジュール共有、インスタンス化のみで
+  1つ約6ms）。メモリはインスタンス数に比例します: 大きなステージを
+  開いてバッチ読みした状態で1インスタンスあたり RSS 約15〜20MB
+  増（デフォルトランタイム込みの全体で、8インスタンス時 約266MB）。
+  コア数を超えるプールはメモリだけ増えます。
+- `dataDir` をプールに渡すこともできますが、ミラーと
+  `SyncDataDir` はインスタンスごとに独立するため、同じパスへの
+  並行書き込みは競合します。並列作業では `OpenBuffer` か
+  インスタンスごとの別ディレクトリが素直です。
+- メモリを絞りたい場合は `UsdRuntimePoolOptions.LowMemory`
+  を有効化できます（結果バッファ解放・batch hint・scratch
+  保持閾値を各インスタンスで下げます。予約上限は不変です）。
+- プールを Dispose してから `Usd.Shutdown()` してください
+  （プール生存中の Shutdown は例外になります）。
+
+実測（開発機、固定総作業量、5ラウンド中央値、
+チェックサム全一致）: big_test open+バッチ読み24件は
+2/4/8インスタンスで **1.82 / 2.82 / 3.41倍**、チェスセット
+open+バッチ読み24件は **1.78 / 2.77 / 3.35倍**、authoring
+（2000 Cube 構築）16件は **1.95 / 3.66 / 4.93倍**でした。
+単一ステージ内の処理は速くなりません（コンポジションの TBB 並列に
+相当するものはありません）。効くのは独立作業のスループットです。
+
+**English:** The WASM module is single-threaded, so one runtime
+serializes all calls. `UsdRuntimePool` runs N independent WASM
+instances sharing the one compiled module (about 6 ms to create
+each, roughly 15-20 MB RSS each with a large stage open) for
+parallel throughput across independent files/stages. Handles belong
+to the instance that created them; cross-instance use throws.
+Measured speedups at 2/4/8 instances: 1.8/2.8/3.4x (big scene
+open+batch read), 1.8/2.8/3.4x (chess set), 2.0/3.7/4.9x
+(authoring). A single stage does not get faster.
+`UsdRuntimePoolOptions.LowMemory` lowers per-instance buffer
+retention thresholds without changing the reserve cap.
+
+## 同じファイルの繰り返しオープン（ステージキャッシュ）
+
+同じファイルを何度も開くワークロード（プレビューの再生成、
+バリデーションの再実行など）では、`UsdStageCache` を使うと
+2回目以降のオープンが合成済みステージの再利用になります:
+
+```csharp
+using var cache = new UsdStageCache();
+using var stage1 = cache.OpenWasi("scene.usda");   // 合成が走る
+using var stage2 = cache.OpenWasi("scene.usda");   // 同じステージが返る
+```
+
+- 開き方は `Open` / `OpenWasi` / `OpenBuffer` の3形状で、
+  `UsdStage` 側の対応する開き方と同じ引数です。キャッシュ自体は
+  生成バインディングのクラスで、`Size()` / `Contains(stage)` /
+  `Erase(stage)` / `EraseAll(…)` / `Clear()` もそのまま使えます。
+- **ヒット時は同じステージそのもの**が返ります（ラッパーだけが
+  新しいハンドル）。片方のラッパーでの編集はもう片方からも見え、
+  ロード状態も共有されます。
+- マッチングは USD 本来の規則です: ルートレイヤー・セッション
+  レイヤー・リゾルバコンテキスト・（あれば）ステージ人口マスクが
+  一致すればヒットします。**`InitialLoadSet` はマッチングに
+  含まれません** — `LoadNone` で開いたステージを `LoadAll` で
+  開き直しても、キャッシュヒット時はそのまま（ペイロードは
+  未ロードのまま）返ります。ロードセットが効くのはステージが
+  新規作成されるときだけです。
+- キャッシュはランタイムインスタンスごとです。プールの別リース
+  とは共有されません（別リースのキャッシュを使うと
+  `InvalidOperationException`）。永続化はしません（プロセス内
+  のみ）— OpenUSD の `UsdStageCache` そのままの意味論です。
+- 実測（本番モジュール、C# API 経由の open+traverse、
+  同一プロセスで同一ファイルを繰り返しオープン）:
+  museum（12,019 prims）722 ms → 5.8 ms（約125倍）、
+  Moana coral（113,967 prims）2,355 ms → 93 ms（約25倍）。
+  繰り返し側の残りコストはほぼ traverse のハンドル往復で、
+  オープン自体はミリ秒未満です。初回オープンのコストは
+  消えません（レイヤーの初回タッチが支配的）。別ファイルを
+  次々に開く作業には効かず、そちらはプール（上の節）の
+  担当です。再測定は `tests/StageCachePerf`（opt-in、
+  スイートには含めない）でできます。
+
+**English:** For repeated opens of the same file, `UsdStageCache`
+(the generated binding class) gains hand-written `Open` /
+`OpenWasi` / `OpenBuffer` overloads that bind it during the open
+— `UsdStageCacheContext` is scoped RAII and cannot be generated.
+A hit returns the same stage (a fresh wrapper handle over it):
+edits and load state are shared, `Size()` does not grow, and the
+initial load set is not part of matching (a `LoadAll` re-open of a
+`LoadNone` stage returns it still unloaded — USD's own semantics).
+Caches are per runtime instance and in-memory only. Measured on
+the production module (open+traverse through the C# API):
+museum 722 ms → 5.8 ms (~125x), Moana coral 2,355 ms → 93 ms
+(~25x) for repeat opens — the repeat remainder is the traverse's
+handle round-trips; the open itself is sub-millisecond. First
+opens are unchanged. Re-measure with the opt-in
+`tests/StageCachePerf` program.
+
+## ネイティブとの特性比較
+
+性能の数値表は [benchmarks.md](benchmarks.md) を参照。
+ここでは特性の対比を置きます。
+
+| 項目 | ネイティブ C++ OpenUSD | UsdWasmSharp |
+|---|---|---|
+| API カバレッジ | 全 API（imaging/Hydra・ツール含む） | コア生成 94.8%（imaging/Hydra・MaterialX 無し） |
+| スレッド | TBB 並列合成・並列処理可 | 1ランタイムは単一スレッド（直列化）。独立作業は UsdRuntimePool でマルチインスタンス並列可 |
+| 配布 | プラットフォーム別ネイティブライブラリ＋プラグインツリー（実測 lib 約79MB / .so 65個） | 単一 .wasm 15.9MB（Brotli 約2.17MB）＋ Wasmtime NuGet |
+| サンドボックス | プロセス内実行、フルファイルアクセス | WASM 内実行、アクセスは WASI プリオープンとバッファのみ |
+| 起動 | 即時 | 冷間約8.7秒 → キャッシュ後約90ms |
+| メモリ | ベンチ peak RSS 約62MB | after_init RSS 約112MiB、open_big 約118MiB、チェス bulk 後 約160MiB（予約上限既定32MiB/予約） |
+| 言語 | C++ / Python (pxr) | 型付き C#（補完可）、Python 不要 |
+| 外部参照 | フルリゾルバ | dataDir 内ミラー経由。dataDir 外の参照は解決不可（flatten か dataDir 内配置が前提） |
+
+代償（起動コスト・細粒度アクセスの遅さ・多ファイル制約）と
+引き換えに得るのは、単一ファイル配布、サンドボックス安全性、
+型付き C# API です。
