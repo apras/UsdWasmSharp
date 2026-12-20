@@ -345,9 +345,11 @@ public static class UsdRuntime
     // way that makes previously serialized modules incompatible; part
     // of the default cache file name.
     // v2: parallel-compilation Engine config
-    // v3: WithUnwindInfo(false) Engine config (serialized module
-    //     ~2.4 MB smaller, RSS ~3 MiB lower, speed unchanged;
-    //     trap backtraces were already nameless)
+    // v3: WithUnwindInfo(false) Engine config except on Windows
+    //     (serialized module ~2.4 MB smaller, RSS ~3 MiB lower,
+    //     speed unchanged; trap backtraces were already nameless.
+    //     Windows keeps unwind info: Wasmtime requires it for
+    //     Wasm exceptions there and rejects the config otherwise)
     private const int CacheFormatVersion = 3;
 
     /// <summary>Wall time to compile (or deserialize) the WASM module.</summary>
@@ -377,6 +379,20 @@ public static class UsdRuntime
     {
         ArgumentNullException.ThrowIfNull(options);
         InitializeCore(options, idempotent: false);
+    }
+
+    /// <summary>Engine configuration shared by every instance.
+    /// Unwind info is disabled where Wasmtime allows it (smaller
+    /// serialized module, lower RSS); on Windows Wasmtime requires
+    /// unwind info for Wasm exception handling and rejects the
+    /// configuration outright ("the configuration is not valid"),
+    /// so it stays enabled there.</summary>
+    internal static Config CreateEngineConfig()
+    {
+        var config = new Config().WithParallelCompilation(true);
+        if (!OperatingSystem.IsWindows())
+            config.WithUnwindInfo(false);
+        return config;
     }
 
     internal static void InitializeCore(UsdOptions? options, bool idempotent)
@@ -413,9 +429,7 @@ public static class UsdRuntime
             var sw = Stopwatch.StartNew();
             try
             {
-                _engine = new Engine(new Config()
-                    .WithParallelCompilation(true)
-                    .WithUnwindInfo(false));
+                _engine = new Engine(CreateEngineConfig());
                 _module = LoadModule(_engine, wasmPath, cachePath);
                 ModuleLoadMs = sw.ElapsedMilliseconds;
                 _default = new RuntimeInstance(

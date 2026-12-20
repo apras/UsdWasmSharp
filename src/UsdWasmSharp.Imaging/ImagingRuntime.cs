@@ -97,9 +97,13 @@ public static class ImagingRuntime
             var sw = System.Diagnostics.Stopwatch.StartNew();
             try
             {
-                _engine = new Engine(new Config()
-                    .WithParallelCompilation(true)
-                    .WithUnwindInfo(false));
+                // Same engine configuration as the core runtime
+                // (unwind info off except on Windows, where
+                // Wasmtime requires it for Wasm exceptions).
+                var config = new Config().WithParallelCompilation(true);
+                if (!OperatingSystem.IsWindows())
+                    config.WithUnwindInfo(false);
+                _engine = new Engine(config);
                 _module = LoadModule(_engine, wasmPath, cachePath);
                 ModuleLoadMs = sw.ElapsedMilliseconds;
                 _instance = new ImagingInstance(_engine, _module);
