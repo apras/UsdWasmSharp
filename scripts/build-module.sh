@@ -54,19 +54,29 @@ log() { printf '\n=== %s ===\n' "$*"; }
 
 # ---------------------------------------------------------------- emsdk
 log "emsdk $EMSDK_VERSION ($EMSDK_DIR)"
-if [ ! -d "$EMSDK_DIR/.git" ]; then
-  git clone --depth 1 https://github.com/emscripten-core/emsdk.git "$EMSDK_DIR"
-fi
-# install/activate are no-ops when the pinned version is already present.
-"$EMSDK_DIR/emsdk" install "$EMSDK_VERSION"
-"$EMSDK_DIR/emsdk" activate "$EMSDK_VERSION"
-# shellcheck disable=SC1091
-source "$EMSDK_DIR/emsdk_env.sh" >/dev/null
-emcc --version | head -1
-if ! emcc --version | head -1 | grep -q " $EMSDK_VERSION "; then
-  echo "error: emcc is not $EMSDK_VERSION (see above); refusing to build" >&2
-  echo "       a module that would silently differ from the pinned toolchain" >&2
-  exit 1
+# A pre-provisioned emcc of exactly the pinned version (e.g. CI's
+# emscripten-core/setup-emsdk step) is used as-is. The manual emsdk
+# clone/install below remains for developer machines; on hosted CI
+# runners it died silently during the SDK download (first runs,
+# 2026-12-20), so CI provisions emsdk with the standard action.
+if command -v emcc >/dev/null 2>&1 && \
+   emcc --version 2>/dev/null | head -1 | grep -q " $EMSDK_VERSION "; then
+  echo "using pre-provisioned emcc: $(emcc --version | head -1)"
+else
+  if [ ! -d "$EMSDK_DIR/.git" ]; then
+    git clone --depth 1 https://github.com/emscripten-core/emsdk.git "$EMSDK_DIR"
+  fi
+  # install/activate are no-ops when the pinned version is already present.
+  "$EMSDK_DIR/emsdk" install "$EMSDK_VERSION"
+  "$EMSDK_DIR/emsdk" activate "$EMSDK_VERSION"
+  # shellcheck disable=SC1091
+  source "$EMSDK_DIR/emsdk_env.sh" >/dev/null
+  emcc --version | head -1
+  if ! emcc --version | head -1 | grep -q " $EMSDK_VERSION "; then
+    echo "error: emcc is not $EMSDK_VERSION (see above); refusing to build" >&2
+    echo "       a module that would silently differ from the pinned toolchain" >&2
+    exit 1
+  fi
 fi
 
 # -------------------------------------------------------------- OpenUSD

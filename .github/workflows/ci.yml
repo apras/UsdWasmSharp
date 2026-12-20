@@ -4,11 +4,13 @@
 # pinned Emscripten + pinned OpenUSD tag + patches/ -- and upload it as
 # an artifact with its sha256. This is the reproducibility proof; it is
 # also the expensive job (~20-40 min cold on a 4-core runner, mostly
-# the OpenUSD WASM build), so the emsdk tree and the OpenUSD install
-# prefix are cached with exact-match keys (no restore-keys: a stale
-# install prefix built from different inputs must never be reused
-# silently, because build-module.sh skips the OpenUSD build when
-# libusd_m.a already exists).
+# the OpenUSD WASM build), so the OpenUSD install prefix is cached
+# with an exact-match key (no restore-keys: a stale install prefix
+# built from different inputs must never be reused silently,
+# because build-module.sh skips the OpenUSD build when libusd_m.a
+# already exists). Emscripten itself is provisioned by the
+# setup-emsdk action (build-module.sh uses a pre-provisioned emcc
+# of the pinned version when one is on PATH).
 #
 # Job 2 (verify, Linux/Windows/macOS): download that exact artifact and
 # run the C# verification demo against it. The .wasm is
@@ -83,16 +85,32 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # emsdk tree is ~1.7 GB; install prefix subset below is ~106 MB
-      # (full prefix incl. build/ and src/ is ~384 MB and is not needed
-      # once libusd_m.a exists -- gen_resources.py needs lib/usd +
-      # plugin, the link needs lib + include).
-      - name: Cache emsdk
-        uses: actions/cache@v4
-        with:
-          path: .deps/emsdk
-          key: emsdk-${{ env.EMSDK_VERSION }}-${{ runner.os }}${{ inputs.bust_cache }}
+      # Diagnostics for the first CI runs: the manual emsdk install
+      # in build-module.sh died silently on hosted runners during the
+      # SDK download (2026-12-20). Probe the exact payload URLs and
+      # runner resources, surfaced as annotations (logs need a login).
+      - name: Probe emsdk download endpoints
+        run: |
+          for url in \
+            "https://storage.googleapis.com/webassembly/emscripten-releases-builds/deps/node-v24.19.0-linux-x64.tar.xz" \
+            "https://storage.googleapis.com/webassembly/emscripten-releases-builds/linux/0c579737e35d4ae5609d3984dbda51ac113f7dff/wasm-binaries.tar.xz"; do
+            echo "::error::probe $url"
+            curl -sS -o /dev/null --max-time 120 \
+              -w "::error::http=%{http_code} bytes=%{size_download} time=%{time_total}s speed=%{speed_download}B/s\n" \
+              "$url" || echo "::error::curl failed rc=$? for $url"
+          done
+          df -h / /home/runner/work | sed "s/^/::error::df: /"
+          free -m | sed "s/^/::error::mem: /"
 
+      - name: Set up Emscripten
+        uses: emscripten-core/setup-emsdk@v14
+        with:
+          version: ${{ env.EMSDK_VERSION }}
+
+      # install prefix subset below is ~106 MB (full prefix incl.
+      # build/ and src/ is ~384 MB and is not needed once libusd_m.a
+      # exists -- gen_resources.py needs lib/usd + plugin, the link
+      # needs lib + include).
       - name: Cache OpenUSD install prefix
         uses: actions/cache@v4
         with:
@@ -112,7 +130,6 @@ jobs:
           set -o pipefail
           bash scripts/build-module.sh 2>&1 | tee build-module.log
         env:
-          EMSDK_DIR: ${{ github.workspace }}/.deps/emsdk
           OPENUSD_DIR: ${{ github.workspace }}/.deps/OpenUSD
           INSTALL_DIR: ${{ github.workspace }}/.deps/openusd-install
           OUT: ${{ github.workspace }}/native/usd_fullapi.wasm
