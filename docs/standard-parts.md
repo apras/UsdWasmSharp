@@ -20,7 +20,7 @@ is a bug in this document.
 | Thread limit | `tbb::global_control(max_allowed_parallelism, 1)` and `PXR_WORK_THREAD_LIMIT=1` | oneTBB's official control API; OpenUSD's official `TfEnvSetting` |
 | Crate file reads | `USDC_USE_PREAD=1`, set in the shim's init | Upstream OpenUSD's own `TfGetenvBool` switch in `CrateFile::Open` — not a fork |
 | Plugin / schema registration | `PlugRegistry` API; user codeless schemas via `PXR_PLUGINPATH_NAME` passed through the WASI environment | OpenUSD's official plugin mechanism; Wasmtime's official `WithEnvironmentVariable` host API |
-| File access | WASI preview 1 preopens; WASMFS inside the guest | The standard WASI filesystem surface; Emscripten's standard filesystem |
+| File access | WASI preview 1 preopens; WASMFS inside the guest; the shim's mirror/open paths call WASI syscalls directly (special part 10) | The standard WASI filesystem surface; Emscripten's standard filesystem |
 | Static registration | `-Wl,--whole-archive` on the monolithic archive | Standard linker practice for archives whose registrars (TfType / PlugRegistry) must not be dropped |
 | Host runtime | Wasmtime official NuGet package, its serialized-module (precompile) cache | The runtime vendor's supported .NET API |
 | Guest/host value passing | Project wire format — see the Canonical ABI mapping below | Design mirrors the WebAssembly Component Model's Canonical ABI |
@@ -103,9 +103,29 @@ inherent special part.
    module's RSS returns to ~710 MB (measured). Host-side control:
    `UsdRuntime.SetVirtualMemoryReserveCap` / `usd_mem_set_reserve_cap`.
 
+10. **Direct raw WASI calls in the shim** (`RAW_WASI` declarations in
+    `native/shim/shim_runtime.cpp`): the /data mirror and
+    `usd_stage_open_wasi` talk to the preopen (fd 3) through
+    hand-declared `wasi_snapshot_preview1` imports (`path_open`,
+    `fd_read`, `fd_readdir`, `fd_filestat_get`, ...) instead of the
+    libc/WASMFS path -- the mirror has to read the host directory
+    before WASMFS contains anything, and OpenWasi reads a file without
+    copying it into WASMFS first. The calls use the standard WASI ABI
+    types from `<wasi/api.h>`; what is project-specific is declaring
+    and calling the syscalls directly rather than through a libc
+    surface.
+11. **In-guest stubs for two Emscripten runtime functions**
+    (`emscripten_notify_memory_growth` and `emscripten_force_exit`,
+    defined in both shims): parts of the monolithic archive reference
+    these `env.*` functions; defining them inside the guest (a no-op,
+    and a trap / `_Exit` respectively -- both are reached only on
+    memory-growth notification and fatal-error paths) keeps the
+    module's imports WASI-only, the same goal as item 7's embedded
+    resources.
+
 ### Generator
 
-10. **Storage-policy derivation by header scan**
+12. **Storage-policy derivation by header scan**
     (`determine_storage()` in `tools/gen_fullapi.py`): whether a class
     is stored as itself, `XxxHandle`, or `XxxRefPtr` is decided by
     scanning the headers for the `SDF_DECLARE_HANDLES` /
@@ -117,7 +137,7 @@ inherent special part.
     extractor to emit alias/typedef records and derive storage from
     the model. Trigger: the next generator rework or OpenUSD-version
     regeneration.
-11. **Legacy cindex front-end** (`GEN_FRONTEND=cindex`): retained
+13. **Legacy cindex front-end** (`GEN_FRONTEND=cindex`): retained
     only as a rollback path. It is the last home of the generator's
     heuristic parts — the recursive `class_traits()` judgement, the
     non-copyable member token list, and the text-based
@@ -127,14 +147,14 @@ inherent special part.
     oracle. Proposal: retire the cindex path (and the heuristics with
     it). Trigger: the ClangSharp path proven over one release cycle,
     including a first green CI run.
-12. **`finalize_traits()`**: aligns stored traits with `std::is_*`
+14. **`finalize_traits()`**: aligns stored traits with `std::is_*`
     semantics (an abstract class is neither copy- nor
     default-constructible). A language rule, not a heuristic;
     oracle-verified output-neutral. Listed for completeness.
 
 ### Host runtime
 
-13. **`malloc_trim` after initialization** (Linux/glibc only, no-op
+15. **`malloc_trim` after initialization** (Linux/glibc only, no-op
     elsewhere): returns the host allocator's arena slack to the OS
     after the first compile. A measured memory optimization in the
     host, not part of the module pipeline; kept because it is
