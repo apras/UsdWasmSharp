@@ -93,6 +93,15 @@ internal static class Program
         Area("lazy-mirror-empty",
              () => LazyMirror.RunEmptyPhase(wasm, cache));
 
+        // Stage-cache checks likewise run their own Initialize
+        // cycles (a staged fixture tree with a selective init
+        // mirror, and a two-instance pool for the isolation
+        // checks). Direct assertions only.
+        Area("stage-cache",
+             () => StageCache.RunPhase(wasm, cache));
+        Area("stage-cache-pool",
+             () => StageCache.RunPoolPhase(wasm, cache));
+
         // API-contract checks (trap contract + timecode codec):
         // own Initialize cycles, direct assertions.
         Area("trap-contract",
