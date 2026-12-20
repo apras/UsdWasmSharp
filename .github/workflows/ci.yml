@@ -232,8 +232,9 @@ jobs:
         shell: bash
         run: |
           [ -f verify.log ] || exit 0
-          echo "::error::--- last lines of verify.log (warnings filtered) ---"
-          grep -v "warning " verify.log | tail -n 8 | sed "s/%/%25/g" | cut -c1-230 | \
+          echo "::error::--- exception + last lines of verify.log ---"
+          { grep -m1 -A2 "Unhandled exception" verify.log; \
+            grep -v "warning " verify.log | tail -n 5; } | sed "s/%/%25/g" | cut -c1-230 | \
             while IFS= read -r line; do printf "::error::%s\n" "$line"; done
 
       - name: Surface samples log on failure
