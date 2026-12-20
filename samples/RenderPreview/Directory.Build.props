@@ -1,0 +1,16 @@
+<Project>
+  <!-- RenderPreview 専用の共通設定上書き。
+       samples/Directory.Build.props はコア API 用 (src/UsdWasmSharp +
+       Shared/SampleHost) なので、imaging サンプルでは最も近いこの
+       ファイルが優先される仕組みを使って差し替える。 -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <RootNamespace>UsdWasmSharp.Samples</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="$(MSBuildThisFileDirectory)../../src/UsdWasmSharp.Imaging/UsdWasmSharp.Imaging.csproj" />
+  </ItemGroup>
+</Project>

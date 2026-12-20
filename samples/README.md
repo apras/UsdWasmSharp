@@ -47,6 +47,18 @@ dotnet samples/ReadScene/bin/Release/net8.0/ReadScene.dll \
 | [ErrorHandling](ErrorHandling/Program.cs) | invalid ハンドル、Dispose 済み使用、UsdException、未知型の劣化 | `ucharVal -> <unknown type: unsigned char>` |
 | [ParallelPool](ParallelPool/Program.cs) | UsdRuntimePool で独立ジョブを並列処理。ハンドルのランタイム帰属ガード | `parallel jobs: 16, prims/job=4, Cube.size=2.5` |
 
+### Imaging（別モジュール・別ランナー）
+
+| サンプル | 内容 | 期待出力 (抜粋) |
+|---|---|---|
+| [RenderPreview](RenderPreview/Program.cs) | `UsdWasmSharp.Imaging` でシーンを抽出し、ホスト側 CPU ラスタライザで PNG 描画 | `render: wrote .../render-preview.png` |
+
+RenderPreview はコア API ではなく imaging モジュール
+(`native/usd_imaging.wasm`) を使うため、`run_samples.sh` の対象外で、
+専用の `bash samples/run_imaging_sample.sh` で実行します
+（`Directory.Build.props` も RenderPreview フォルダ内で imaging 用に
+差し替えてあります）。
+
 ## 構成
 
 - 各サンプルは独立した小さなプロジェクトで、本体は `Program.cs`

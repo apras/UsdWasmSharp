@@ -48,6 +48,12 @@ bindings (`scripts/generate-bindings.sh`), a reviewed patch under
 5. **Tag and create the GitHub Release** `vX.Y.Z` with assets:
    - `usd_fullapi.wasm.br`
    - `usd_fullapi.wasm.sha256` (hash of the *uncompressed* module)
+   - if the imaging module is part of the release: build it with
+     `scripts/build-imaging-module.sh`, run
+     `tests/Imaging/run_imaging_tests.sh`, compress the same way, and
+     attach `usd_imaging.wasm.br` + `usd_imaging.wasm.sha256`
+     (the imaging module is optional; a release may omit it, but then
+     say so in the notes)
    - optionally `NOTICE` + `licenses/` for convenience (they are
      also in the repo at the tag).
 6. **Release notes** must include: version correspondence table,

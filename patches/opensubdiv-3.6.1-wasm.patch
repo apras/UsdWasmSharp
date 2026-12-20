@@ -1,0 +1,10 @@
+--- a/opensubdiv/bfr/tessellation.cpp
++++ b/opensubdiv/bfr/tessellation.cpp
+@@ -25,6 +25,7 @@
+ #include "../bfr/tessellation.h"
+ 
+ #include <cstring>
++#include <cstdlib> // LOCAL PATCH (UsdWasmSharp imaging): std::abs
+ #include <cstdio>
+ #include <cassert>
+ #include <limits>

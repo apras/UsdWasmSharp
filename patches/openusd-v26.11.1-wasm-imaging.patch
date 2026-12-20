@@ -1,0 +1,14 @@
+--- a/pxr/imaging/hgi/hgi.cpp
++++ b/pxr/imaging/hgi/hgi.cpp
+@@ -194,8 +194,9 @@
+         #elif defined(ARCH_OS_WINDOWS)
+             "HgiGL";
+         #else
+-            ""; 
+-            #error Unknown Platform
++            "";
++            // LOCAL PATCH (UsdWasmSharp imaging): no platform Hgi
++            // (Emscripten, all GPU backends disabled).
+             return nullptr;
+         #endif
+ 

@@ -1,0 +1,61 @@
+{
+ "meshes": [
+  {
+   "path": "/Teapot/Geometry",
+   "numPoints": 1286,
+   "numFaces": 1236,
+   "numIndices": 4944,
+   "indicesSum": 3163838,
+   "faceCountsSum": 4944,
+   "pointsSum": [
+    1.2589181550004547e-07,
+    163.35508404299617,
+    3.4581899512559175
+   ],
+   "localBBoxMin": [
+    -0.15262840688228607,
+    -7.450580596923828e-09,
+    -0.26206299662590027
+   ],
+   "localBBoxMax": [
+    0.15262840688228607,
+    0.2295614778995514,
+    0.2289426028728485
+   ],
+   "worldTransform": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "material": "/Teapot/Materials/Ceramic",
+   "normalsCount": 0,
+   "normalsInterpolation": "vertex",
+   "subdivisionScheme": "catmullClark"
+  }
+ ],
+ "materials": [
+  {
+   "path": "/Teapot/Materials/PorcelainFlowers",
+   "params": {}
+  },
+  {
+   "path": "/Teapot/Materials/Ceramic",
+   "params": {}
+  }
+ ],
+ "cameras": [],
+ "lights": []
+}

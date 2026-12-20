@@ -106,6 +106,16 @@ has been released to the public domain. See
 licenses/dlmalloc-public-domain-excerpt.txt.
 
 ========================================================================
+OpenSubdiv (imaging module only)
+========================================================================
+
+The optional imaging module (usd_imaging.wasm) additionally contains
+OpenSubdiv 3.6.1, with a minor local build-compatibility patch to one
+source file. The core module (usd_fullapi.wasm) does not contain
+OpenSubdiv. OpenSubdiv is licensed under the Modified Apache 2.0
+License. See licenses/OpenSubdiv-LICENSE.txt.
+
+========================================================================
 Runtime dependency (not bundled)
 ========================================================================
 

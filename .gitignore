@@ -4,9 +4,10 @@ obj/
 *.user
 TestResults/
 
-# WASM module binary and serialized cache (distribution form TBD;
-# baseline hash is tracked in native/usd_fullapi.wasm.sha256)
+# WASM module binaries and serialized cache (distribution form TBD;
+# baseline hashes are tracked in native/*.wasm.sha256)
 native/usd_fullapi.wasm
+native/usd_imaging.wasm
 *.cwasm
 
 # Build trees / downloads

@@ -283,6 +283,22 @@ A1 の帰属で扱う。
 
 ---
 
+## Imaging モジュール（optional）の追加棚卸し
+
+上記の棚卸しはコアモジュール (`usd_fullapi.wasm`) についてのもので、
+imaging 統合後もコアモジュールの内容は変わっていない。
+オプションの imaging モジュール (`usd_imaging.wasm`) は追加で次を含む:
+
+| 部品 | 帰属・ライセンス | 備考 |
+|---|---|---|
+| OpenSubdiv 3.6.1 のコード (libosd*.a) | Modified Apache 2.0 License (OpenSubdiv 独自の改変版)。本文を `licenses/OpenSubdiv-LICENSE.txt` として同梱 | コアモジュールには含まれない (上記 (d) の除外根拠はコアについての記述として有効)。imaging では細分割ライブラリとしてリンクされる |
+| OpenUSD の imaging 系ライブラリ (usdImaging / hd / hio / usdShaders / sdr 等) のコード | OpenUSD 本体と同じ (Tomorrow Open Source Technology License 1.0 / OpenUSD LICENSE.txt) | コアでは usdShaders はリソースのみだったが、imaging では `libusdShaders.a` と `libsdrGlslfx.a` のコードも whole-archive で含む |
+
+それ以外の構成要素 (OpenUSD 本体、oneTBB、Emscripten ランタイム等)
+はコアモジュールと同じ帰属である。
+
+---
+
 ## 不確実性と残作業
 
 1. **リンクマップ不在**: 最終リンクのマップが保存されておらず

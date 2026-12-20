@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>UsdWasmSharp.Imaging</RootNamespace>
+    <AssemblyName>UsdWasmSharp.Imaging</AssemblyName>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+
+    <!-- Optional imaging add-on: a separate package and a separate
+         WASM module (native/usd_imaging.wasm). The core
+         UsdWasmSharp package and module are not affected. -->
+    <PackageId>UsdWasmSharp.Imaging</PackageId>
+    <Version>0.1.0</Version>
+    <Authors>UsdWasmSharp contributors</Authors>
+    <Description>Optional Hydra scene extraction for UsdWasmSharp: meshes, materials, cameras and lights extracted from OpenUSD (WASM) for host-side rendering. Not an official Pixar or AOUSD project.</Description>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageLicenseFile>LICENSE</PackageLicenseFile>
+    <GeneratePackageOnBuild>false</GeneratePackageOnBuild>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Wasmtime" Version="50.0.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="../../README.md" Pack="true" PackagePath="/" />
+    <None Include="../../LICENSE" Pack="true" PackagePath="/" />
+    <None Include="../../NOTICE" Pack="true" PackagePath="/" />
+    <None Include="../../licenses/**" Pack="true" PackagePath="licenses/" />
+    <None Include="../../native/usd_imaging.wasm" Pack="true"
+          PackagePath="runtimes/any/native/"
+          Condition="Exists('../../native/usd_imaging.wasm')" />
+    <None Include="../../native/usd_imaging.wasm.sha256" Pack="true"
+          PackagePath="runtimes/any/native/" />
+  </ItemGroup>
+</Project>

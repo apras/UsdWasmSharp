@@ -197,6 +197,43 @@ this is **not** an exhaustive test of the 8,850 generated methods
 (static method-pair coverage estimate 2.19%). Say so wherever
 coverage is mentioned.
 
+## Imaging module (optional)
+
+`scripts/build-imaging-module.sh` builds the separate imaging module
+`native/usd_imaging.wasm` (14,179,350 bytes; brotli-11: 2,335,291 bytes). The core module and its
+build are untouched. Differences from the core build:
+
+- `build_usd.py` refuses imaging for the wasm target, so the script
+  configures OpenUSD directly with CMake: imaging ON, GL/Metal/Vulkan
+  OFF, tools/examples/tutorials/tests OFF, monolithic. It uses a
+  separate checkout/install tree (`.deps/OpenUSD-imaging`,
+  `.deps/openusd-imaging-install`) so the core tree is never mutated.
+- Extra patches: `patches/openusd-v26.11.1-wasm-imaging.patch`
+  (hgi: no platform GL context — return nullptr instead of `#error`)
+  and `patches/opensubdiv-3.6.1-wasm.patch` (missing `<cstdlib>`).
+  OpenSubdiv 3.6.1 is downloaded and built by the script.
+- The native side is `native/imaging/hdx_shim.cpp` (UsdImagingDelegate
+  + HdRenderIndex + a hand-written capture delegate) plus generated
+  resources from `tools/gen_resources.py` (usd + usdImaging +
+  usdShaders + sdr trees; `libusdShaders.a` and `libsdrGlslfx.a` are
+  whole-archived so material networks populate).
+- The module imports **WASI only**. Two `env.*` imports the spike had
+  to stub on the host (`emscripten_force_exit`,
+  `emscripten_notify_memory_growth`) are now defined inside the guest
+  at the bottom of `hdx_shim.cpp` — see the comment there for why
+  both definitions are semantically safe.
+- Distribution mirrors the core: the binary is not in git;
+  `native/usd_imaging.wasm.sha256` is, and
+  `scripts/fetch-imaging-module.sh` / `.ps1` fetch + verify it.
+- Tests: `tests/Imaging/run_imaging_tests.sh` (extraction vs pxr
+  ground truth: scene suite, Teapot, an instancing fixture, explicit
+  unsupported reporting, error path). Sample:
+  `samples/run_imaging_sample.sh` (RenderPreview: extract + CPU
+  rasterize to PNG on the host).
+
+The imaging module has **not** been built from a clean checkout
+either; the script mirrors the verified spike sequence.
+
 ## CI
 
 `.github/workflows/ci.yml` (untested until pushed):

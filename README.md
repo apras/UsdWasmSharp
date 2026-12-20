@@ -114,6 +114,80 @@ pxr との差分テスト・実 OSS アセット・エラー系・ファズ的
   できます。リリース手順は
   [docs/RELEASING.md](docs/RELEASING.md) 参照。
 
+## Imaging（オプション）: レンダリング向けデータ抽出
+
+コアとは別に、**任意の imaging モジュール**
+（`native/usd_imaging.wasm`、14,179,350 bytes (約14.2MB、Brotli 圧縮で 2,335,291 bytes)）と
+`UsdWasmSharp.Imaging` パッケージがあります。コアのモジュールと
+利用者は影響を受けません。
+
+中身は OpenUSD の UsdImaging + Hydra レンダインデックスを WASM 内で
+動かし、手書きのキャプチャデリゲートで「描画に必要なデータ」を
+取り出すものです。公開 API は全面生成ではなく、データクラスを
+厳選生成 + 抽出 API 手書きという構成です。
+
+```csharp
+using UsdWasmSharp.Imaging;
+
+ImagingRuntime.Initialize();  // usd_imaging.wasm を自動探索
+var scene = ImagingStage.Open("scene.usdc").Extract();
+foreach (var mesh in scene.Meshes)
+    Console.WriteLine($"{mesh.Path}: {mesh.Points.Length} points, " +
+                      $"material={mesh.MaterialPath}");
+foreach (var mat in scene.Materials)
+    Console.WriteLine($"{mat.Path}: diffuse=" +
+        string.Join(",", mat.PreviewSurface()?.DiffuseColor ?? []));
+ImagingRuntime.Shutdown();
+```
+
+抽出できるもの: メッシュ（トポロジ・頂点・法線・primvar 全般・
+ワールド変換・マテリアル束縛）、PointInstancer のインスタンシング
+基礎（instance indices / instance primvars / 合成済みワールド変換）、
+UsdPreviewSurface のパラメータとマテリアルネットワーク、
+カメラ（Hydra 報告値 = scene unit の 1/10。mm 換算プロパティ付き）、
+ライト（型・パラメータ・変換）。
+
+**これはレンダラではありません。** WASM 内で HdStorm は動きません
+（GL が無いため）。方針は「Hydra が抽出し、ホストが描く」です。
+ホスト側で描く実演として、抽出データだけで CPU ラスタライズして
+PNG を出すサンプル [`samples/RenderPreview/`](samples/RenderPreview/)
+があります（`bash samples/run_imaging_sample.sh`）。
+
+制限（黙って落とさず `ExtractedScene.Unsupported` に理由付きで
+報告されるものを含む）:
+
+- 対応外ジオメトリ: Points / BasisCurves / NurbsCurves / Volume は
+  抽出されず unsupported として報告される。
+- GeomSubset 単位のマテリアル分割は未対応（親メッシュは
+  subset なしで抽出され、subset は unsupported として報告される）。
+- ネストしたインスタンシングは未対応（報告され、変換は省略される）。
+- 時刻は Default のみ（アニメーション抽出は未対応）。
+- ステージは単一ファイル前提。外部参照・ペイロードを含むステージは
+  コア API 側の WASI ミラー経路が imaging にはまだ無いため未対応。
+- マテリアルは束縛されたものだけが populated される（Hydra の仕様）。
+  UsdPreviewSurface 以外のシェーダのパラメータはネットワークの
+  ノード情報として得られるが、意味解釈はホスト側の仕事。
+- 法線は subdivisionScheme="none" のときだけ Hydra から流れる
+  （OpenSubdiv による細分割面の生成はホスト側レンダラの仕事）。
+- primvar の `TypeName` は Vt 型名（例 `VtArray<float>`）で、
+  Sdf 型名（`float[]`）ではない。
+- インスタンシングされたプロトタイプは、Hydra の
+  instancer-scoped な rprim ID（例 `/World/Copies/proto0_Box_id0`）
+  で別メッシュとして現れ、元のプロトタイプも非インスタンスとして
+  抽出される。対応付けは `InstancerPath` で行う。
+
+ビルドは `bash scripts/build-imaging-module.sh`、取得は
+`bash scripts/fetch-imaging-module.sh`、テストは
+`bash tests/Imaging/run_imaging_tests.sh` です。詳細は
+[BUILDING.md](BUILDING.md) の "Imaging module" 節を参照。
+
+**English:** Optional imaging module + `UsdWasmSharp.Imaging`:
+UsdImaging/Hydra runs inside WASM and a hand-written capture delegate
+extracts render-ready data (meshes, primvars, instancing basics,
+UsdPreviewSurface materials, cameras, lights). It is **not** a
+renderer — no HdStorm, no GPU inside WASM; the host renders.
+Unsupported geometry/subsets are reported, never silently dropped.
+
 ## カバレッジ
 
 | 項目 | 数 |
