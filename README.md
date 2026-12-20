@@ -703,8 +703,12 @@ WASI プリオープンで明示したディレクトリと、ホストから渡
 | UsdWasmSharp | 0.1.0（未公開） |
 | OpenUSD | v26.11.1 |
 | Emscripten | 7.0.5 |
-| Wasmtime（NuGet） | 50.0.1 |
+| Wasmtime（NuGet） | 51.0.2 |
 | .NET | 8.0 / 10.0 |
+
+> Wasmtime 51.0.2 は Godot サンプルの Android 経路でも必要な版です
+> （50.0.1 は Android 上で初期化中にネイティブ abort することを実測。
+> 条件の詳細は `samples-godot/README.md` を参照）。
 
 基準モジュール: `usd_fullapi.wasm` 15,842,233 bytes
 （OpenUSD 本体 -O3 + shim -Oz リンク）、

@@ -13,7 +13,7 @@
 # Job 2 (verify, Linux/Windows/macOS): download that exact artifact and
 # run the C# verification demo against it. The .wasm is
 # platform-independent; what this matrix actually proves is the
-# .NET 8/10 + Wasmtime 50.0.1 hosting layer on each OS.
+# .NET 8/10 + Wasmtime 51.0.2 hosting layer on each OS.
 #
 # Both jobs live in one workflow because download-artifact only sees
 # artifacts from the same run (cross-workflow needs run-id + token
@@ -66,7 +66,7 @@ env:
   OPENUSD_VERSION: "v26.11.1"
   # Keep in sync with src/UsdWasmSharp/UsdWasmSharp.csproj (Wasmtime PackageReference);
   # used only for the .cwasm cache key.
-  WASMTIME_VERSION: "50.0.1"
+  WASMTIME_VERSION: "51.0.2"
 
 jobs:
   build-module:
@@ -222,6 +222,6 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install quality tools
-        run: pip install ruff mypy pytest clang libclang radon complexipy
+        run: pip install ruff mypy pytest clang libclang radon complexipy xenon
       - name: Run quality gates
         run: bash tools/run_quality.sh

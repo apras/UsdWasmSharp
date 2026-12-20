@@ -10,7 +10,7 @@
 > scripts, not as "your machine is wrong".
 
 UsdWasmSharp is a typed C# layer over a single WebAssembly module
-containing OpenUSD v26.11.1, hosted via Wasmtime 50.0.1 on .NET 8.
+containing OpenUSD v26.11.1, hosted via Wasmtime 51.0.2 on .NET 8.
 There are two independent halves:
 
 1. **The WASM module** (`native/usd_fullapi.wasm`, ~15.9 MB;
@@ -37,7 +37,7 @@ proposals for retiring the special parts that are left — is in
 |---|---|---|
 | OpenUSD | v26.11.1 (git tag) | patched, see `patches/` |
 | Emscripten | 7.0.5 | baseline was built with `latest`, which was 7.0.5; now pinned — do not float |
-| Wasmtime (.NET) | 50.0.1 | `src/UsdWasmSharp/UsdWasmSharp.csproj` PackageReference |
+| Wasmtime (.NET) | 51.0.2 | `src/UsdWasmSharp/UsdWasmSharp.csproj` PackageReference |
 | .NET | 8.0 | SDK to build, runtime to run |
 | oneTBB | 2021.12.0 | downloaded by `build_usd.py`; one-line patch, see below |
 

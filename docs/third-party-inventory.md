@@ -35,7 +35,7 @@ Draco / Boost / stb / pugixml / CLI11 / LibAvif 等は入っていない
 （`--use-port=zlib`）はあるが、参照シンボルが無く、実コードは
 入っていないと判断した（根拠と残存リスクは同節）。
 
-Wasmtime 50.0.1 は NuGet 実行時依存であり、モジュールにも
+Wasmtime 51.0.2 は NuGet 実行時依存であり、モジュールにも
 リポジトリ成果物にも同梱されない（「(c)」節）。
 
 ---
@@ -244,7 +244,7 @@ A1 の帰属で扱う。
   配布物には入らない。
 - .NET SDK（C# ビルド）。
 - Wasmtime CLI v51.0.2（`~/usd-wasm-spike/wasmtime/`、spike 検証用。
-  NuGet 50.0.1 とは別物）。
+  NuGet 51.0.2 とは別物）。
 - OpenUSD の usdGenSchema 等コード生成ツール（Python 無効のため
   スキップされたもの含む）。生成された schema コード自体は A1。
 
@@ -253,7 +253,7 @@ A1 の帰属で扱う。
 
 ## (c) 実行時 NuGet 依存（同梱されない）
 
-- Wasmtime 50.0.1（`csharp/UsdFullApi.csproj` の PackageReference）。
+- Wasmtime 51.0.2（`csharp/UsdFullApi.csproj` の PackageReference）。
   nuspec のライセンス表記は `Apache-2.0 WITH LLVM-exception`。
   ネイティブ `libwasmtime` は NuGet パッケージ側から配布され、
   本リポジトリ／パッケージには同梱しない前提。
