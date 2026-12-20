@@ -1,0 +1,15 @@
+# Public API baseline for the library projects under src/
+# (Microsoft.CodeAnalysis.PublicApiAnalyzers, referenced from the
+# csproj files). The build-time enforcement of record is the
+# <WarningsAsErrors>RS0016;RS0017;RS0024;RS0025</WarningsAsErrors>
+# in each csproj: RS0017/RS0024/RS0025 are reported on the
+# PublicAPI.*.txt files themselves, where an editorconfig section
+# scoped to *.cs does not reach them. The severities below mirror
+# that for IDE/editor sessions.
+[*.cs]
+dotnet_diagnostic.RS0016.severity = error
+
+[PublicAPI.*.txt]
+dotnet_diagnostic.RS0017.severity = error
+dotnet_diagnostic.RS0024.severity = error
+dotnet_diagnostic.RS0025.severity = error

@@ -1,0 +1,193 @@
+#nullable enable
+UsdWasmSharp.Imaging.ExtractedCamera
+UsdWasmSharp.Imaging.ExtractedCamera.ExtractedCamera(string! Path, double[]! WorldTransform, double[]! Projection, double FocalLength, double HorizontalAperture, double VerticalAperture, double FocusDistance, double FStop) -> void
+UsdWasmSharp.Imaging.ExtractedCamera.FStop.get -> double
+UsdWasmSharp.Imaging.ExtractedCamera.FStop.init -> void
+UsdWasmSharp.Imaging.ExtractedCamera.FocalLength.get -> double
+UsdWasmSharp.Imaging.ExtractedCamera.FocalLength.init -> void
+UsdWasmSharp.Imaging.ExtractedCamera.FocalLengthMillimeters.get -> double
+UsdWasmSharp.Imaging.ExtractedCamera.FocusDistance.get -> double
+UsdWasmSharp.Imaging.ExtractedCamera.FocusDistance.init -> void
+UsdWasmSharp.Imaging.ExtractedCamera.HorizontalAperture.get -> double
+UsdWasmSharp.Imaging.ExtractedCamera.HorizontalAperture.init -> void
+UsdWasmSharp.Imaging.ExtractedCamera.HorizontalApertureMillimeters.get -> double
+UsdWasmSharp.Imaging.ExtractedCamera.Path.get -> string!
+UsdWasmSharp.Imaging.ExtractedCamera.Path.init -> void
+UsdWasmSharp.Imaging.ExtractedCamera.Projection.get -> double[]!
+UsdWasmSharp.Imaging.ExtractedCamera.Projection.init -> void
+UsdWasmSharp.Imaging.ExtractedCamera.VerticalAperture.get -> double
+UsdWasmSharp.Imaging.ExtractedCamera.VerticalAperture.init -> void
+UsdWasmSharp.Imaging.ExtractedCamera.VerticalApertureMillimeters.get -> double
+UsdWasmSharp.Imaging.ExtractedCamera.WorldTransform.get -> double[]!
+UsdWasmSharp.Imaging.ExtractedCamera.WorldTransform.init -> void
+UsdWasmSharp.Imaging.ExtractedLight
+UsdWasmSharp.Imaging.ExtractedLight.ExtractedLight(string! Path, string! Type, double[]! WorldTransform, System.Collections.Generic.IReadOnlyDictionary<string!, System.Text.Json.JsonElement>! Parameters) -> void
+UsdWasmSharp.Imaging.ExtractedLight.Parameters.get -> System.Collections.Generic.IReadOnlyDictionary<string!, System.Text.Json.JsonElement>!
+UsdWasmSharp.Imaging.ExtractedLight.Parameters.init -> void
+UsdWasmSharp.Imaging.ExtractedLight.Path.get -> string!
+UsdWasmSharp.Imaging.ExtractedLight.Path.init -> void
+UsdWasmSharp.Imaging.ExtractedLight.Type.get -> string!
+UsdWasmSharp.Imaging.ExtractedLight.Type.init -> void
+UsdWasmSharp.Imaging.ExtractedLight.WorldTransform.get -> double[]!
+UsdWasmSharp.Imaging.ExtractedLight.WorldTransform.init -> void
+UsdWasmSharp.Imaging.ExtractedMaterial
+UsdWasmSharp.Imaging.ExtractedMaterial.ExtractedMaterial(string! Path, System.Collections.Generic.IReadOnlyDictionary<string!, UsdWasmSharp.Imaging.ExtractedMaterialNetwork!>! Networks) -> void
+UsdWasmSharp.Imaging.ExtractedMaterial.Networks.get -> System.Collections.Generic.IReadOnlyDictionary<string!, UsdWasmSharp.Imaging.ExtractedMaterialNetwork!>!
+UsdWasmSharp.Imaging.ExtractedMaterial.Networks.init -> void
+UsdWasmSharp.Imaging.ExtractedMaterial.Path.get -> string!
+UsdWasmSharp.Imaging.ExtractedMaterial.Path.init -> void
+UsdWasmSharp.Imaging.ExtractedMaterialNetwork
+UsdWasmSharp.Imaging.ExtractedMaterialNetwork.ExtractedMaterialNetwork(System.Collections.Generic.IReadOnlyList<UsdWasmSharp.Imaging.ExtractedMaterialNode!>! Nodes) -> void
+UsdWasmSharp.Imaging.ExtractedMaterialNetwork.Nodes.get -> System.Collections.Generic.IReadOnlyList<UsdWasmSharp.Imaging.ExtractedMaterialNode!>!
+UsdWasmSharp.Imaging.ExtractedMaterialNetwork.Nodes.init -> void
+UsdWasmSharp.Imaging.ExtractedMaterialNode
+UsdWasmSharp.Imaging.ExtractedMaterialNode.ExtractedMaterialNode(string! Path, string! Identifier, System.Collections.Generic.IReadOnlyDictionary<string!, System.Text.Json.JsonElement>! Parameters) -> void
+UsdWasmSharp.Imaging.ExtractedMaterialNode.Identifier.get -> string!
+UsdWasmSharp.Imaging.ExtractedMaterialNode.Identifier.init -> void
+UsdWasmSharp.Imaging.ExtractedMaterialNode.Parameters.get -> System.Collections.Generic.IReadOnlyDictionary<string!, System.Text.Json.JsonElement>!
+UsdWasmSharp.Imaging.ExtractedMaterialNode.Parameters.init -> void
+UsdWasmSharp.Imaging.ExtractedMaterialNode.Path.get -> string!
+UsdWasmSharp.Imaging.ExtractedMaterialNode.Path.init -> void
+UsdWasmSharp.Imaging.ExtractedMesh
+UsdWasmSharp.Imaging.ExtractedMesh.BoundsMax.get -> double[]!
+UsdWasmSharp.Imaging.ExtractedMesh.BoundsMax.init -> void
+UsdWasmSharp.Imaging.ExtractedMesh.BoundsMin.get -> double[]!
+UsdWasmSharp.Imaging.ExtractedMesh.BoundsMin.init -> void
+UsdWasmSharp.Imaging.ExtractedMesh.ExtractedMesh(string! Path, string! MaterialPath, UsdWasmSharp.Imaging.ImagingVec3[]! Points, UsdWasmSharp.Imaging.ImagingVec3[]! Normals, string! NormalsInterpolation, int[]! FaceVertexCounts, int[]! FaceVertexIndices, string! Orientation, double[]! BoundsMin, double[]! BoundsMax, double[]! WorldTransform, System.Collections.Generic.IReadOnlyList<UsdWasmSharp.Imaging.ExtractedPrimvar!>! Primvars, string! InstancerPath, int[]! InstanceIndices, System.Collections.Generic.IReadOnlyList<UsdWasmSharp.Imaging.ExtractedPrimvar!>! InstancePrimvars, System.Collections.Generic.IReadOnlyList<double[]!>! InstanceWorldTransforms) -> void
+UsdWasmSharp.Imaging.ExtractedMesh.FaceVertexCounts.get -> int[]!
+UsdWasmSharp.Imaging.ExtractedMesh.FaceVertexCounts.init -> void
+UsdWasmSharp.Imaging.ExtractedMesh.FaceVertexIndices.get -> int[]!
+UsdWasmSharp.Imaging.ExtractedMesh.FaceVertexIndices.init -> void
+UsdWasmSharp.Imaging.ExtractedMesh.InstanceIndices.get -> int[]!
+UsdWasmSharp.Imaging.ExtractedMesh.InstanceIndices.init -> void
+UsdWasmSharp.Imaging.ExtractedMesh.InstancePrimvars.get -> System.Collections.Generic.IReadOnlyList<UsdWasmSharp.Imaging.ExtractedPrimvar!>!
+UsdWasmSharp.Imaging.ExtractedMesh.InstancePrimvars.init -> void
+UsdWasmSharp.Imaging.ExtractedMesh.InstanceWorldTransforms.get -> System.Collections.Generic.IReadOnlyList<double[]!>!
+UsdWasmSharp.Imaging.ExtractedMesh.InstanceWorldTransforms.init -> void
+UsdWasmSharp.Imaging.ExtractedMesh.InstancerPath.get -> string!
+UsdWasmSharp.Imaging.ExtractedMesh.InstancerPath.init -> void
+UsdWasmSharp.Imaging.ExtractedMesh.MaterialPath.get -> string!
+UsdWasmSharp.Imaging.ExtractedMesh.MaterialPath.init -> void
+UsdWasmSharp.Imaging.ExtractedMesh.Normals.get -> UsdWasmSharp.Imaging.ImagingVec3[]!
+UsdWasmSharp.Imaging.ExtractedMesh.Normals.init -> void
+UsdWasmSharp.Imaging.ExtractedMesh.NormalsInterpolation.get -> string!
+UsdWasmSharp.Imaging.ExtractedMesh.NormalsInterpolation.init -> void
+UsdWasmSharp.Imaging.ExtractedMesh.Orientation.get -> string!
+UsdWasmSharp.Imaging.ExtractedMesh.Orientation.init -> void
+UsdWasmSharp.Imaging.ExtractedMesh.Path.get -> string!
+UsdWasmSharp.Imaging.ExtractedMesh.Path.init -> void
+UsdWasmSharp.Imaging.ExtractedMesh.Points.get -> UsdWasmSharp.Imaging.ImagingVec3[]!
+UsdWasmSharp.Imaging.ExtractedMesh.Points.init -> void
+UsdWasmSharp.Imaging.ExtractedMesh.Primvars.get -> System.Collections.Generic.IReadOnlyList<UsdWasmSharp.Imaging.ExtractedPrimvar!>!
+UsdWasmSharp.Imaging.ExtractedMesh.Primvars.init -> void
+UsdWasmSharp.Imaging.ExtractedMesh.WorldTransform.get -> double[]!
+UsdWasmSharp.Imaging.ExtractedMesh.WorldTransform.init -> void
+UsdWasmSharp.Imaging.ExtractedPrimvar
+UsdWasmSharp.Imaging.ExtractedPrimvar.ElementSize.get -> int
+UsdWasmSharp.Imaging.ExtractedPrimvar.ElementSize.init -> void
+UsdWasmSharp.Imaging.ExtractedPrimvar.ExtractedPrimvar(string! Name, string! Interpolation, string! Role, string! TypeName, int ElementSize, bool Indexed, int[]! Indices, System.Text.Json.JsonElement? Values, string? UnsupportedReason) -> void
+UsdWasmSharp.Imaging.ExtractedPrimvar.Indexed.get -> bool
+UsdWasmSharp.Imaging.ExtractedPrimvar.Indexed.init -> void
+UsdWasmSharp.Imaging.ExtractedPrimvar.Indices.get -> int[]!
+UsdWasmSharp.Imaging.ExtractedPrimvar.Indices.init -> void
+UsdWasmSharp.Imaging.ExtractedPrimvar.Interpolation.get -> string!
+UsdWasmSharp.Imaging.ExtractedPrimvar.Interpolation.init -> void
+UsdWasmSharp.Imaging.ExtractedPrimvar.Name.get -> string!
+UsdWasmSharp.Imaging.ExtractedPrimvar.Name.init -> void
+UsdWasmSharp.Imaging.ExtractedPrimvar.Role.get -> string!
+UsdWasmSharp.Imaging.ExtractedPrimvar.Role.init -> void
+UsdWasmSharp.Imaging.ExtractedPrimvar.TypeName.get -> string!
+UsdWasmSharp.Imaging.ExtractedPrimvar.TypeName.init -> void
+UsdWasmSharp.Imaging.ExtractedPrimvar.UnsupportedReason.get -> string?
+UsdWasmSharp.Imaging.ExtractedPrimvar.UnsupportedReason.init -> void
+UsdWasmSharp.Imaging.ExtractedPrimvar.Values.get -> System.Text.Json.JsonElement?
+UsdWasmSharp.Imaging.ExtractedPrimvar.Values.init -> void
+UsdWasmSharp.Imaging.ExtractedScene
+UsdWasmSharp.Imaging.ExtractedScene.Cameras.get -> System.Collections.Generic.IReadOnlyList<UsdWasmSharp.Imaging.ExtractedCamera!>!
+UsdWasmSharp.Imaging.ExtractedScene.Cameras.init -> void
+UsdWasmSharp.Imaging.ExtractedScene.ExtractedScene(int RprimCount, int SprimCount, System.Collections.Generic.IReadOnlyList<UsdWasmSharp.Imaging.ExtractedMesh!>! Meshes, System.Collections.Generic.IReadOnlyList<UsdWasmSharp.Imaging.ExtractedMaterial!>! Materials, System.Collections.Generic.IReadOnlyList<UsdWasmSharp.Imaging.ExtractedCamera!>! Cameras, System.Collections.Generic.IReadOnlyList<UsdWasmSharp.Imaging.ExtractedLight!>! Lights, System.Collections.Generic.IReadOnlyList<UsdWasmSharp.Imaging.UnsupportedPrim!>! Unsupported) -> void
+UsdWasmSharp.Imaging.ExtractedScene.Lights.get -> System.Collections.Generic.IReadOnlyList<UsdWasmSharp.Imaging.ExtractedLight!>!
+UsdWasmSharp.Imaging.ExtractedScene.Lights.init -> void
+UsdWasmSharp.Imaging.ExtractedScene.Materials.get -> System.Collections.Generic.IReadOnlyList<UsdWasmSharp.Imaging.ExtractedMaterial!>!
+UsdWasmSharp.Imaging.ExtractedScene.Materials.init -> void
+UsdWasmSharp.Imaging.ExtractedScene.Meshes.get -> System.Collections.Generic.IReadOnlyList<UsdWasmSharp.Imaging.ExtractedMesh!>!
+UsdWasmSharp.Imaging.ExtractedScene.Meshes.init -> void
+UsdWasmSharp.Imaging.ExtractedScene.RprimCount.get -> int
+UsdWasmSharp.Imaging.ExtractedScene.RprimCount.init -> void
+UsdWasmSharp.Imaging.ExtractedScene.SprimCount.get -> int
+UsdWasmSharp.Imaging.ExtractedScene.SprimCount.init -> void
+UsdWasmSharp.Imaging.ExtractedScene.Unsupported.get -> System.Collections.Generic.IReadOnlyList<UsdWasmSharp.Imaging.UnsupportedPrim!>!
+UsdWasmSharp.Imaging.ExtractedScene.Unsupported.init -> void
+UsdWasmSharp.Imaging.ImagingConvenience
+UsdWasmSharp.Imaging.ImagingException
+UsdWasmSharp.Imaging.ImagingException.ImagingException(string! message) -> void
+UsdWasmSharp.Imaging.ImagingOptions
+UsdWasmSharp.Imaging.ImagingOptions.CacheDirectory.get -> string?
+UsdWasmSharp.Imaging.ImagingOptions.CacheDirectory.set -> void
+UsdWasmSharp.Imaging.ImagingOptions.EnableModuleCache.get -> bool
+UsdWasmSharp.Imaging.ImagingOptions.EnableModuleCache.set -> void
+UsdWasmSharp.Imaging.ImagingOptions.ImagingOptions() -> void
+UsdWasmSharp.Imaging.ImagingOptions.ModuleCachePath.get -> string?
+UsdWasmSharp.Imaging.ImagingOptions.ModuleCachePath.set -> void
+UsdWasmSharp.Imaging.ImagingOptions.WasmPath.get -> string?
+UsdWasmSharp.Imaging.ImagingOptions.WasmPath.set -> void
+UsdWasmSharp.Imaging.ImagingRuntime
+UsdWasmSharp.Imaging.ImagingStage
+UsdWasmSharp.Imaging.ImagingStage.Extract() -> UsdWasmSharp.Imaging.ExtractedScene!
+UsdWasmSharp.Imaging.ImagingVec3
+UsdWasmSharp.Imaging.ImagingVec3.ImagingVec3() -> void
+UsdWasmSharp.Imaging.ImagingVec3.ImagingVec3(float X, float Y, float Z) -> void
+UsdWasmSharp.Imaging.ImagingVec3.X.get -> float
+UsdWasmSharp.Imaging.ImagingVec3.X.set -> void
+UsdWasmSharp.Imaging.ImagingVec3.Y.get -> float
+UsdWasmSharp.Imaging.ImagingVec3.Y.set -> void
+UsdWasmSharp.Imaging.ImagingVec3.Z.get -> float
+UsdWasmSharp.Imaging.ImagingVec3.Z.set -> void
+UsdWasmSharp.Imaging.PreviewSurfaceParameters
+UsdWasmSharp.Imaging.PreviewSurfaceParameters.Clearcoat.get -> double?
+UsdWasmSharp.Imaging.PreviewSurfaceParameters.Clearcoat.init -> void
+UsdWasmSharp.Imaging.PreviewSurfaceParameters.ClearcoatRoughness.get -> double?
+UsdWasmSharp.Imaging.PreviewSurfaceParameters.ClearcoatRoughness.init -> void
+UsdWasmSharp.Imaging.PreviewSurfaceParameters.DiffuseColor.get -> double[]?
+UsdWasmSharp.Imaging.PreviewSurfaceParameters.DiffuseColor.init -> void
+UsdWasmSharp.Imaging.PreviewSurfaceParameters.Displacement.get -> double?
+UsdWasmSharp.Imaging.PreviewSurfaceParameters.Displacement.init -> void
+UsdWasmSharp.Imaging.PreviewSurfaceParameters.EmissiveColor.get -> double[]?
+UsdWasmSharp.Imaging.PreviewSurfaceParameters.EmissiveColor.init -> void
+UsdWasmSharp.Imaging.PreviewSurfaceParameters.Ior.get -> double?
+UsdWasmSharp.Imaging.PreviewSurfaceParameters.Ior.init -> void
+UsdWasmSharp.Imaging.PreviewSurfaceParameters.Metallic.get -> double?
+UsdWasmSharp.Imaging.PreviewSurfaceParameters.Metallic.init -> void
+UsdWasmSharp.Imaging.PreviewSurfaceParameters.Opacity.get -> double?
+UsdWasmSharp.Imaging.PreviewSurfaceParameters.Opacity.init -> void
+UsdWasmSharp.Imaging.PreviewSurfaceParameters.OpacityThreshold.get -> double?
+UsdWasmSharp.Imaging.PreviewSurfaceParameters.OpacityThreshold.init -> void
+UsdWasmSharp.Imaging.PreviewSurfaceParameters.PreviewSurfaceParameters(double[]? DiffuseColor, double[]? EmissiveColor, double[]? SpecularColor, double? Roughness, double? Metallic, double? Opacity, double? OpacityThreshold, double? Ior, double? Clearcoat, double? ClearcoatRoughness, double? Displacement) -> void
+UsdWasmSharp.Imaging.PreviewSurfaceParameters.Roughness.get -> double?
+UsdWasmSharp.Imaging.PreviewSurfaceParameters.Roughness.init -> void
+UsdWasmSharp.Imaging.PreviewSurfaceParameters.SpecularColor.get -> double[]?
+UsdWasmSharp.Imaging.PreviewSurfaceParameters.SpecularColor.init -> void
+UsdWasmSharp.Imaging.UnsupportedPrim
+UsdWasmSharp.Imaging.UnsupportedPrim.Path.get -> string!
+UsdWasmSharp.Imaging.UnsupportedPrim.Path.init -> void
+UsdWasmSharp.Imaging.UnsupportedPrim.Reason.get -> string!
+UsdWasmSharp.Imaging.UnsupportedPrim.Reason.init -> void
+UsdWasmSharp.Imaging.UnsupportedPrim.TypeName.get -> string!
+UsdWasmSharp.Imaging.UnsupportedPrim.TypeName.init -> void
+UsdWasmSharp.Imaging.UnsupportedPrim.UnsupportedPrim(string! Path, string! TypeName, string! Reason) -> void
+const UsdWasmSharp.Imaging.ImagingRuntime.CacheDirectoryEnvironmentVariable = "USD_WASM_SHARP_CACHE_DIR" -> string!
+const UsdWasmSharp.Imaging.ImagingRuntime.DisableCacheEnvironmentVariable = "USD_WASM_SHARP_NO_CACHE" -> string!
+const UsdWasmSharp.Imaging.ImagingRuntime.WasmPathEnvironmentVariable = "USD_WASM_SHARP_IMAGING_WASM_PATH" -> string!
+static UsdWasmSharp.Imaging.ImagingConvenience.FindMaterial(this UsdWasmSharp.Imaging.ExtractedScene! scene, string! path) -> UsdWasmSharp.Imaging.ExtractedMaterial?
+static UsdWasmSharp.Imaging.ImagingConvenience.PreviewSurface(this UsdWasmSharp.Imaging.ExtractedMaterial! material) -> UsdWasmSharp.Imaging.PreviewSurfaceParameters?
+static UsdWasmSharp.Imaging.ImagingRuntime.Initialize() -> void
+static UsdWasmSharp.Imaging.ImagingRuntime.Initialize(UsdWasmSharp.Imaging.ImagingOptions! options) -> void
+static UsdWasmSharp.Imaging.ImagingRuntime.Initialize(string! wasmPath, string? moduleCachePath = null) -> void
+static UsdWasmSharp.Imaging.ImagingRuntime.IsInitialized.get -> bool
+static UsdWasmSharp.Imaging.ImagingRuntime.ModuleCacheFilePath.get -> string?
+static UsdWasmSharp.Imaging.ImagingRuntime.ModuleLoadMs.get -> long
+static UsdWasmSharp.Imaging.ImagingRuntime.ResolvedModulePath.get -> string?
+static UsdWasmSharp.Imaging.ImagingRuntime.Shutdown() -> void
+static UsdWasmSharp.Imaging.ImagingRuntime.UsedModuleCache.get -> bool
+static UsdWasmSharp.Imaging.ImagingStage.Open(string! path) -> UsdWasmSharp.Imaging.ImagingStage!
+static UsdWasmSharp.Imaging.ImagingStage.OpenBytes(byte[]! bytes, string! extension) -> UsdWasmSharp.Imaging.ImagingStage!

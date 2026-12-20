@@ -68,6 +68,29 @@ Not stamps — do **not** "fix" these when versions move:
 - The Wasmtime **CLI** version in `docs/third-party-inventory.md`:
   a separate spike tool, not the NuGet pin.
 
+## Public API baseline
+
+The public API surface of both library projects is recorded in
+`PublicAPI.Shipped.txt` / `PublicAPI.Unshipped.txt` next to each
+csproj and enforced at build time by
+Microsoft.CodeAnalysis.PublicApiAnalyzers: an API addition or
+removal that is not reflected in those files fails the build
+(RS0016/RS0017 are errors via `<WarningsAsErrors>` in the csproj
+files). This is the mechanical half of the API promises in
+README's Development section — the promise list says what we
+intend to keep stable; the baseline makes an accidental break
+loud instead of silent.
+
+Nothing has been released yet, so the entire current surface
+(core: 13,605 entries; Imaging: 192) sits in
+`PublicAPI.Unshipped.txt` and the Shipped files are empty.
+**At the first release**, move each Unshipped file's contents
+into its Shipped file (keep the `#nullable enable` first line);
+from then on, new APIs go to Unshipped and are promoted at each
+release. Intentional API changes update the baseline files in
+the same commit as the code change — that diff *is* the API
+review.
+
 ## Cutting a release
 
 1. **Build the module** from a clean checkout:

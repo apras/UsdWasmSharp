@@ -35,4 +35,25 @@
     <None Include="../../native/usd_fullapi.wasm.sha256" Pack="true"
           PackagePath="runtimes/any/native/" />
   </ItemGroup>
+  <!-- Public API baseline (Microsoft.CodeAnalysis.PublicApiAnalyzers):
+       the declared public surface lives in PublicAPI.Shipped.txt /
+       PublicAPI.Unshipped.txt next to this file. Nothing has been
+       released yet, so the whole surface is in Unshipped; at the
+       first release its contents move to Shipped (see
+       docs/RELEASING.md, "Public API baseline"). RS0016/RS0017 are
+       errors (src/.editorconfig), so an unrecorded API change
+       fails the build. -->
+  <PropertyGroup>
+    <!-- Escalate the baseline-drift diagnostics to errors. (The
+         .editorconfig severity route does not reach RS0017: it is
+         reported on the PublicAPI.*.txt files, not on .cs files.) -->
+    <WarningsAsErrors>RS0016;RS0017;RS0024;RS0025</WarningsAsErrors>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" Version="3.3.4" PrivateAssets="all" />
+    <AdditionalFiles Include="PublicAPI.Shipped.txt" />
+    <AdditionalFiles Include="PublicAPI.Unshipped.txt" />
+  </ItemGroup>
 </Project>
+
