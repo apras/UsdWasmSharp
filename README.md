@@ -471,6 +471,63 @@ open+batch read), 1.8/2.8/3.4x (chess set), 2.0/3.7/4.9x
 `UsdRuntimePoolOptions.LowMemory` lowers per-instance buffer
 retention thresholds without changing the reserve cap.
 
+## 同じファイルの繰り返しオープン（ステージキャッシュ）
+
+同じファイルを何度も開くワークロード（プレビューの再生成、
+バリデーションの再実行など）では、`UsdStageCache` を使うと
+2回目以降のオープンが合成済みステージの再利用になります:
+
+```csharp
+using var cache = new UsdStageCache();
+using var stage1 = cache.OpenWasi("scene.usda");   // 合成が走る
+using var stage2 = cache.OpenWasi("scene.usda");   // 同じステージが返る
+```
+
+- 開き方は `Open` / `OpenWasi` / `OpenBuffer` の3形状で、
+  `UsdStage` 側の対応する開き方と同じ引数です。キャッシュ自体は
+  生成バインディングのクラスで、`Size()` / `Contains(stage)` /
+  `Erase(stage)` / `EraseAll(…)` / `Clear()` もそのまま使えます。
+- **ヒット時は同じステージそのもの**が返ります（ラッパーだけが
+  新しいハンドル）。片方のラッパーでの編集はもう片方からも見え、
+  ロード状態も共有されます。
+- マッチングは USD 本来の規則です: ルートレイヤー・セッション
+  レイヤー・リゾルバコンテキスト・（あれば）ステージ人口マスクが
+  一致すればヒットします。**`InitialLoadSet` はマッチングに
+  含まれません** — `LoadNone` で開いたステージを `LoadAll` で
+  開き直しても、キャッシュヒット時はそのまま（ペイロードは
+  未ロードのまま）返ります。ロードセットが効くのはステージが
+  新規作成されるときだけです。
+- キャッシュはランタイムインスタンスごとです。プールの別リース
+  とは共有されません（別リースのキャッシュを使うと
+  `InvalidOperationException`）。永続化はしません（プロセス内
+  のみ）— OpenUSD の `UsdStageCache` そのままの意味論です。
+- 実測（本番モジュール、C# API 経由の open+traverse、
+  同一プロセスで同一ファイルを繰り返しオープン）:
+  museum（12,019 prims）722 ms → 5.8 ms（約125倍）、
+  Moana coral（113,967 prims）2,355 ms → 93 ms（約25倍）。
+  繰り返し側の残りコストはほぼ traverse のハンドル往復で、
+  オープン自体はミリ秒未満です。初回オープンのコストは
+  消えません（レイヤーの初回タッチが支配的）。別ファイルを
+  次々に開く作業には効かず、そちらはプール（上の節）の
+  担当です。再測定は `tests/StageCachePerf`（opt-in、
+  スイートには含めない）でできます。
+
+**English:** For repeated opens of the same file, `UsdStageCache`
+(the generated binding class) gains hand-written `Open` /
+`OpenWasi` / `OpenBuffer` overloads that bind it during the open
+— `UsdStageCacheContext` is scoped RAII and cannot be generated.
+A hit returns the same stage (a fresh wrapper handle over it):
+edits and load state are shared, `Size()` does not grow, and the
+initial load set is not part of matching (a `LoadAll` re-open of a
+`LoadNone` stage returns it still unloaded — USD's own semantics).
+Caches are per runtime instance and in-memory only. Measured on
+the production module (open+traverse through the C# API):
+museum 722 ms → 5.8 ms (~125x), Moana coral 2,355 ms → 93 ms
+(~25x) for repeat opens — the repeat remainder is the traverse's
+handle round-trips; the open itself is sub-millisecond. First
+opens are unchanged. Re-measure with the opt-in
+`tests/StageCachePerf` program.
+
 ## 性能とネイティブ C++ OpenUSD との比較
 
 開発機 / .NET 8.0.124、交互計測（新規プロセス、中央値、

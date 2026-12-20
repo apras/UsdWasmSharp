@@ -131,10 +131,26 @@ inherent special part.
     memory-growth notification and fatal-error paths) keeps the
     module's imports WASI-only, the same goal as item 7's embedded
     resources.
+12. **Stage-cache open exports** (`usd_stage_cache_open` /
+    `usd_stage_cache_open_wasi` / `usd_stage_cache_open_buffer` in
+    `native/shim/shim_runtime.cpp`): the cache itself is the
+    generated `UsdStageCache` binding -- a standard generated part.
+    What cannot be generated is binding it to an open:
+    `UsdStageCacheContext` is a scoped, non-copyable RAII object, so
+    the generator (which binds copyable/storable types) has no
+    binding for it, and a generated cache could never be populated
+    by an open. The three hand-written exports hold a context bound
+    to the caller's cache for the duration of one `UsdStage::Open`
+    call and otherwise reuse the standard open paths (the /data
+    mirror of item 8, the raw-WASI read of item 10, the
+    content-addressed /tmp staging of `usd_stage_open_buffer`).
+    Retiring this needs the generator to grow a scoped-RAII binding
+    form, or upstream to offer a cache parameter on
+    `UsdStage::Open` itself.
 
 ### Generator
 
-12. **Storage-policy derivation by header scan**
+13. **Storage-policy derivation by header scan**
     (`determine_storage()` in `tools/gen_fullapi.py`): whether a class
     is stored as itself, `XxxHandle`, or `XxxRefPtr` is decided by
     scanning the headers for the `SDF_DECLARE_HANDLES` /
@@ -146,7 +162,7 @@ inherent special part.
     extractor to emit alias/typedef records and derive storage from
     the model. Trigger: the next generator rework or OpenUSD-version
     regeneration.
-13. **Legacy cindex front-end** (`GEN_FRONTEND=cindex`): retained
+14. **Legacy cindex front-end** (`GEN_FRONTEND=cindex`): retained
     only as a rollback path. It is the last home of the generator's
     heuristic parts — the recursive `class_traits()` judgement, the
     non-copyable member token list, and the text-based
@@ -156,14 +172,14 @@ inherent special part.
     oracle. Proposal: retire the cindex path (and the heuristics with
     it). Trigger: the ClangSharp path proven over one release cycle,
     including a first green CI run.
-14. **`finalize_traits()`**: aligns stored traits with `std::is_*`
+15. **`finalize_traits()`**: aligns stored traits with `std::is_*`
     semantics (an abstract class is neither copy- nor
     default-constructible). A language rule, not a heuristic;
     oracle-verified output-neutral. Listed for completeness.
 
 ### Host runtime
 
-15. **`malloc_trim` after initialization** (Linux/glibc only, no-op
+16. **`malloc_trim` after initialization** (Linux/glibc only, no-op
     elsewhere): returns the host allocator's arena slack to the OS
     after the first compile. A measured memory optimization in the
     host, not part of the module pipeline; kept because it is
