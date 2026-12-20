@@ -1,0 +1,5 @@
+# Godot の生成物
+.godot/
+
+# prepare.sh でコピーされる WASM モジュール (バイナリは git 管理外)
+usd/usd_fullapi.wasm

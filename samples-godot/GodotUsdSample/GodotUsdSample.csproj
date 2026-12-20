@@ -1,0 +1,14 @@
+<Project Sdk="Godot.NET.Sdk/4.8.0">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <!-- UsdWasmSharp 本体への参照。
+       このリポジトリ内では相対パスの ProjectReference で済ませている。
+       リポジトリ外で使う場合は、ビルドした UsdWasmSharp プロジェクトへの
+       ProjectReference か、公開後の NuGet パッケージ参照に置き換える。 -->
+  <ItemGroup>
+    <ProjectReference Include="../../src/UsdWasmSharp/UsdWasmSharp.csproj" />
+  </ItemGroup>
+</Project>
