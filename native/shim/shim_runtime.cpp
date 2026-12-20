@@ -37,6 +37,8 @@ RAW_WASI("fd_filestat_get") __wasi_errno_t raw_fd_filestat_get(__wasi_fd_t, __wa
 #include "pxr/usd/usd/attribute.h"
 #include "pxr/usd/usd/primRange.h"
 #include "pxr/usd/usd/stage.h"
+#include "pxr/usd/usd/stageCache.h"
+#include "pxr/usd/usd/stageCacheContext.h"
 #include "oneapi/tbb/global_control.h"
 #include "embedded_resources.h"
 
@@ -931,7 +933,12 @@ static bool fileEqualsBytes(const std::string& path, const uint8_t* data,
     fclose(f);
     return ok;
 }
-static int openBytes(const uint8_t* data, size_t len, const char* ext) {
+// Write data to the content-addressed /tmp path described above and
+// return the path; "" on failure (g_lastError set). Split out of
+// openBytes so the stage-cache exports can open the same file under
+// a UsdStageCacheContext.
+static std::string writeTmpBytes(const uint8_t* data, size_t len,
+                                 const char* ext) {
     static int counter = 0;
     uint64_t hash = 1469598103934665603ull;  // FNV-1a 64
     for (size_t i = 0; i < len; ++i) {
@@ -953,7 +960,7 @@ static int openBytes(const uint8_t* data, size_t len, const char* ext) {
                    (ext && *ext ? ext : "usdc");
         }
         FILE* f = fopen(path.c_str(), "wb");
-        if (!f) return fail("cannot write " + path), 0;
+        if (!f) return fail("cannot write " + path), "";
         // Pre-size like the /data mirror does: streaming a >512 MiB
         // buffer through WASMFS's geometrically growing file vector
         // hits the same bad_alloc at the 512 MiB -> 1 GiB growth step.
@@ -961,6 +968,12 @@ static int openBytes(const uint8_t* data, size_t len, const char* ext) {
         fwrite(data, 1, len, f);
         fclose(f);
     }
+    return path;
+}
+
+static int openBytes(const uint8_t* data, size_t len, const char* ext) {
+    std::string path = writeTmpBytes(data, len, ext);
+    if (path.empty()) return 0;
     TfErrorMark mark;
     UsdStageRefPtr stage = UsdStage::Open(path);
     if (!stage) {
@@ -982,6 +995,73 @@ extern "C" int usd_stage_open_buffer(const uint8_t* data, int len,
     } catch (const std::exception& e) { return fail(e.what()), 0; }
 }
 
+// Read a whole file from the WASI preopen (fd 3) into memory: the
+// fallback half of usd_stage_open_wasi (no /data mirror hit), shared
+// with the stage-cache WASI open. 1 MiB reads instead of 16 KiB, and
+// when fd_filestat_get reports a plausible regular-file size,
+// reserve/read directly into the destination buffer. False on failure
+// (g_lastError set).
+static bool readWasiFileBytes(const char* relPath,
+                              std::vector<uint8_t>& bytes) {
+    __wasi_fd_t fd = 0;
+    __wasi_errno_t e = raw_path_open(3, 0, relPath, strlen(relPath), 0,
+        __WASI_RIGHTS_FD_READ, __WASI_RIGHTS_FD_READ, 0, &fd);
+    if (e != 0) {
+        fail(std::string("raw_path_open(\"") + relPath +
+             "\") errno=" + std::to_string((int)e));
+        return false;
+    }
+    const size_t kChunk = 1024u * 1024u;
+    const uint64_t kMaxDirect = 256ull * 1024ull * 1024ull;
+    __wasi_filestat_t fst;
+    uint64_t fileSize = 0;
+    if (raw_fd_filestat_get(fd, &fst) == 0 &&
+        fst.filetype == __WASI_FILETYPE_REGULAR_FILE)
+        fileSize = fst.size;
+    if (fileSize > 0 && fileSize <= kMaxDirect) {
+        bytes.resize((size_t)fileSize);
+        size_t off = 0;
+        while (off < bytes.size()) {
+            size_t want = bytes.size() - off;
+            if (want > kChunk) want = kChunk;
+            __wasi_iovec_t iov{bytes.data() + off, want};
+            __wasi_size_t n = 0;
+            __wasi_errno_t re = raw_fd_read(fd, &iov, 1, &n);
+            if (re != 0 || n == 0) break;
+            off += n;
+        }
+        bytes.resize(off);  // file may have shrunk since stat
+        // If the file grew since stat, append the remainder.
+        if (off == (size_t)fileSize) {
+            std::vector<uint8_t> buf(kChunk);
+            for (;;) {
+                __wasi_iovec_t iov{buf.data(), buf.size()};
+                __wasi_size_t n = 0;
+                __wasi_errno_t re = raw_fd_read(fd, &iov, 1, &n);
+                if (re != 0 || n == 0) break;
+                size_t old = bytes.size();
+                bytes.resize(old + n);
+                memcpy(bytes.data() + old, buf.data(), n);
+            }
+        }
+    } else {
+        if (fileSize > kMaxDirect) bytes.reserve(kChunk);
+        std::vector<uint8_t> buf(kChunk);
+        for (;;) {
+            __wasi_iovec_t iov{buf.data(), buf.size()};
+            __wasi_size_t n = 0;
+            __wasi_errno_t re = raw_fd_read(fd, &iov, 1, &n);
+            if (re != 0 || n == 0) break;
+            size_t old = bytes.size();
+            bytes.resize(old + n);
+            memcpy(bytes.data() + old, buf.data(), n);
+        }
+    }
+    raw_fd_close(fd);
+    if (bytes.empty()) { fail("empty file via WASI"); return false; }
+    return true;
+}
+
 extern "C" int usd_stage_open_wasi(const char* relPath) {
     try {
         if (g_dataMirrored) {
@@ -1000,68 +1080,115 @@ extern "C" int usd_stage_open_wasi(const char* relPath) {
                 return fail(os.str()), 0;
             }
         }
-        __wasi_fd_t fd = 0;
-        __wasi_errno_t e = raw_path_open(3, 0, relPath, strlen(relPath), 0,
-            __WASI_RIGHTS_FD_READ, __WASI_RIGHTS_FD_READ, 0, &fd);
-        if (e != 0)
-            return fail(std::string("raw_path_open(\"") + relPath +
-                        "\") errno=" + std::to_string((int)e)), 0;
-        // Fallback path (no /data mirror hit): read the whole file via
-        // raw WASI, then openBytes(). 1 MiB reads instead of 16 KiB,
-        // and when fd_filestat_get reports a plausible regular-file
-        // size, reserve/read directly into the destination buffer.
-        // The /data mirror path above is unchanged.
         std::vector<uint8_t> bytes;
-        const size_t kChunk = 1024u * 1024u;
-        const uint64_t kMaxDirect = 256ull * 1024ull * 1024ull;
-        __wasi_filestat_t fst;
-        uint64_t fileSize = 0;
-        if (raw_fd_filestat_get(fd, &fst) == 0 &&
-            fst.filetype == __WASI_FILETYPE_REGULAR_FILE)
-            fileSize = fst.size;
-        if (fileSize > 0 && fileSize <= kMaxDirect) {
-            bytes.resize((size_t)fileSize);
-            size_t off = 0;
-            while (off < bytes.size()) {
-                size_t want = bytes.size() - off;
-                if (want > kChunk) want = kChunk;
-                __wasi_iovec_t iov{bytes.data() + off, want};
-                __wasi_size_t n = 0;
-                __wasi_errno_t re = raw_fd_read(fd, &iov, 1, &n);
-                if (re != 0 || n == 0) break;
-                off += n;
-            }
-            bytes.resize(off);  // file may have shrunk since stat
-            // If the file grew since stat, append the remainder.
-            if (off == (size_t)fileSize) {
-                std::vector<uint8_t> buf(kChunk);
-                for (;;) {
-                    __wasi_iovec_t iov{buf.data(), buf.size()};
-                    __wasi_size_t n = 0;
-                    __wasi_errno_t re = raw_fd_read(fd, &iov, 1, &n);
-                    if (re != 0 || n == 0) break;
-                    size_t old = bytes.size();
-                    bytes.resize(old + n);
-                    memcpy(bytes.data() + old, buf.data(), n);
-                }
-            }
-        } else {
-            if (fileSize > kMaxDirect) bytes.reserve(kChunk);
-            std::vector<uint8_t> buf(kChunk);
-            for (;;) {
-                __wasi_iovec_t iov{buf.data(), buf.size()};
-                __wasi_size_t n = 0;
-                __wasi_errno_t re = raw_fd_read(fd, &iov, 1, &n);
-                if (re != 0 || n == 0) break;
-                size_t old = bytes.size();
-                bytes.resize(old + n);
-                memcpy(bytes.data() + old, buf.data(), n);
-            }
-        }
-        raw_fd_close(fd);
-        if (bytes.empty()) return fail("empty file via WASI"), 0;
+        if (!readWasiFileBytes(relPath, bytes)) return 0;
         const char* dot = strrchr(relPath, '.');
         return openBytes(bytes.data(), bytes.size(), dot ? dot + 1 : "usdc");
+    } catch (const std::exception& e) { return fail(e.what()), 0; }
+}
+
+// ------------------------------------------------------- stage cache
+// Hand-written exports backing the cache-bound Open overloads on
+// the C# UsdStageCache class. The generated bindings DO include
+// UsdStageCache itself (create / Size / Find / Erase / Clear), but
+// UsdStageCacheContext -- the RAII object that binds a cache so
+// UsdStage::Open consults it -- is not generatable (scoped,
+// non-copyable), so without these exports the generated cache could
+// never be populated by an open. Each export below binds the
+// context around one open, so a repeat open of the same request
+// returns the SAME stage object instead of recomposing it
+// (measured in the hot/cache spike: repeat opens of a 12k-prim
+// scene drop from ~650 ms to ~2 ms; the win is for the "same file
+// opened repeatedly" pattern only -- a cache lives in this
+// instance's memory and cannot be shared across pool instances).
+// The cache handle is the generated class's handle (kind
+// "UsdStageCache", storage std::shared_ptr<UsdStageCache>).
+//
+// Identity: a cache hit returns a fresh handle to the same stage
+// object, exactly like every other repeated fetch in this library
+// (cf. GetPrimAtPath): wrappers are distinct, the stage is one.
+// The load set is not part of cache matching (USD semantics): it
+// takes effect when the stage is first manufactured; on a hit the
+// cached stage is returned with its current load state.
+
+// Open the stage at a guest path under the cache; returns the
+// stage's handle, or 0 with g_lastError set.
+static int stageCacheOpenPath(UsdStageCache& cache,
+                              const std::string& guestPath,
+                              int loadSet) {
+    TfErrorMark mark;
+    UsdStageRefPtr stage;
+    {
+        UsdStageCacheContext ctx(cache);
+        stage = UsdStage::Open(guestPath,
+            (UsdStage::InitialLoadSet)loadSet);
+    }
+    if (!stage) {
+        std::ostringstream os;
+        os << "UsdStage::Open failed for " << guestPath;
+        for (auto it = mark.GetBegin(); it != mark.GetEnd(); ++it)
+            os << "\n  " << it->GetCommentary();
+        return fail(os.str()), 0;
+    }
+    return addHandle<UsdStageRefPtr>("UsdStage",
+        std::make_shared<UsdStageRefPtr>(stage));
+}
+
+static std::shared_ptr<UsdStageCache> getStageCache(int h) {
+    auto c = getHandle<UsdStageCache>(h, "UsdStageCache");
+    if (!c) fail("bad/stale handle for UsdStageCache");
+    return c;
+}
+
+extern "C" int usd_stage_cache_open(int cacheH, const char* guestPath,
+                                    int loadSet) {
+    try {
+        if (!guestPath)
+            return fail("usd_stage_cache_open: null path"), 0;
+        auto cache = getStageCache(cacheH);
+        if (!cache) return 0;
+        return stageCacheOpenPath(*cache, guestPath, loadSet);
+    } catch (const std::exception& e) { return fail(e.what()), 0; }
+}
+
+extern "C" int usd_stage_cache_open_wasi(int cacheH,
+                                         const char* relPath,
+                                         int loadSet) {
+    try {
+        if (!relPath)
+            return fail("usd_stage_cache_open_wasi: null path"), 0;
+        auto cache = getStageCache(cacheH);
+        if (!cache) return 0;
+        // Same resolution as usd_stage_open_wasi: the /data mirror
+        // when it has the file, otherwise read the bytes via raw
+        // WASI and open the content-addressed /tmp copy.
+        if (g_dataMirrored) {
+            std::string guest = std::string("/data/") + relPath;
+            struct stat st;
+            if (stat(guest.c_str(), &st) == 0 && S_ISREG(st.st_mode))
+                return stageCacheOpenPath(*cache, guest, loadSet);
+        }
+        std::vector<uint8_t> bytes;
+        if (!readWasiFileBytes(relPath, bytes)) return 0;
+        const char* dot = strrchr(relPath, '.');
+        std::string tmp = writeTmpBytes(bytes.data(), bytes.size(),
+                                        dot ? dot + 1 : "usdc");
+        if (tmp.empty()) return 0;
+        return stageCacheOpenPath(*cache, tmp, loadSet);
+    } catch (const std::exception& e) { return fail(e.what()), 0; }
+}
+
+extern "C" int usd_stage_cache_open_buffer(int cacheH,
+                                           const uint8_t* data,
+                                           int len, const char* ext,
+                                           int loadSet) {
+    try {
+        if (!data || len <= 0) return fail("empty buffer"), 0;
+        auto cache = getStageCache(cacheH);
+        if (!cache) return 0;
+        std::string tmp = writeTmpBytes(data, (size_t)len, ext);
+        if (tmp.empty()) return 0;
+        return stageCacheOpenPath(*cache, tmp, loadSet);
     } catch (const std::exception& e) { return fail(e.what()), 0; }
 }
 
