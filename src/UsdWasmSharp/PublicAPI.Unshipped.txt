@@ -10521,6 +10521,12 @@ UsdWasmSharp.UsdStageCache.FindOneMatching(UsdWasmSharp.SdfLayer! rootLayer, Usd
 UsdWasmSharp.UsdStageCache.GetAllStages() -> System.Collections.Generic.IReadOnlyList<UsdWasmSharp.UsdStage!>!
 UsdWasmSharp.UsdStageCache.GetDebugName() -> string!
 UsdWasmSharp.UsdStageCache.IsEmpty() -> bool
+UsdWasmSharp.UsdStageCache.Open(string! filePath) -> UsdWasmSharp.UsdStage!
+UsdWasmSharp.UsdStageCache.Open(string! filePath, UsdWasmSharp.UsdStageInitialLoadSet load) -> UsdWasmSharp.UsdStage!
+UsdWasmSharp.UsdStageCache.OpenBuffer(byte[]! data, string! extension = "usdc") -> UsdWasmSharp.UsdStage!
+UsdWasmSharp.UsdStageCache.OpenBuffer(byte[]! data, string! extension, UsdWasmSharp.UsdStageInitialLoadSet load) -> UsdWasmSharp.UsdStage!
+UsdWasmSharp.UsdStageCache.OpenWasi(string! relativePath) -> UsdWasmSharp.UsdStage!
+UsdWasmSharp.UsdStageCache.OpenWasi(string! relativePath, UsdWasmSharp.UsdStageInitialLoadSet load) -> UsdWasmSharp.UsdStage!
 UsdWasmSharp.UsdStageCache.SetDebugName(string! debugName) -> void
 UsdWasmSharp.UsdStageCache.Size() -> ulong
 UsdWasmSharp.UsdStageCache.UsdStageCache() -> void

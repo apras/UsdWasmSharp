@@ -781,7 +781,7 @@ WASI プリオープンで明示したディレクトリと、ホストから渡
 > （50.0.1 は Android 上で初期化中にネイティブ abort することを実測。
 > 条件の詳細は `samples-godot/README.md` を参照）。
 
-基準モジュール:  15,902,119 bytes
+基準モジュール:  15,909,019 bytes
 （OpenUSD 本体 -O3 + shim -Oz リンク）、
 SHA-256 は [`native/usd_fullapi.wasm.sha256`](native/usd_fullapi.wasm.sha256)
 を参照。
