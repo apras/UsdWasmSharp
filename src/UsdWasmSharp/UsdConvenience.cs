@@ -96,6 +96,42 @@ public sealed partial class UsdStage
         new(UsdRuntime.OpenWasiHandle(relativePath));
 
     /// <summary>
+    /// Load a prim whose payload files were not mirrored at
+    /// Initialize (lazy / on-demand mirroring): mirror the payload's
+    /// data subtree into the guest now, then Unload + Load the prim.
+    /// This is the composed form of the manual sequence
+    /// (UsdRuntime.SyncDirectory -&gt; Unload -&gt; Load); the
+    /// Unload step is not optional decoration — a Load that already
+    /// failed because the payload file was missing caches that
+    /// failure in the stage's prim index, and a bare Load retry
+    /// never revisits the file, so the copy-in only takes effect
+    /// after an Unload clears the cached miss.
+    /// </summary>
+    /// <param name="primPath">Path of the prim carrying the
+    /// payload (e.g. "/island/isCoral").</param>
+    /// <param name="dataSubtree">Data-directory subtree holding
+    /// the payload file and its own references, '/'-separated and
+    /// relative to the data directory (e.g. "elements/isCoral").
+    /// A subtree — not a single file — is the practical unit: the
+    /// payload's references (instance.usda -&gt; geometry.usda ...)
+    /// live next to it.</param>
+    /// <returns>The loaded prim. Load follows USD's standard
+    /// missing-payload semantics: if the payload asset is still
+    /// missing after the copy-in (wrong subtree, typo), no
+    /// exception is thrown — USD logs a warning and no payload
+    /// content is composed. Note that UsdPrim.IsLoaded() reports
+    /// the stage's load state, not composition success: a payload
+    /// that failed to open still reads as loaded. Check for the
+    /// payload's content instead (children / attribute values on
+    /// the returned prim).</returns>
+    public UsdPrim LoadOnDemand(string primPath, string dataSubtree)
+    {
+        UsdRuntime.SyncDirectory(dataSubtree);
+        Unload(primPath);
+        return Load(primPath, 0);
+    }
+
+    /// <summary>
     /// Read a whole subtree (prim paths/type names and, optionally,
     /// attribute names/values) in one boundary crossing, without
     /// creating per-prim/per-attribute handles. This is the fast path

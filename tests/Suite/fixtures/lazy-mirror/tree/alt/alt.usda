@@ -1,0 +1,14 @@
+#usda 1.0
+(
+    defaultPrim = "AltPayload"
+)
+
+def Xform "AltPayload"
+{
+    custom double altVal = 7.0
+
+    def Cube "AltCube"
+    {
+        double size = 4.0
+    }
+}

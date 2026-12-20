@@ -422,6 +422,132 @@ static bool g_dataMirrored = false;
 static int g_syncSeen = 0;
 static int g_syncErrno = 0;
 
+
+// Copy one file out of the preopen (named `name` under dirFd) into
+// the WASMFS mirror at guestPath, and register it in g_dataManifest
+// so usd_sync_data() write-back treats it exactly like any other
+// mirrored file. Shared by the init mirror (mirrorDir below) and the
+// mid-session copy-in exports (usd_mirror_file / usd_mirror_dir).
+static uint64_t g_mirrorFilesCopied = 0;
+
+static bool mirrorFile(__wasi_fd_t dirFd, const std::string& name,
+                       const std::string& guestPath,
+                       const std::string& rel) {
+    __wasi_fd_t fd = 0;
+    if (raw_path_open(dirFd, 0, name.c_str(), name.size(), 0,
+            __WASI_RIGHTS_FD_READ, __WASI_RIGHTS_FD_READ, 0, &fd) != 0)
+        return false;
+    bool ok = false;
+    FILE* out = fopen(guestPath.c_str(), "wb");
+    uint64_t total = 0;
+    if (out) {
+        // Pre-size the destination to the source's exact size before
+        // streaming. WASMFS stores each file in a single
+        // std::vector<uint8_t> that grows geometrically (x2): for a
+        // source in (512 MiB, 1 GiB] the last growth step allocates a
+        // fresh 1 GiB buffer while the heap already holds ~2x the
+        // previous capacity from the doubling history, which crosses
+        // the module's 2 GiB linear-memory maximum; memory.grow
+        // fails and std::bad_alloc escapes usd_init (files <= 512 MiB
+        // never reach that step, larger trees of small files are
+        // unaffected). ftruncate performs one exact-size allocation
+        // instead (WASMFS setSize -> vector::resize from empty). If
+        // the size is unknown or ftruncate fails, fall back to plain
+        // streaming.
+        uint64_t srcSize = 0;
+        __wasi_filestat_t fst;
+        if (raw_fd_filestat_get(fd, &fst) == 0 &&
+            fst.filetype == __WASI_FILETYPE_REGULAR_FILE)
+            srcSize = fst.size;
+        if (srcSize > 0)
+            ftruncate(fileno(out), (off_t)srcSize);
+        uint8_t chunk[16384];
+        for (;;) {
+            __wasi_iovec_t iov{chunk, sizeof(chunk)};
+            __wasi_size_t n = 0;
+            if (raw_fd_read(fd, &iov, 1, &n) != 0 || n == 0)
+                break;
+            fwrite(chunk, 1, n, out);
+            total += n;
+        }
+        // A short copy (read error) must not leave a zero-padded tail
+        // at the pre-sized length: the manifest records `total`, and
+        // syncDir treats a size mismatch as an edit to write back.
+        if (srcSize > 0 && total != srcSize)
+            ftruncate(fileno(out), (off_t)total);
+        fclose(out);
+        g_dataManifest[rel] = total;
+        g_mirrorFilesCopied++;
+        ok = true;
+    }
+    raw_fd_close(fd);
+    return ok;
+}
+
+// ------------------------------------------- lazy (on-demand) mirroring
+// USD's own composition model is lazy: a stage opens from its root
+// layer and sublayers, and payload files are only read when a prim
+// is loaded. The mirror follows the same model instead of copying
+// the whole preopen up front: an init manifest restricts the init
+// mirror to the files a stage needs to open, and heavy payload
+// subtrees are copied in later, when the host asks for them
+// (usd_mirror_file / usd_mirror_dir; C# UsdRuntime.SyncFile /
+// SyncDirectory). The init set comes from, in order:
+//   1. the USD_WASM_SHARP_MIRROR_INIT environment variable
+//      (newline-separated relative paths; composed by
+//      UsdOptions.InitialMirrorFiles), or
+//   2. a "_mirror_init.txt" file in the preopen root (one relative
+//      path per line, '#' comments).
+// With neither present, the init mirror copies the whole preopen,
+// exactly as before.
+static std::set<std::string> g_mirrorOnly;
+static bool g_mirrorOnlyActive = false;
+// The manifest gate applies ONLY while mirrorPreopen walks the tree
+// at init (g_inInitMirror). Copy-in walks are never gated: they
+// exist precisely to fetch the files the manifest left out.
+static bool g_inInitMirror = false;
+
+static void parseMirrorList(const std::string& text) {
+    size_t pos = 0;
+    while (pos <= text.size()) {
+        size_t nl = text.find('\n', pos);
+        std::string line = text.substr(
+            pos, nl == std::string::npos ? std::string::npos : nl - pos);
+        while (!line.empty() && (line.back() == '\r' ||
+                                 line.back() == ' ' ||
+                                 line.back() == '\t'))
+            line.pop_back();
+        if (!line.empty() && line[0] != '#')
+            g_mirrorOnly.insert(line);
+        if (nl == std::string::npos) break;
+        pos = nl + 1;
+    }
+}
+
+static void loadMirrorManifest() {
+    if (const char* env = getenv("USD_WASM_SHARP_MIRROR_INIT")) {
+        parseMirrorList(env);
+        g_mirrorOnlyActive = true;
+        return;
+    }
+    const char* name = "_mirror_init.txt";
+    __wasi_fd_t fd = 0;
+    if (raw_path_open(3, 0, name, strlen(name), 0,
+            __WASI_RIGHTS_FD_READ, __WASI_RIGHTS_FD_READ, 0, &fd) != 0)
+        return;
+    std::string text;
+    uint8_t buf[4096];
+    for (;;) {
+        __wasi_iovec_t iov{buf, sizeof(buf)};
+        __wasi_size_t n = 0;
+        if (raw_fd_read(fd, &iov, 1, &n) != 0 || n == 0) break;
+        text.append((const char*)buf, n);
+    }
+    raw_fd_close(fd);
+    parseMirrorList(text);
+    g_mirrorOnlyActive = true;
+}
+
 static bool mirrorDir(__wasi_fd_t dirFd, const std::string& guestDir,
                       const std::string& relPrefix) {
     std::vector<uint8_t> buf(8192);
@@ -457,56 +583,14 @@ static bool mirrorDir(__wasi_fd_t dirFd, const std::string& guestDir,
                     raw_fd_close(sub);
                 }
             } else if (ent.d_type == __WASI_FILETYPE_REGULAR_FILE) {
-                __wasi_fd_t fd = 0;
-                if (raw_path_open(dirFd, 0, name.c_str(), name.size(), 0,
-                        __WASI_RIGHTS_FD_READ, __WASI_RIGHTS_FD_READ,
-                        0, &fd) != 0)
+                // Init manifest: unlisted files stay in the preopen
+                // for mid-session copy-in (see loadMirrorManifest).
+                // The gate is scoped to the init walk by
+                // g_inInitMirror; copy-in walks are never gated.
+                if (g_inInitMirror && g_mirrorOnlyActive &&
+                    !g_mirrorOnly.count(rel))
                     continue;
-                FILE* out = fopen(guest.c_str(), "wb");
-                uint64_t total = 0;
-                if (out) {
-                    // Pre-size the destination to the source's exact
-                    // size before streaming. WASMFS stores each file in
-                    // a single std::vector<uint8_t> that grows
-                    // geometrically (x2): for a source in (512 MiB,
-                    // 1 GiB] the last growth step allocates a fresh
-                    // 1 GiB buffer while the heap already holds ~2x
-                    // the previous capacity from the doubling history,
-                    // which crosses the module's 2 GiB linear-memory
-                    // maximum; memory.grow fails and std::bad_alloc
-                    // escapes usd_init (files <= 512 MiB never reach
-                    // that step, larger trees of small files are
-                    // unaffected). ftruncate performs one exact-size
-                    // allocation instead (WASMFS setSize ->
-                    // vector::resize from empty). If the size is
-                    // unknown or ftruncate fails, fall back to plain
-                    // streaming (the previous behavior).
-                    uint64_t srcSize = 0;
-                    __wasi_filestat_t fst;
-                    if (raw_fd_filestat_get(fd, &fst) == 0 &&
-                        fst.filetype == __WASI_FILETYPE_REGULAR_FILE)
-                        srcSize = fst.size;
-                    if (srcSize > 0)
-                        ftruncate(fileno(out), (off_t)srcSize);
-                    uint8_t chunk[16384];
-                    for (;;) {
-                        __wasi_iovec_t iov{chunk, sizeof(chunk)};
-                        __wasi_size_t n = 0;
-                        if (raw_fd_read(fd, &iov, 1, &n) != 0 || n == 0)
-                            break;
-                        fwrite(chunk, 1, n, out);
-                        total += n;
-                    }
-                    // A short copy (read error) must not leave a
-                    // zero-padded tail at the pre-sized length: the
-                    // manifest records `total`, and syncDir treats a
-                    // size mismatch as an edit to write back.
-                    if (srcSize > 0 && total != srcSize)
-                        ftruncate(fileno(out), (off_t)total);
-                    fclose(out);
-                    g_dataManifest[rel] = total;
-                }
-                raw_fd_close(fd);
+                mirrorFile(dirFd, name, guest, rel);
             }
         }
         if (used < buf.size()) return true;
@@ -519,7 +603,10 @@ static void mirrorPreopen() {
     uint8_t probe[64];
     __wasi_size_t used = 0;
     if (raw_fd_readdir(3, probe, sizeof(probe), 0, &used) != 0) return;
+    loadMirrorManifest();
+    g_inInitMirror = true;
     g_dataMirrored = mirrorDir(3, "/data", "");
+    g_inInitMirror = false;
 }
 
 static int syncDir(const std::string& guestDir,
@@ -588,6 +675,141 @@ extern "C" int usd_sync_data() {
             return -1;
         }
         return written;
+    } catch (const std::exception& e) {
+        g_lastError = e.what();
+        return -1;
+    }
+}
+
+
+// ------------------------------------------------ mid-session copy-in
+// Mirror one file (usd_mirror_file) or a whole subtree
+// (usd_mirror_dir) from the preopen into /data after usd_init,
+// reusing mirrorFile/mirrorDir so pre-sizing and manifest
+// registration (write-back via usd_sync_data) behave exactly as for
+// init-mirrored files. Paths are relative to the preopen root;
+// absolute paths and "." / ".." components are rejected.
+static bool validMirrorRelPath(const std::string& rel) {
+    if (rel.empty() || rel.front() == '/') return false;
+    size_t pos = 0;
+    while (pos < rel.size()) {
+        size_t slash = rel.find('/', pos);
+        std::string comp = rel.substr(
+            pos, slash == std::string::npos ? std::string::npos
+                                            : slash - pos);
+        if (comp.empty() || comp == "." || comp == "..") return false;
+        if (slash == std::string::npos) break;
+        pos = slash + 1;
+    }
+    return true;
+}
+
+// Open the preopen directory at relDir ("" = the preopen root, fd 3)
+// by walking path components from fd 3. On success outFd owns a new
+// fd (or is 3 for the root); the caller closes it when it is not 3.
+static bool openPreopenDir(const std::string& relDir,
+                           __wasi_fd_t& outFd) {
+    outFd = 3;
+    if (relDir.empty()) return true;
+    __wasi_fd_t cur = 3;
+    size_t pos = 0;
+    while (pos < relDir.size()) {
+        size_t slash = relDir.find('/', pos);
+        std::string comp = relDir.substr(
+            pos, slash == std::string::npos ? std::string::npos
+                                            : slash - pos);
+        if (!comp.empty() && comp != ".") {
+            __wasi_fd_t next = 0;
+            __wasi_rights_t rights =
+                __WASI_RIGHTS_FD_READ | __WASI_RIGHTS_PATH_OPEN;
+            if (raw_path_open(cur, 0, comp.c_str(), comp.size(),
+                    __WASI_OFLAGS_DIRECTORY, rights, rights, 0,
+                    &next) != 0) {
+                if (cur != 3) raw_fd_close(cur);
+                return false;
+            }
+            if (cur != 3) raw_fd_close(cur);
+            cur = next;
+        }
+        if (slash == std::string::npos) break;
+        pos = slash + 1;
+    }
+    outFd = cur;
+    return true;
+}
+
+static void mkdirsGuest(const std::string& guestDir) {
+    for (size_t i = 1; i < guestDir.size(); ++i)
+        if (guestDir[i] == '/')
+            mkdir(guestDir.substr(0, i).c_str(), 0777);
+    mkdir(guestDir.c_str(), 0777);
+}
+
+// Mirror one preopen file into /data. Returns 0 on success.
+extern "C" int usd_mirror_file(const char* relPath) {
+    try {
+        if (!relPath || !validMirrorRelPath(relPath)) {
+            g_lastError = std::string("usd_mirror_file: invalid path ") +
+                          (relPath ? relPath : "(null)");
+            return -1;
+        }
+        std::string rel = relPath;
+        size_t slash = rel.find_last_of('/');
+        std::string dir =
+            slash == std::string::npos ? "" : rel.substr(0, slash);
+        std::string name =
+            slash == std::string::npos ? rel : rel.substr(slash + 1);
+        __wasi_fd_t fd = 0;
+        if (!openPreopenDir(dir, fd)) {
+            g_lastError =
+                "usd_mirror_file: cannot open preopen dir for " + rel;
+            return -1;
+        }
+        mkdirsGuest(dir.empty() ? "/data" : "/data/" + dir);
+        bool ok = mirrorFile(fd, name, "/data/" + rel, rel);
+        if (fd != 3) raw_fd_close(fd);
+        if (!ok) {
+            g_lastError = "usd_mirror_file: copy failed for " + rel;
+            return -1;
+        }
+        g_dataMirrored = true;
+        return 0;
+    } catch (const std::exception& e) {
+        g_lastError = e.what();
+        return -1;
+    }
+}
+
+// Mirror a whole preopen subtree into /data. Returns the number of
+// files copied (re-copying an already-mirrored file counts: the copy
+// is how host-side edits are picked up), or -1 on error.
+extern "C" int usd_mirror_dir(const char* relPath) {
+    try {
+        if (!relPath) {
+            g_lastError = "usd_mirror_dir: null path";
+            return -1;
+        }
+        std::string rel = relPath;
+        while (!rel.empty() && rel.back() == '/') rel.pop_back();
+        if (!validMirrorRelPath(rel)) {
+            g_lastError = "usd_mirror_dir: invalid path " + rel;
+            return -1;
+        }
+        __wasi_fd_t fd = 0;
+        if (!openPreopenDir(rel, fd)) {
+            g_lastError = "usd_mirror_dir: cannot open preopen dir " + rel;
+            return -1;
+        }
+        mkdirsGuest("/data/" + rel);
+        uint64_t before = g_mirrorFilesCopied;
+        bool ok = mirrorDir(fd, "/data/" + rel, rel);
+        if (fd != 3) raw_fd_close(fd);
+        if (!ok) {
+            g_lastError = "usd_mirror_dir: walk failed for " + rel;
+            return -1;
+        }
+        g_dataMirrored = true;
+        return (int)(g_mirrorFilesCopied - before);
     } catch (const std::exception& e) {
         g_lastError = e.what();
         return -1;

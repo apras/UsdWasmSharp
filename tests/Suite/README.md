@@ -44,6 +44,19 @@ job installs usd-core and runs this suite with `SKIP_ASSETS=1`. First run compil
   `ApplyAPI` and USDA/USDC round-trips asserted against recorded
   native pxr ground truth, plus an unregistered negative-control
   phase (same files present, no registration channel used).
+- **Lazy (on-demand) mirroring** (`LazyMirror.cs`): small two-payload
+  fixture tree; init mirror restricted via a data-side
+  `_mirror_init.txt` manifest and via `UsdOptions.InitialMirrorFiles`
+  (incl. the empty set), mid-session `SyncFile`/`SyncDirectory`
+  copy-in, the manifest-gate-scope regression pin (the gate applies
+  to the init mirror only), missing-payload semantics (warning +
+  stays unloaded, no throw), the cached-miss quirk and its
+  Unload -> Load remedy (`UsdStage.LoadOnDemand`), write-back of an
+  edited copied-in file, and an unrestricted-mirror control phase.
+  The Moana island end-to-end (3.1 GB tree: 187-prim LoadNone open,
+  selective isCoral load 114,177 prims / 728,486 attrs, ~0.7 GiB
+  peak) is an opt-in local check — the dataset is not in the repo;
+  see the LAZY-MIRROR report in the project workspace.
 - **Error paths**: stale/double dispose, missing prim/attribute,
   wrong-type Set, invalid paths/targets, C++ exception containment
   (clean `UsdException`, runtime survives), half/uchar degradation.

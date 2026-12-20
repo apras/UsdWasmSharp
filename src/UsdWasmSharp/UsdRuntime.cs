@@ -63,6 +63,30 @@ public sealed class UsdOptions
     public IReadOnlyDictionary<string, string>? EnvironmentVariables
     { get; set; }
 
+    /// <summary>Restrict the Initialize-time mirror of
+    /// <see cref="DataDirectory"/> to the listed files (lazy /
+    /// on-demand mirroring). The data directory is mirrored into
+    /// the guest "/data" tree at Initialize because WASMFS cannot
+    /// see the WASI preopen directly; by default the whole tree is
+    /// copied, so resident memory grows with the tree's total size
+    /// (a multi-GB scene tree cannot be mirrored at all). Listing
+    /// only the files a stage needs to OPEN — root layers and
+    /// sublayers — keeps the init mirror tiny; heavy payload
+    /// subtrees are copied in later, when actually needed, with
+    /// <see cref="UsdRuntime.SyncFile"/> /
+    /// <see cref="UsdRuntime.SyncDirectory"/> (or
+    /// UsdStage.LoadOnDemand). This mirrors USD's own payload
+    /// model: open the skeleton, load on demand. Entries are
+    /// '/'-separated paths relative to the data directory (files
+    /// only; directories are always created). Null (the default) =
+    /// mirror everything, exactly the previous behavior. An empty
+    /// list mirrors nothing at init. The same set can also be
+    /// declared data-side, without code, as a "_mirror_init.txt"
+    /// file in the data directory root (one relative path per
+    /// line, '#' comments); this option wins over that file.
+    /// Requires a DataDirectory.</summary>
+    public IReadOnlyList<string>? InitialMirrorFiles { get; set; }
+
     /// <summary>Explicit file for the serialized (precompiled) module
     /// cache. When set it wins over <see cref="CacheDirectory"/> and
     /// <see cref="EnableModuleCache"/>. When null and caching is
@@ -146,6 +170,18 @@ public static class Usd
     /// to the host data directory. See
     /// <see cref="UsdRuntime.SyncDataDir"/>.</summary>
     public static int SyncDataDir() => UsdRuntime.SyncDataDir();
+
+    /// <summary>Mirror one data-directory file into guest "/data"
+    /// mid-session (lazy mirroring). See
+    /// <see cref="UsdRuntime.SyncFile"/>.</summary>
+    public static int SyncFile(string relativePath) =>
+        UsdRuntime.SyncFile(relativePath);
+
+    /// <summary>Mirror a whole data-directory subtree into guest
+    /// "/data" mid-session (lazy mirroring). See
+    /// <see cref="UsdRuntime.SyncDirectory"/>.</summary>
+    public static int SyncDirectory(string relativePath) =>
+        UsdRuntime.SyncDirectory(relativePath);
 
     /// <summary>Release retained result/scratch buffers on the
     /// ambient runtime and trim the host allocator. See
@@ -362,7 +398,8 @@ public static class UsdRuntime
                     $"UsdOptions.DataDirectory does not exist: {dataDir}");
             var guestEnvironment = ComposeGuestEnvironment(
                 dataDir, options.PluginPaths,
-                options.EnvironmentVariables, nameof(UsdOptions));
+                options.EnvironmentVariables,
+                options.InitialMirrorFiles, nameof(UsdOptions));
 
             string moduleHash;
             using (var fs = File.OpenRead(wasmPath))
@@ -444,14 +481,18 @@ public static class UsdRuntime
     /// plugin search paths: PluginPaths entries are resolved to
     /// guest paths and joined into PXR_PLUGINPATH_NAME (plugin paths
     /// first, then any PXR_PLUGINPATH_NAME from the user's own
-    /// variables). Returns null when there is nothing to set, so
-    /// instances created without either option get exactly the
+    /// variables), and InitialMirrorFiles entries are validated and
+    /// joined into USD_WASM_SHARP_MIRROR_INIT (the shim's init-mirror
+    /// manifest). Returns null when there is nothing to set, so
+    /// instances created without these options get exactly the
     /// previous environment. Throws on unresolvable plugin paths
-    /// (see UsdOptions.PluginPaths for the accepted forms).</summary>
+    /// (see UsdOptions.PluginPaths for the accepted forms) and on
+    /// malformed mirror entries.</summary>
     internal static IReadOnlyDictionary<string, string>?
         ComposeGuestEnvironment(
             string? dataDir, IReadOnlyList<string>? pluginPaths,
             IReadOnlyDictionary<string, string>? environment,
+            IReadOnlyList<string>? initialMirrorFiles,
             string optionsName)
     {
         Dictionary<string, string>? env = null;
@@ -479,7 +520,47 @@ public static class UsdRuntime
             (env ??= new Dictionary<string, string>())
                 ["PXR_PLUGINPATH_NAME"] = joined;
         }
+
+        if (initialMirrorFiles != null)
+        {
+            if (dataDir == null)
+                throw new InvalidOperationException(
+                    $"{optionsName}.InitialMirrorFiles requires a " +
+                    "DataDirectory: the init mirror set names files " +
+                    "inside the preopened data directory.");
+            var entries = new List<string>(initialMirrorFiles.Count);
+            foreach (string entry in initialMirrorFiles)
+                entries.Add(ValidateMirrorPath(
+                    entry, $"{optionsName}.InitialMirrorFiles"));
+            (env ??= new Dictionary<string, string>())
+                ["USD_WASM_SHARP_MIRROR_INIT"] =
+                string.Join("\n", entries);
+        }
         return env;
+    }
+
+    /// <summary>Validate one lazy-mirror path (an InitialMirrorFiles
+    /// entry or a SyncFile/SyncDirectory argument) and normalize it
+    /// to '/'-separated form: it must be a non-empty relative path
+    /// with no empty, "." or ".." components. The shim enforces the
+    /// same rules on its side.</summary>
+    internal static string ValidateMirrorPath(
+        string path, string paramName)
+    {
+        if (string.IsNullOrWhiteSpace(path))
+            throw new ArgumentException(
+                $"{paramName}: path must not be empty");
+        string p = path.Replace('\\', '/');
+        if (p.StartsWith('/') || (p.Length > 1 && p[1] == ':'))
+            throw new ArgumentException(
+                $"{paramName}: '{path}' must be a relative path " +
+                "inside the data directory");
+        foreach (string comp in p.Split('/'))
+            if (comp.Length == 0 || comp == "." || comp == "..")
+                throw new ArgumentException(
+                    $"{paramName}: '{path}' contains an empty, " +
+                    "'.' or '..' path component");
+        return p;
     }
 
     /// <summary>Resolve one PluginPaths entry to its guest path.
@@ -553,6 +634,8 @@ public static class UsdRuntime
                             int? reserveCapBytes, bool lowMemory = false,
                             IReadOnlyList<string>? pluginPaths = null,
                             IReadOnlyDictionary<string, string>? environment
+                                = null,
+                            IReadOnlyList<string>? initialMirrorFiles
                                 = null)
     {
         lock (InitGate)
@@ -566,7 +649,7 @@ public static class UsdRuntime
                     $"pool DataDirectory does not exist: {dataDir}");
             var guestEnvironment = ComposeGuestEnvironment(
                 dataDir, pluginPaths, environment,
-                nameof(UsdRuntimePoolOptions));
+                initialMirrorFiles, nameof(UsdRuntimePoolOptions));
             var instances = new RuntimeInstance[count];
             var startup = new long[count];
             int made = 0;
@@ -699,6 +782,32 @@ public static class UsdRuntime
     /// on the ambient runtime. See the pool lease notes: each pool
     /// instance mirrors its data directory independently.</summary>
     public static int SyncDataDir() => Current.SyncDataDir();
+
+    /// <summary>Mirror one data-directory file into the ambient
+    /// runtime's guest "/data" mid-session (lazy mirroring: the
+    /// file counterpart of <see cref="SyncDataDir"/>'s write-back).
+    /// Use after an Initialize that mirrored only part of the data
+    /// directory (see UsdOptions.InitialMirrorFiles) to fetch a
+    /// payload file just before it is loaded. The copied file is
+    /// registered exactly like an init-mirrored file, so later
+    /// edits are written back by SyncDataDir. Re-syncing a file
+    /// picks up host-side edits; the mirror is additive only (no
+    /// deletion propagation). <paramref name="relativePath"/> is
+    /// '/'-separated, relative to the data directory. Returns 0.
+    /// Throws <see cref="UsdException"/> when the file cannot be
+    /// copied (e.g. it does not exist in the data directory).</summary>
+    public static int SyncFile(string relativePath) =>
+        Current.SyncFile(relativePath);
+
+    /// <summary>Mirror a whole data-directory subtree into the
+    /// ambient runtime's guest "/data" mid-session. This is the
+    /// practical granularity for payloads: a payload file's own
+    /// references (e.g. instance.usda -&gt; geometry.usda) live in
+    /// the same subtree. Returns the number of files copied
+    /// (re-copied files count). See <see cref="SyncFile"/> for the
+    /// semantics.</summary>
+    public static int SyncDirectory(string relativePath) =>
+        Current.SyncDirectory(relativePath);
 
     /// <summary>Explicitly release retained buffers on the
     /// ambient runtime: the shim pending result buffer (any
@@ -1019,6 +1128,8 @@ internal sealed class RuntimeInstance
     private Func<int, int> _stageOpenWasi = null!;
     private Func<int, int> _valueTypeNameFromToken = null!;
     private Func<int>? _syncData;
+    private Func<int, int>? _mirrorFile;
+    private Func<int, int>? _mirrorDir;
 
     private readonly Dictionary<string, Func<int, int, int, int, int, int>>
         _exports = new();
@@ -1220,6 +1331,65 @@ internal sealed class RuntimeInstance
     }
 
 
+    /// <summary>Mirror one data-directory file into this
+    /// instance's guest "/data" mid-session (lazy mirroring). See
+    /// <see cref="UsdRuntime.SyncFile"/> for the semantics.</summary>
+    public int SyncFile(string relativePath)
+    {
+        string rel = UsdRuntime.ValidateMirrorPath(
+            relativePath, nameof(relativePath));
+        lock (Gate)
+        {
+            EnsureAlive();
+            _mirrorFile ??= _instance!.GetFunction<int, int>(
+                "usd_mirror_file")
+                ?? throw new UsdException(
+                    "module has no usd_mirror_file export " +
+                    "(rebuild shim)");
+            return InvokeMirrorExport(_mirrorFile, rel);
+        }
+    }
+
+    /// <summary>Mirror a whole data-directory subtree into this
+    /// instance's guest "/data" mid-session (lazy mirroring). See
+    /// <see cref="UsdRuntime.SyncDirectory"/> for the semantics.
+    /// A trailing '/' on <paramref name="relativePath"/> is
+    /// accepted.</summary>
+    public int SyncDirectory(string relativePath)
+    {
+        string rel = UsdRuntime.ValidateMirrorPath(
+            relativePath?.TrimEnd('/', '\\') ?? "",
+            nameof(relativePath));
+        lock (Gate)
+        {
+            EnsureAlive();
+            _mirrorDir ??= _instance!.GetFunction<int, int>(
+                "usd_mirror_dir")
+                ?? throw new UsdException(
+                    "module has no usd_mirror_dir export " +
+                    "(rebuild shim)");
+            return InvokeMirrorExport(_mirrorDir, rel);
+        }
+    }
+
+    // Marshal a relative path into guest memory and invoke a
+    // mirror export. Caller holds Gate. Throws UsdException with
+    // the shim's error text on a negative return.
+    private int InvokeMirrorExport(Func<int, int> export, string rel)
+    {
+        _callGeneration++;
+        byte[] bytes = Encoding.UTF8.GetBytes(rel + "\0");
+        int ptr = _malloc.Invoke(bytes.Length);
+        try
+        {
+            bytes.CopyTo(_memory!.GetSpan(ptr, bytes.Length));
+            int rc = export.Invoke(ptr);
+            if (rc < 0) throw new UsdException(LastError());
+            return rc;
+        }
+        finally { _free.Invoke(ptr); }
+    }
+
     /// <summary>Cap the backing allocation for large PROT_NONE virtual
     /// memory reservations (SdfPath node pools reserve 256 MiB + 320 MiB
     /// of address space and commit only the spans they use; under
@@ -1246,6 +1416,8 @@ internal sealed class RuntimeInstance
     private void ResetOptionalExports()
     {
         _syncData = null;
+        _mirrorFile = null;
+        _mirrorDir = null;
         _missingExports.Clear();
         _batchRead = null;
         _batchWrite = null;

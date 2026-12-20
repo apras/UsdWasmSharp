@@ -78,6 +78,20 @@ internal static class Program
         Area("custom-schema",
              () => CustomSchema.RunPhase(wasm, dataDir, cache, true));
 
+        // Lazy-mirror checks likewise need their own Initialize
+        // cycles (init mirror set via _mirror_init.txt, via
+        // UsdOptions.InitialMirrorFiles, unrestricted, and empty),
+        // each against its own staged preopen directory. Direct
+        // assertions only; no differential observations.
+        Area("lazy-mirror-manifest",
+             () => LazyMirror.RunManifestPhase(wasm, cache));
+        Area("lazy-mirror-options",
+             () => LazyMirror.RunOptionsPhase(wasm, cache));
+        Area("lazy-mirror-default",
+             () => LazyMirror.RunDefaultPhase(wasm, cache));
+        Area("lazy-mirror-empty",
+             () => LazyMirror.RunEmptyPhase(wasm, cache));
+
         Console.WriteLine("---- summary ----");
         foreach (var (area, (pass, fail)) in Areas)
             Console.WriteLine($"{area}: PASS {pass} / FAIL {fail}");

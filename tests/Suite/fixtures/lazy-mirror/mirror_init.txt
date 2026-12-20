@@ -1,0 +1,5 @@
+# Lazy-mirror test fixture: staged as _mirror_init.txt in the data
+# directory root by the manifest phase. Only the root layer is
+# mirrored at Initialize; payload subtrees arrive via SyncFile /
+# SyncDirectory.
+root.usda

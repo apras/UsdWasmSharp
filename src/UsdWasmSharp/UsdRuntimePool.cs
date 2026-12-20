@@ -30,6 +30,16 @@ public sealed class UsdRuntimePoolOptions
     public IReadOnlyDictionary<string, string>? EnvironmentVariables
     { get; set; }
 
+    /// <summary>Restrict every pool instance's Initialize-time
+    /// mirror of <see cref="DataDirectory"/> to the listed files
+    /// (lazy / on-demand mirroring). Same semantics as
+    /// UsdOptions.InitialMirrorFiles: each instance starts from
+    /// the listed files only, and payload subtrees are copied into
+    /// that instance later via its lease's SyncFile /
+    /// SyncDirectory. Null (the default) = mirror everything,
+    /// exactly the previous behavior.</summary>
+    public IReadOnlyList<string>? InitialMirrorFiles { get; set; }
+
     /// <summary>Virtual-memory reserve cap applied to every pool
     /// instance at creation (see
     /// UsdRuntime.SetVirtualMemoryReserveCap). Null = shim default
@@ -119,7 +129,8 @@ public sealed class UsdRuntimePool : IDisposable
         var (instances, startup) = UsdRuntime.CreatePoolInstances(
             count, options.DataDirectory,
             options.VirtualMemoryReserveCapBytes, options.LowMemory,
-            options.PluginPaths, options.EnvironmentVariables);
+            options.PluginPaths, options.EnvironmentVariables,
+            options.InitialMirrorFiles);
         return new UsdRuntimePool(instances, startup);
     }
 
@@ -296,6 +307,17 @@ public sealed class UsdRuntimeLease : IDisposable
     /// <summary>Write back this instance's guest "/data" changes to
     /// the pool's data directory.</summary>
     public int SyncDataDir() => _instance.SyncDataDir();
+
+    /// <summary>Mirror one data-directory file into this
+    /// instance's guest "/data" mid-session (lazy mirroring).</summary>
+    public int SyncFile(string relativePath) =>
+        _instance.SyncFile(relativePath);
+
+    /// <summary>Mirror a whole data-directory subtree into this
+    /// instance's guest "/data" mid-session (lazy mirroring).
+    /// Returns the number of files copied.</summary>
+    public int SyncDirectory(string relativePath) =>
+        _instance.SyncDirectory(relativePath);
 
     public void Dispose()
     {

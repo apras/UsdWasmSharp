@@ -1,0 +1,24 @@
+#usda 1.0
+(
+    defaultPrim = "Root"
+)
+
+def Xform "Root"
+{
+    def Xform "Thing" (
+        payload = @./sub/payload.usda@</Payload>
+    )
+    {
+    }
+
+    def Xform "Other" (
+        payload = @./alt/alt.usda@</AltPayload>
+    )
+    {
+    }
+
+    def Sphere "Ball"
+    {
+        double radius = 1.0
+    }
+}
