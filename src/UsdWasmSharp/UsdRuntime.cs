@@ -765,6 +765,16 @@ public static class UsdRuntime
 
     internal static int OpenBufferHandle(byte[] data, string extension) =>
         Current.OpenBufferHandle(data, extension);
+    internal static int StageCacheOpenHandle(
+        int cacheHandle, string guestPath, int loadSet) =>
+        Current.StageCacheOpen(cacheHandle, guestPath, loadSet);
+    internal static int StageCacheOpenWasiHandle(
+        int cacheHandle, string relativePath, int loadSet) =>
+        Current.StageCacheOpenWasi(cacheHandle, relativePath, loadSet);
+    internal static int StageCacheOpenBufferHandle(
+        int cacheHandle, byte[] data, string extension, int loadSet) =>
+        Current.StageCacheOpenBuffer(
+            cacheHandle, data, extension, loadSet);
     internal static int OpenWasiHandle(string relativePath) =>
         Current.OpenWasiHandle(relativePath);
     internal static int ValueTypeNameHandle(string token) =>
@@ -1178,6 +1188,9 @@ internal sealed class RuntimeInstance
     private Func<int>? _syncData;
     private Func<int, int>? _mirrorFile;
     private Func<int, int>? _mirrorDir;
+    private Func<int, int, int, int>? _stageCacheOpen;
+    private Func<int, int, int, int>? _stageCacheOpenWasi;
+    private Func<int, int, int, int, int, int>? _stageCacheOpenBuffer;
 
     private readonly Dictionary<string, Func<int, int, int, int, int, int>>
         _exports = new();
@@ -1503,6 +1516,9 @@ internal sealed class RuntimeInstance
         _syncData = null;
         _mirrorFile = null;
         _mirrorDir = null;
+        _stageCacheOpen = null;
+        _stageCacheOpenWasi = null;
+        _stageCacheOpenBuffer = null;
         _missingExports.Clear();
         _batchRead = null;
         _batchWrite = null;
@@ -2070,6 +2086,104 @@ internal sealed class RuntimeInstance
             finally { FreeQuiet(ptr); }
         }
     }
+
+    // --------------------------------------------- stage cache
+    // Hand-written exports backing UsdStageCache (see
+    // UsdStageCache.cs). Resolved lazily, like the mirror exports:
+    // a module built without them still initializes and serves the
+    // rest of the API; only the cache APIs then fail, with a clear
+    // message.
+
+    internal int StageCacheOpen(int cacheHandle, string guestPath,
+                                int loadSet)
+    {
+        lock (Gate)
+        {
+            EnsureAlive();
+            _callGeneration++;
+            _stageCacheOpen ??= _instance!
+                .GetFunction<int, int, int, int>(
+                    "usd_stage_cache_open")
+                ?? throw new UsdException(
+                    "module has no usd_stage_cache_open export " +
+                    "(rebuild shim)");
+            byte[] bytes = Encoding.UTF8.GetBytes(guestPath + "\0");
+            int ptr = Guard(() => _malloc.Invoke(bytes.Length));
+            try
+            {
+                bytes.CopyTo(_memory!.GetSpan(ptr, bytes.Length));
+                int h = Guard(() => _stageCacheOpen.Invoke(
+                    cacheHandle, ptr, loadSet));
+                if (h == 0) throw new UsdException(LastError());
+                return h;
+            }
+            finally { FreeQuiet(ptr); }
+        }
+    }
+
+    internal int StageCacheOpenWasi(int cacheHandle,
+                                    string relativePath, int loadSet)
+    {
+        lock (Gate)
+        {
+            EnsureAlive();
+            _callGeneration++;
+            _stageCacheOpenWasi ??= _instance!
+                .GetFunction<int, int, int, int>(
+                    "usd_stage_cache_open_wasi")
+                ?? throw new UsdException(
+                    "module has no usd_stage_cache_open_wasi export " +
+                    "(rebuild shim)");
+            byte[] bytes = Encoding.UTF8.GetBytes(relativePath + "\0");
+            int ptr = Guard(() => _malloc.Invoke(bytes.Length));
+            try
+            {
+                bytes.CopyTo(_memory!.GetSpan(ptr, bytes.Length));
+                int h = Guard(() => _stageCacheOpenWasi.Invoke(
+                    cacheHandle, ptr, loadSet));
+                if (h == 0) throw new UsdException(LastError());
+                return h;
+            }
+            finally { FreeQuiet(ptr); }
+        }
+    }
+
+    internal int StageCacheOpenBuffer(int cacheHandle, byte[] data,
+                                      string extension, int loadSet)
+    {
+        lock (Gate)
+        {
+            EnsureAlive();
+            _callGeneration++;
+            _stageCacheOpenBuffer ??= _instance!
+                .GetFunction<int, int, int, int, int, int>(
+                    "usd_stage_cache_open_buffer")
+                ?? throw new UsdException(
+                    "module has no usd_stage_cache_open_buffer " +
+                    "export (rebuild shim)");
+            int dataPtr = Guard(() =>
+                _malloc.Invoke(Math.Max(1, data.Length)));
+            byte[] extBytes = Encoding.UTF8.GetBytes(extension + "\0");
+            int extPtr = Guard(() => _malloc.Invoke(extBytes.Length));
+            try
+            {
+                data.CopyTo(_memory!.GetSpan(dataPtr, data.Length));
+                extBytes.CopyTo(_memory!.GetSpan(
+                    extPtr, extBytes.Length));
+                int h = Guard(() => _stageCacheOpenBuffer.Invoke(
+                    cacheHandle, dataPtr, data.Length, extPtr,
+                    loadSet));
+                if (h == 0) throw new UsdException(LastError());
+                return h;
+            }
+            finally
+            {
+                FreeQuiet(dataPtr);
+                FreeQuiet(extPtr);
+            }
+        }
+    }
+
 }
 
 /// <summary>Base for handle-owning typed wrappers. Dispose releases the
