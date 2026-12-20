@@ -542,6 +542,13 @@ sandbox safety, and a typed C# API.
   dataDir は初期化時に WASM 内へミラー複製されるため、
   大容量 dataDir では起動時間・メモリが比例して増えます。
   線形メモリ自体は縮まないため、解放の利点は将来の成長回避です。
+  ミラー総量＋作業メモリは線形メモリ上限（2GiB）に収まる
+  必要があり、総量がこれを超える dataDir は開けません
+  （例: Moana Island Scene 一式は USD ファイル総量約3.1GBのため
+  現行上限では開けません）。単一ファイル自体の上限は無く、
+  683MB / 1.5GBの単一ファイルでの初期化と、683MB の実 USD
+  ファイル（Moana xgGroundCover.usd）の open＋走査を
+  ネイティブ pxr とチェックサム一致で確認済みです。
 - **span の寿命**: `TryGetArraySpan<T>` の span は次の API
   呼び出しで失効します。保持した span を失効後に読むのは未定義
   動作で、無関係なデータが見えることもあります
