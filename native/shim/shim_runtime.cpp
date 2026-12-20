@@ -13,6 +13,7 @@
 #include <sstream>
 #include <string_view>
 #include <sys/stat.h>
+#include <unistd.h>
 #include <type_traits>
 #include <wasi/api.h>
 
@@ -464,6 +465,29 @@ static bool mirrorDir(__wasi_fd_t dirFd, const std::string& guestDir,
                 FILE* out = fopen(guest.c_str(), "wb");
                 uint64_t total = 0;
                 if (out) {
+                    // Pre-size the destination to the source's exact
+                    // size before streaming. WASMFS stores each file in
+                    // a single std::vector<uint8_t> that grows
+                    // geometrically (x2): for a source in (512 MiB,
+                    // 1 GiB] the last growth step allocates a fresh
+                    // 1 GiB buffer while the heap already holds ~2x
+                    // the previous capacity from the doubling history,
+                    // which crosses the module's 2 GiB linear-memory
+                    // maximum; memory.grow fails and std::bad_alloc
+                    // escapes usd_init (files <= 512 MiB never reach
+                    // that step, larger trees of small files are
+                    // unaffected). ftruncate performs one exact-size
+                    // allocation instead (WASMFS setSize ->
+                    // vector::resize from empty). If the size is
+                    // unknown or ftruncate fails, fall back to plain
+                    // streaming (the previous behavior).
+                    uint64_t srcSize = 0;
+                    __wasi_filestat_t fst;
+                    if (raw_fd_filestat_get(fd, &fst) == 0 &&
+                        fst.filetype == __WASI_FILETYPE_REGULAR_FILE)
+                        srcSize = fst.size;
+                    if (srcSize > 0)
+                        ftruncate(fileno(out), (off_t)srcSize);
                     uint8_t chunk[16384];
                     for (;;) {
                         __wasi_iovec_t iov{chunk, sizeof(chunk)};
@@ -473,6 +497,12 @@ static bool mirrorDir(__wasi_fd_t dirFd, const std::string& guestDir,
                         fwrite(chunk, 1, n, out);
                         total += n;
                     }
+                    // A short copy (read error) must not leave a
+                    // zero-padded tail at the pre-sized length: the
+                    // manifest records `total`, and syncDir treats a
+                    // size mismatch as an edit to write back.
+                    if (srcSize > 0 && total != srcSize)
+                        ftruncate(fileno(out), (off_t)total);
                     fclose(out);
                     g_dataManifest[rel] = total;
                 }
@@ -686,6 +716,10 @@ static int openBytes(const uint8_t* data, size_t len, const char* ext) {
         }
         FILE* f = fopen(path.c_str(), "wb");
         if (!f) return fail("cannot write " + path), 0;
+        // Pre-size like the /data mirror does: streaming a >512 MiB
+        // buffer through WASMFS's geometrically growing file vector
+        // hits the same bad_alloc at the 512 MiB -> 1 GiB growth step.
+        ftruncate(fileno(f), (off_t)len);
         fwrite(data, 1, len, f);
         fclose(f);
     }
