@@ -19,7 +19,7 @@ When creating the GitHub repository, set:
 
 | UsdWasmSharp | OpenUSD | Wasmtime (.NET) | Emscripten | .NET |
 |---|---|---|---|---|
-| 0.1.0 | 26.11.1 | 51.0.2 | 7.0.5 | 8.0 |
+| 0.1.0 | 26.11.1 | 51.0.2 | 7.0.5 | 8.0 / 10.0 |
 
 A new OpenUSD version means a new minor version here, regenerated
 bindings (`scripts/generate-bindings.sh`), a reviewed patch under
@@ -63,8 +63,9 @@ Not stamps — do **not** "fix" these when versions move:
 - Dated build records in `BUILDING.md` (the baseline and SIMD
   build entries, with their own sizes and hashes): history.
 - The 0.1.0 example figures in the release steps above: history.
-- `samples-godot/README.md`'s note that Wasmtime 50.0.1 aborted
-  during initialization on Android: a fact about that version.
+- `samples-godot/README.md`'s note that the previous Wasmtime
+  release aborted during initialization on Android: a fact
+  about that version.
 - The Wasmtime **CLI** version in `docs/third-party-inventory.md`:
   a separate spike tool, not the NuGet pin.
 

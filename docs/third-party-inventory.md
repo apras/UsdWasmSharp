@@ -253,7 +253,7 @@ A1 の帰属で扱う。
 
 ## (c) 実行時 NuGet 依存（同梱されない）
 
-- Wasmtime 51.0.2（`csharp/UsdFullApi.csproj` の PackageReference）。
+- Wasmtime 51.0.2（`src/UsdWasmSharp/UsdWasmSharp.csproj` の PackageReference）。
   nuspec のライセンス表記は `Apache-2.0 WITH LLVM-exception`。
   ネイティブ `libwasmtime` は NuGet パッケージ側から配布され、
   本リポジトリ／パッケージには同梱しない前提。
