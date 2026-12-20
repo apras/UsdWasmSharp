@@ -736,6 +736,7 @@ extern "C" int hdx_init() {
     if (done) return 0;
     done = true;
     setenv("PXR_WORK_THREAD_LIMIT", "1", 1);
+    setenv("USDC_USE_PREAD", "1", 1);
     static tbb::global_control* gc = new tbb::global_control(
         tbb::global_control::max_allowed_parallelism, 1);
     (void)gc;

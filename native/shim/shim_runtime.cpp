@@ -604,6 +604,7 @@ extern "C" int usd_init() {
     // a few tens of KB. Id allocation/reuse semantics are unchanged.
     g_table.reserve(4096);
     setenv("PXR_WORK_THREAD_LIMIT", "1", 1);
+    setenv("USDC_USE_PREAD", "1", 1);
     static tbb::global_control* gc = new tbb::global_control(
         tbb::global_control::max_allowed_parallelism, 1);
     (void)gc;

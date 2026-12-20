@@ -134,6 +134,13 @@ That single command, in order:
    (open_big). The generated exports
    ~12.9k generated `usdgen_*` exports are kept via
    `EMSCRIPTEN_KEEPALIVE`).
+   At init, the shim also sets two upstream runtime switches:
+   PXR_WORK_THREAD_LIMIT=1 (single-threaded TBB) and
+   USDC_USE_PREAD=1 (crate files are read with pread instead of
+   mmap -- WASMFS emulates mmap as a full copy into linear memory,
+   which would waste one file-size of the 2 GiB address space per
+   opened crate). The imaging shim hdx_init sets the same two
+   switches.
 6. Prints the module size, its sha256 (also written to
    `<out>.sha256`), and the generated-export count.
 
