@@ -169,7 +169,12 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: usd_fullapi-wasm
-          path: .
+          # The artifact's files land at its root (upload used
+          # native/... paths, whose LCA is native/), while every
+          # consumer here expects the module at native/usd_fullapi.wasm
+          # (verify/test-suite WASM env, godot prepare.sh default).
+          # Download INTO native/ so the paths line up.
+          path: native
 
       - uses: actions/setup-dotnet@v4
         with:
@@ -233,7 +238,12 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: usd_fullapi-wasm
-          path: .
+          # The artifact's files land at its root (upload used
+          # native/... paths, whose LCA is native/), while every
+          # consumer here expects the module at native/usd_fullapi.wasm
+          # (verify/test-suite WASM env, godot prepare.sh default).
+          # Download INTO native/ so the paths line up.
+          path: native
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: "10.0.x"
@@ -291,7 +301,12 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: usd_fullapi-wasm
-          path: .
+          # The artifact's files land at its root (upload used
+          # native/... paths, whose LCA is native/), while every
+          # consumer here expects the module at native/usd_fullapi.wasm
+          # (verify/test-suite WASM env, godot prepare.sh default).
+          # Download INTO native/ so the paths line up.
+          path: native
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: "10.0.x"
