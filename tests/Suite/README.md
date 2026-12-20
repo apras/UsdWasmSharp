@@ -37,6 +37,13 @@ job installs usd-core and runs this suite with `SKIP_ASSETS=1`. First run compil
   open, traverse, type histogram, composition counts, attribute stats
   incl. time-sampled, representative values, largest array checksum,
   flatten round-trip — differentially vs pxr.
+- **Custom schemas (codeless plugins)** (`CustomSchema.cs`):
+  hand-authored `plugInfo.json` + `generatedSchema.usda` fixtures
+  (MyWidget typed prim, MyTaggingAPI applied API) registered via
+  `UsdOptions.PluginPaths`; registry resolution, fallback values,
+  `ApplyAPI` and USDA/USDC round-trips asserted against recorded
+  native pxr ground truth, plus an unregistered negative-control
+  phase (same files present, no registration channel used).
 - **Error paths**: stale/double dispose, missing prim/attribute,
   wrong-type Set, invalid paths/targets, C++ exception containment
   (clean `UsdException`, runtime survives), half/uchar degradation.

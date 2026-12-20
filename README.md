@@ -114,6 +114,51 @@ pxr との差分テスト・実 OSS アセット・エラー系・ファズ的
   できます。リリース手順は
   [docs/RELEASING.md](docs/RELEASING.md) 参照。
 
+## カスタムスキーマ（コードレス）
+
+独自スキーマを C++ クラスとして書かず、スキーマ定義レイヤーだけで
+追加する「コードレススキーマ」に対応しています。usdGenSchema が
+生成するのと同じ形式の `plugInfo.json` と
+`resources/generatedSchema.usda`（fallback 値を含むクラス定義）を
+プラグインディレクトリに用意し、データディレクトリ内に配置して、
+初期化時に登録します。
+
+```csharp
+using UsdWasmSharp;
+
+Usd.Initialize(new UsdOptions
+{
+    DataDirectory = "data",                      // ゲスト /data になるフォルダ
+    PluginPaths = new[] { "plugins/MySchemas" }, // DataDirectory からの相対パス
+});
+
+using var stage = UsdStage.CreateInMemory();
+using var prim = stage.DefinePrim("/Widget", "MyWidget"); // 自作スキーマの型名がそのまま使える
+using var size = prim.GetAttribute("size");               // fallback 値も解決される
+```
+
+使うときの注意:
+
+- `PluginPaths` の各要素は **plugInfo.json を含むディレクトリ
+  そのもの**を指してください。親ディレクトリは走査されません。
+- プラグインディレクトリは DataDirectory の下に置く必要があります
+  （ゲストにミラーされるのは /data 配下のため）。DataDirectory
+  配下の絶対パスや、`/data/...` のゲストパスでも指定できます。
+- スキーマの TfType 名と schemaIdentifier を同じ名前にすると
+  エイリアス競合で登録に失敗します。本家の慣習どおり、TfType は
+  `MyLibWidget` のような接頭辞付き、識別子は `MyWidget` のように
+  分けてください。
+- 一般のゲスト環境変数は `UsdOptions.EnvironmentVariables` で
+  渡せます（`PXR_PLUGINPATH_NAME` を直接指定しても登録できます）。
+  プール（`UsdRuntimePoolOptions`）にも同じ2つのオプションが
+  あります。
+- C++ クラスとしてコンパイルする方式（usdGenSchema → モジュール
+  再ビルドへの組み込み）は、ライブラリ利用者のフローではなく
+  上級パスです。
+
+検証はテストスイート（`tests/Suite`）の custom-schema エリアで
+行っています（ネイティブ pxr の ground truth と一致を確認）。
+
 ## Imaging（オプション）: レンダリング向けデータ抽出
 
 コアとは別に、**任意の imaging モジュール**

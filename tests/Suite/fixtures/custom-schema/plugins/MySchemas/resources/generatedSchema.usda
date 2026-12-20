@@ -1,0 +1,41 @@
+#usda 1.0
+(
+    doc = "Codeless custom schema definitions for the UsdWasmSharp custom-schema verification (MyWidget typed prim + MyTaggingAPI applied API). Hand-authored to the same format usdGenSchema emits into plugin resources."
+)
+
+class "MyWidget" (
+    customData = {
+        string userDocBrief = """Custom widget prim type defined entirely by a codeless schema (no C++ class)."""
+    }
+)
+{
+    double size = 2.5 (
+        customData = {
+            string userDocBrief = """Widget size. The value authored here is the schema fallback value."""
+        }
+    )
+    uniform token mode = "standard" (
+        allowedTokens = ["standard", "compact", "deluxe"]
+        customData = {
+            string userDocBrief = """Widget mode token with a schema fallback value."""
+        }
+    )
+}
+
+class "MyTaggingAPI" (
+    customData = {
+        string userDocBrief = """Custom single-apply API schema defined entirely by a codeless schema."""
+    }
+)
+{
+    uniform token tag = "untagged" (
+        customData = {
+            string userDocBrief = """Tag label. The value authored here is the schema fallback value."""
+        }
+    )
+    double tagWeight = 0.5 (
+        customData = {
+            string userDocBrief = """Tag weight with a schema fallback value."""
+        }
+    )
+}

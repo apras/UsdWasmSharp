@@ -31,6 +31,38 @@ public sealed class UsdOptions
     /// (WASI fd 3) for UsdStage.OpenWasi.</summary>
     public string? DataDirectory { get; set; }
 
+    /// <summary>USD plugin directories to register in the guest —
+    /// in particular codeless schema plugins (a directory containing
+    /// plugInfo.json plus resources/generatedSchema.usda, as emitted
+    /// by usdGenSchema or authored by hand). Each entry names one
+    /// plugin directory — the directory that itself contains
+    /// plugInfo.json; parent directories are NOT scanned. Entries are
+    /// resolved against <see cref="DataDirectory"/> (which is
+    /// therefore required): a relative path is taken relative to it,
+    /// an absolute host path must lie under it, and an entry starting
+    /// with "/data/" is used as the guest path directly. The resolved
+    /// guest paths are exposed to USD's standard plugin search via
+    /// the PXR_PLUGINPATH_NAME environment variable (plugin paths
+    /// first, then any PXR_PLUGINPATH_NAME supplied through
+    /// <see cref="EnvironmentVariables"/>). Host-resolved entries are
+    /// validated at Initialize: the directory and its plugInfo.json
+    /// must exist. Registration itself is lazy (USD's Plug search
+    /// runs at the first schema-registry query, after the data
+    /// directory has been mirrored into the guest), so plugin files
+    /// placed in the data directory are seen. Null/empty = no plugin
+    /// registration, exactly the previous behavior.</summary>
+    public IReadOnlyList<string>? PluginPaths { get; set; }
+
+    /// <summary>Extra environment variables set in the guest (WASI
+    /// environment) for every runtime instance created from these
+    /// options. This is the general passthrough behind
+    /// <see cref="PluginPaths"/>; e.g. setting PXR_PLUGINPATH_NAME
+    /// directly (guest paths, colon-separated) also works, and
+    /// TF_DEBUG-style USD settings can be passed the same way. Null =
+    /// no extra variables.</summary>
+    public IReadOnlyDictionary<string, string>? EnvironmentVariables
+    { get; set; }
+
     /// <summary>Explicit file for the serialized (precompiled) module
     /// cache. When set it wins over <see cref="CacheDirectory"/> and
     /// <see cref="EnableModuleCache"/>. When null and caching is
@@ -328,6 +360,9 @@ public static class UsdRuntime
             if (dataDir != null && !Directory.Exists(dataDir))
                 throw new DirectoryNotFoundException(
                     $"UsdOptions.DataDirectory does not exist: {dataDir}");
+            var guestEnvironment = ComposeGuestEnvironment(
+                dataDir, options.PluginPaths,
+                options.EnvironmentVariables, nameof(UsdOptions));
 
             string moduleHash;
             using (var fs = File.OpenRead(wasmPath))
@@ -348,7 +383,8 @@ public static class UsdRuntime
                 ModuleLoadMs = sw.ElapsedMilliseconds;
                 _default = new RuntimeInstance(
                     _engine, _module, dataDir, id: 0, name: "default",
-                    lowMemory: options.LowMemory);
+                    lowMemory: options.LowMemory,
+                    environment: guestEnvironment);
                 _defaultGate = _default.Gate;
                 _initialized = true;
                 // Deserialize/compile leaves free arena memory
@@ -403,13 +439,121 @@ public static class UsdRuntime
         }
     }
 
+    /// <summary>Compose the guest (WASI) environment for a runtime
+    /// instance from the user's extra environment variables plus the
+    /// plugin search paths: PluginPaths entries are resolved to
+    /// guest paths and joined into PXR_PLUGINPATH_NAME (plugin paths
+    /// first, then any PXR_PLUGINPATH_NAME from the user's own
+    /// variables). Returns null when there is nothing to set, so
+    /// instances created without either option get exactly the
+    /// previous environment. Throws on unresolvable plugin paths
+    /// (see UsdOptions.PluginPaths for the accepted forms).</summary>
+    internal static IReadOnlyDictionary<string, string>?
+        ComposeGuestEnvironment(
+            string? dataDir, IReadOnlyList<string>? pluginPaths,
+            IReadOnlyDictionary<string, string>? environment,
+            string optionsName)
+    {
+        Dictionary<string, string>? env = null;
+        if (environment != null)
+            foreach (var (key, value) in environment)
+                (env ??= new Dictionary<string, string>())[key] = value;
+
+        if (pluginPaths is { Count: > 0 })
+        {
+            if (dataDir == null)
+                throw new InvalidOperationException(
+                    $"{optionsName}.PluginPaths requires a " +
+                    "DataDirectory: plugin directories are registered " +
+                    "from the mirrored guest \"/data\" tree.");
+            var guestPaths = new List<string>(pluginPaths.Count);
+            foreach (string entry in pluginPaths)
+                guestPaths.Add(
+                    PluginEntryToGuestPath(dataDir, entry, optionsName));
+            string joined = string.Join(":", guestPaths);
+            if (env != null
+                && env.TryGetValue("PXR_PLUGINPATH_NAME",
+                                   out string? userValue)
+                && !string.IsNullOrEmpty(userValue))
+                joined += ":" + userValue;
+            (env ??= new Dictionary<string, string>())
+                ["PXR_PLUGINPATH_NAME"] = joined;
+        }
+        return env;
+    }
+
+    /// <summary>Resolve one PluginPaths entry to its guest path.
+    /// Accepted forms: "/data/..." is used as the guest path
+    /// directly; a relative path is taken relative to the data
+    /// directory; an absolute host path must lie under the data
+    /// directory. Every form is validated against the host data
+    /// directory: the plugin directory must exist and contain
+    /// plugInfo.json (USD's plugin search reads
+    /// &lt;path&gt;/plugInfo.json only — parent directories are not
+    /// scanned).</summary>
+    private static string PluginEntryToGuestPath(
+        string dataDir, string entry, string optionsName)
+    {
+        if (string.IsNullOrWhiteSpace(entry))
+            throw new ArgumentException(
+                $"{optionsName}.PluginPaths contains an empty entry");
+        string dataFull = Path.GetFullPath(dataDir);
+        if (entry.StartsWith("/data/", StringComparison.Ordinal)
+            || entry == "/data")
+        {
+            string rel = entry["/data".Length..]
+                .TrimStart('/', '\\');
+            string hostPath = rel.Length == 0
+                ? dataFull
+                : Path.GetFullPath(Path.Combine(dataFull, rel));
+            ValidatePluginDirectory(hostPath, entry, optionsName);
+            return "/data" + (rel.Length == 0
+                ? "" : "/" + rel.Replace('\\', '/'));
+        }
+        string hostFull = Path.IsPathFullyQualified(entry)
+            ? Path.GetFullPath(entry)
+            : Path.GetFullPath(Path.Combine(dataFull, entry));
+        string prefix = dataFull.EndsWith(Path.DirectorySeparatorChar)
+            ? dataFull : dataFull + Path.DirectorySeparatorChar;
+        if (hostFull != dataFull
+            && !hostFull.StartsWith(prefix, StringComparison.Ordinal))
+            throw new ArgumentException(
+                $"{optionsName}.PluginPaths entry '{entry}' resolves " +
+                $"outside the DataDirectory ('{dataDir}'); plugin " +
+                "directories must live under the data directory so " +
+                "they are mirrored into the guest \"/data\" tree.");
+        ValidatePluginDirectory(hostFull, entry, optionsName);
+        string relGuest = Path.GetRelativePath(dataFull, hostFull)
+            .Replace('\\', '/');
+        return relGuest == "." ? "/data" : "/data/" + relGuest;
+    }
+
+    private static void ValidatePluginDirectory(
+        string hostPath, string entry, string optionsName)
+    {
+        if (!Directory.Exists(hostPath))
+            throw new DirectoryNotFoundException(
+                $"{optionsName}.PluginPaths entry '{entry}': plugin " +
+                $"directory does not exist: {hostPath}");
+        if (!File.Exists(Path.Combine(hostPath, "plugInfo.json")))
+            throw new FileNotFoundException(
+                $"{optionsName}.PluginPaths entry '{entry}': no " +
+                "plugInfo.json in the plugin directory; each entry " +
+                "must be the directory that itself contains " +
+                "plugInfo.json (parent directories are not scanned).",
+                Path.Combine(hostPath, "plugInfo.json"));
+    }
+
     // ------------------------------------------------------------ pool
     /// <summary>Create <paramref name="count"/> additional runtime
     /// instances sharing the already-compiled module. Called by
     /// <see cref="UsdRuntimePool.Create"/>.</summary>
     internal static (RuntimeInstance[] Instances, long[] StartupMs)
         CreatePoolInstances(int count, string? dataDir,
-                            int? reserveCapBytes, bool lowMemory = false)
+                            int? reserveCapBytes, bool lowMemory = false,
+                            IReadOnlyList<string>? pluginPaths = null,
+                            IReadOnlyDictionary<string, string>? environment
+                                = null)
     {
         lock (InitGate)
         {
@@ -420,6 +564,9 @@ public static class UsdRuntime
             if (dataDir != null && !Directory.Exists(dataDir))
                 throw new DirectoryNotFoundException(
                     $"pool DataDirectory does not exist: {dataDir}");
+            var guestEnvironment = ComposeGuestEnvironment(
+                dataDir, pluginPaths, environment,
+                nameof(UsdRuntimePoolOptions));
             var instances = new RuntimeInstance[count];
             var startup = new long[count];
             int made = 0;
@@ -431,7 +578,8 @@ public static class UsdRuntime
                     int id = _nextInstanceId++;
                     instances[i] = new RuntimeInstance(
                         _engine, _module, dataDir, id, $"pool-{id}",
-                        lowMemory: lowMemory);
+                        lowMemory: lowMemory,
+                        environment: guestEnvironment);
                     if (reserveCapBytes is { } cap)
                         instances[i].SetVirtualMemoryReserveCap(cap);
                     startup[i] = sw.ElapsedMilliseconds;
@@ -962,7 +1110,9 @@ internal sealed class RuntimeInstance
 
     internal RuntimeInstance(Engine engine, Module module,
                              string? dataDir, int id, string name,
-                             bool lowMemory = false)
+                             bool lowMemory = false,
+                             IReadOnlyDictionary<string, string>? environment
+                                 = null)
     {
         Id = id;
         Name = name;
@@ -980,6 +1130,9 @@ internal sealed class RuntimeInstance
             var wasi = new WasiConfiguration()
                 .WithInheritedStandardOutput()
                 .WithInheritedStandardError();
+            if (environment != null)
+                foreach (var (key, value) in environment)
+                    wasi = wasi.WithEnvironmentVariable(key, value);
             if (dataDir != null)
                 wasi = wasi.WithPreopenedDirectory(dataDir, "/data", true);
             _store.SetWasiConfiguration(wasi);

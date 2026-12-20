@@ -16,6 +16,20 @@ public sealed class UsdRuntimePoolOptions
     /// OpenBuffer / distinct directories for parallel work.</summary>
     public string? DataDirectory { get; set; }
 
+    /// <summary>USD plugin directories to register in every pool
+    /// instance — in particular codeless schema plugins. Same
+    /// semantics as UsdOptions.PluginPaths: each entry is a plugin
+    /// directory (the directory that itself contains plugInfo.json),
+    /// resolved against <see cref="DataDirectory"/> and exposed via
+    /// PXR_PLUGINPATH_NAME.</summary>
+    public IReadOnlyList<string>? PluginPaths { get; set; }
+
+    /// <summary>Extra environment variables set in the guest (WASI
+    /// environment) of every pool instance. Same semantics as
+    /// UsdOptions.EnvironmentVariables.</summary>
+    public IReadOnlyDictionary<string, string>? EnvironmentVariables
+    { get; set; }
+
     /// <summary>Virtual-memory reserve cap applied to every pool
     /// instance at creation (see
     /// UsdRuntime.SetVirtualMemoryReserveCap). Null = shim default
@@ -104,7 +118,8 @@ public sealed class UsdRuntimePool : IDisposable
         options ??= new UsdRuntimePoolOptions();
         var (instances, startup) = UsdRuntime.CreatePoolInstances(
             count, options.DataDirectory,
-            options.VirtualMemoryReserveCapBytes, options.LowMemory);
+            options.VirtualMemoryReserveCapBytes, options.LowMemory,
+            options.PluginPaths, options.EnvironmentVariables);
         return new UsdRuntimePool(instances, startup);
     }
 

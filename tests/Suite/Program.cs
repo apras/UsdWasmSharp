@@ -67,6 +67,17 @@ internal static class Program
             UsdRuntime.Shutdown();
         }
 
+        // Custom-schema (codeless plugin) checks need their own
+        // Initialize cycles — without PluginPaths (plugin files are
+        // present in the data directory but unregistered) and with
+        // PluginPaths (full schema resolution) — so they run here,
+        // after the main runtime has been shut down. Direct
+        // assertions only; no differential observations.
+        Area("custom-schema-unregistered",
+             () => CustomSchema.RunPhase(wasm, dataDir, cache, false));
+        Area("custom-schema",
+             () => CustomSchema.RunPhase(wasm, dataDir, cache, true));
+
         Console.WriteLine("---- summary ----");
         foreach (var (area, (pass, fail)) in Areas)
             Console.WriteLine($"{area}: PASS {pass} / FAIL {fail}");
