@@ -1,0 +1,35 @@
+# MaterialX 1.39.5: do not require X11 when the render stack is off.
+#
+# cmake/modules/MaterialXConfig.cmake.in emits an unconditional
+# find_dependency(X11 REQUIRED) on UNIX into the installed
+# MaterialXConfig.cmake. The package is consumed by OpenUSD's
+# find_package(MaterialX) during the WASM configure, where no X11
+# exists (emcmake), so the configure dies even though the WASM build
+# configures MaterialX with MATERIALX_BUILD_RENDER=OFF and never
+# uses the render stack the X11 dependency belongs to. Guard the
+# block with the render option, exactly like the resources block
+# above it in the same file.
+#
+# This patches the dependency sources that build_usd.py downloads
+# into <INSTALL_DIR>/src/MaterialX-1.39.5/ -- it is NOT part of the
+# OpenUSD checkout. scripts/build-module.sh applies this file itself
+# with patch -p1 (idempotently, before the build if the sources are
+# already downloaded, otherwise after a failed first attempt, and
+# then retries the build once); it also repairs the already
+# installed lib/cmake/MaterialX/MaterialXConfig.cmake the same way,
+# since a first attempt installs the package before OpenUSD's
+# configure fails. Manual application from
+# <INSTALL_DIR>/src/MaterialX-1.39.5:
+#   patch -p1 < materialx-1.39.5-config-x11-guard.patch
+#
+--- a/cmake/modules/MaterialXConfig.cmake.in
++++ b/cmake/modules/MaterialXConfig.cmake.in
+@@ -39,7 +39,7 @@
+     set_and_check(MATERIALX_RESOURCES_DIR "@PACKAGE_CMAKE_INSTALL_PREFIX@/resources")
+ endif()
+ 
+-if(UNIX AND NOT APPLE)
++if(@MATERIALX_BUILD_RENDER@ AND UNIX AND NOT APPLE)
+     find_dependency(X11 REQUIRED COMPONENTS Xt)
+     if("RenderGlsl" IN_LIST MaterialX_FIND_COMPONENTS)
+         find_dependency(OpenGL REQUIRED)

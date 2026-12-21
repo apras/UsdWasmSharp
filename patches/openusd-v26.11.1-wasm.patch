@@ -21,11 +21,20 @@
 #     2026-12-20; WASM SIMD is enabled by default in Wasmtime, and the
 #     measured effect was a small net gain -- see SIMD-ENABLE.md in the
 #     project records; the module now requires a SIMD-capable runtime).
+#  4. build_usd.py: allow MaterialX for wasm targets (added
+#     2026-12-21; the core module ships with MaterialX support and
+#     the full embedded standard library). Upstream hard-blocks
+#     --materialx on wasm; the patch drops that block and builds
+#     MaterialX static with the render stack off
+#     (MATERIALX_BUILD_RENDER=OFF: usdMtlx needs Core+Format only,
+#     and the render stack needs a GL context). The companion fix
+#     for the X11 dependency in MaterialX itself lives in
+#     patches/materialx-1.39.5-config-x11-guard.patch.
 #
 # Apply from the OpenUSD checkout root:  git apply <this file>
 # scripts/build-module.sh does this idempotently.
 diff --git a/build_scripts/build_usd.py b/build_scripts/build_usd.py
-index ea5e7aa..bb8d21f 100644
+index ea5e7aa..1a386eb 100644
 --- a/build_scripts/build_usd.py
 +++ b/build_scripts/build_usd.py
 @@ -80,8 +80,11 @@ TARGET_WASM64='wasm64'
@@ -42,6 +51,40 @@ index ea5e7aa..bb8d21f 100644
  
      if buildTarget == TARGET_WASM64:
          compileFlags += ' -sMEMORY64=1'
+@@ -1691,7 +1694,13 @@ def InstallMaterialX(context, force, buildArgs):
+                         '        add_subdirectory(source/MaterialXRenderGlsl)\n' +
+                         '    endif()')
+                        ], multiLineMatches=True)
+-        if MacOS() and context.buildAppleFramework:
++        if context.targetWasm:
++            # LOCAL PATCH (usd-wasm-spike): static libs for the
++            # monolithic wasm link; the render stack needs a GL
++            # context and is not used by usdMtlx (Core+Format only).
++            cmakeOptions.extend(["-DMATERIALX_BUILD_SHARED_LIBS=OFF",
++                                 "-DMATERIALX_BUILD_RENDER=OFF"])
++        elif MacOS() and context.buildAppleFramework:
+             cmakeOptions.extend(["-DMATERIALX_BUILD_SHARED_LIBS=OFF"])
+         else:
+             cmakeOptions.extend(["-DMATERIALX_BUILD_SHARED_LIBS=ON"])
+@@ -2575,7 +2584,7 @@ class InstallContext:
+                                 if args.draco_location else None)
+ 
+         # - MaterialX
+-        self.buildMaterialX = args.build_materialx and not self.targetWasm
++        self.buildMaterialX = args.build_materialx  # LOCAL PATCH (usd-wasm-spike): allow MaterialX for wasm
+ 
+         # - TBB
+         # Note: wasm build requires requires building oneTBB
+@@ -2702,9 +2711,6 @@ if context.targetWasm:
+     if "--tools" in sys.argv:
+         PrintError("Cannot build tools for wasm build targets")
+         sys.exit(1)
+-    if "--materialx" in sys.argv:
+-        PrintError("Cannot build materialx for wasm build targets")
+-        sys.exit(1)
+     if "--usd-imaging" in sys.argv:
+         PrintError("Cannot build Usd Imaging for wasm build targets")
+         sys.exit(1)
 diff --git a/cmake/defaults/ProjectDefaults.cmake b/cmake/defaults/ProjectDefaults.cmake
 index f09dbeb..b94750a 100644
 --- a/cmake/defaults/ProjectDefaults.cmake

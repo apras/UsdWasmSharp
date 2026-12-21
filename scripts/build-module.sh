@@ -49,6 +49,7 @@ OUT="${OUT:-$REPO_ROOT/native/usd_fullapi.wasm}"
 JOBS="${JOBS:-$(nproc 2>/dev/null || echo 4)}"
 PATCH_FILE="$REPO_ROOT/patches/openusd-${OPENUSD_VERSION}-wasm.patch"
 TBB_PATCH_FILE="$REPO_ROOT/patches/onetbb-2021.12.0-concurrent-queue.patch"
+MTLX_PATCH_FILE="$REPO_ROOT/patches/materialx-1.39.5-config-x11-guard.patch"
 
 log() { printf '\n=== %s ===\n' "$*"; }
 
@@ -132,9 +133,75 @@ patch_onetbb() {
   return 0
 }
 
+# MaterialX fix (see patches/materialx-1.39.5-config-x11-guard.patch):
+# the dependency sources and the installed CMake package config both
+# live under $INSTALL_DIR, so on a cold tree they do not exist yet.
+# Two targets: the extracted template (so any later MaterialX rebuild
+# installs a guarded config), and the already-installed
+# MaterialXConfig.cmake (a first attempt installs the package before
+# OpenUSD's configure trips over its X11 requirement, and build_usd.py
+# does not reinstall it on the retry). Same return convention as
+# patch_onetbb: 2 = newly patched, 1 = error, 0 = nothing to do.
+patch_materialx() {
+  local newly=0 src tpl cfg
+  for src in "$INSTALL_DIR"/src/MaterialX-*/; do
+    [ -d "$src" ] || continue
+    tpl="${src}cmake/modules/MaterialXConfig.cmake.in"
+    [ -f "$tpl" ] || continue
+    if grep -q '@MATERIALX_BUILD_RENDER@ AND UNIX' "$tpl"; then
+      echo "MaterialX X11 guard already present: $tpl"
+    else
+      if ! patch -p1 --batch -d "$src" < "$MTLX_PATCH_FILE"; then
+        echo "error: failed to apply $MTLX_PATCH_FILE under $src" >&2
+        return 1
+      fi
+      grep -q '@MATERIALX_BUILD_RENDER@ AND UNIX' "$tpl" || {
+        echo "error: failed to patch $tpl" >&2; return 1; }
+      echo "MaterialX X11 guard applied: $tpl"
+      newly=1
+    fi
+  done
+  cfg="$INSTALL_DIR/lib/cmake/MaterialX/MaterialXConfig.cmake"
+  if [ -f "$cfg" ] && grep -q '^if(UNIX AND NOT APPLE)' "$cfg"; then
+    # Generated from the unpatched template. This build always
+    # configures MaterialX with MATERIALX_BUILD_RENDER=OFF (see the
+    # OpenUSD patch), so OFF is the correct guard value here; the
+    # result is byte-identical to an install from the patched
+    # template.
+    python3 - "$cfg" <<'PYEOF'
+import pathlib, sys
+cfg = pathlib.Path(sys.argv[1])
+text = cfg.read_text()
+old = "if(UNIX AND NOT APPLE)\n    find_dependency(X11 REQUIRED COMPONENTS Xt)"
+new = "if(OFF AND UNIX AND NOT APPLE)\n    find_dependency(X11 REQUIRED COMPONENTS Xt)"
+assert text.count(old) == 1, "installed MaterialXConfig.cmake: X11 block not found"
+cfg.write_text(text.replace(old, new))
+PYEOF
+    grep -q '^if(OFF AND UNIX AND NOT APPLE)' "$cfg" || {
+      echo "error: failed to patch $cfg" >&2; return 1; }
+    echo "MaterialX X11 guard applied: $cfg"
+    newly=1
+  fi
+  [ "$newly" -eq 1 ] && return 2
+  return 0
+}
+
+# Apply every dependency-source fix (oneTBB, MaterialX) whose target
+# is already downloaded. Return convention: 2 = at least one fix was
+# newly applied, 1 = error, 0 = nothing new.
+apply_dep_patches() {
+  local rc_tbb=0 rc_mtlx=0
+  patch_onetbb || rc_tbb=$?
+  [ "$rc_tbb" -eq 1 ] && return 1
+  patch_materialx || rc_mtlx=$?
+  [ "$rc_mtlx" -eq 1 ] && return 1
+  if [ "$rc_tbb" -eq 2 ] || [ "$rc_mtlx" -eq 2 ]; then return 2; fi
+  return 0
+}
+
 build_openusd() {
   python3 "$OPENUSD_DIR/build_scripts/build_usd.py" \
-    --build-target wasm --build-monolithic \
+    --build-target wasm --build-monolithic --materialx \
     --no-examples --no-imaging --no-python --no-tools --no-tutorials \
     -j "$JOBS" \
     "$INSTALL_DIR"
@@ -146,13 +213,14 @@ if [ -f "$INSTALL_DIR/lib/libusd_m.a" ] && [ "${FORCE_OPENUSD_BUILD:-0}" != "1" 
 else
   log "building OpenUSD (monolithic WASM; ~6.5 min on the development machine,"
   log "expect roughly 20-40 min on a 4-core CI runner)"
-  patch_onetbb || [ $? -eq 2 ]
+  apply_dep_patches || [ $? -eq 2 ]
   if ! build_openusd; then
-    # Cold-tree path: dependencies were just downloaded; if the oneTBB
-    # header only now became patchable, patch and retry exactly once.
-    rc=0; patch_onetbb || rc=$?
+    # Cold-tree path: dependencies were just downloaded; if a
+    # dependency fix (oneTBB header, MaterialX X11 guard) only now
+    # became patchable, patch and retry exactly once.
+    rc=0; apply_dep_patches || rc=$?
     if [ "$rc" -eq 2 ]; then
-      log "retrying OpenUSD build after oneTBB fix"
+      log "retrying OpenUSD build after dependency fixes"
       build_openusd
     else
       echo "error: build_usd.py failed (see output above)" >&2
@@ -205,6 +273,7 @@ time em++ "$REPO_ROOT/native/shim/shim_runtime.cpp" \
   -Wl,--wrap,mmap -Wl,--wrap,munmap -Wl,--wrap,mprotect \
   -Wl,--whole-archive "$INSTALL_DIR/lib/libusd_m.a" -Wl,--no-whole-archive \
   "$INSTALL_DIR/lib/libtbb.a" \
+  -Wl,--start-group "$INSTALL_DIR"/lib/libMaterialX*.a -Wl,--end-group \
   -o "$OUT"
 
 log "result"
