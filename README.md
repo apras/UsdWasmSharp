@@ -69,11 +69,17 @@ pxr との差分テスト・実 OSS アセットを含むテストスイート�
 
 - ソースは本リポジトリ、モジュール本体（`usd_fullapi.wasm`、
   約18.3MB（18,338,011 bytes）、Brotli 圧縮で約2.43MB）は GitHub Releases で
-  配布します。モジュール本体は git 履歴に入れず、ハッシュを
+  配布します。モジュール本体は git 履歴に入れず、ローカルビルドの
+  ハッシュを
   [`native/usd_fullapi.wasm.sha256`](native/usd_fullapi.wasm.sha256)
   に記録しています。取得は `bash scripts/fetch-module.sh`
   （Windows は `scripts/fetch-module.ps1`）で、ダウンロード後に
-  sha256 を検証してから配置します。展開には `brotli` コマンドか
+  sha256 を検証してから配置します。検証は Release に同梱された
+  `.sha256` 資産に対して行います（コミット済みのハッシュに対して
+  ではありません）。Release 資産はタグのツリーから CI で再ビルド
+  されるため、再ビルドはローカルビルドとバイト同一になるとは
+  限らず、サイズが数 KB 程度異なることがあります。本ページに
+  記載のサイズはローカルビルド（基準モジュール）の値です。展開には `brotli` コマンドか
   Python の `brotli` モジュールが必要で、無い環境ではスクリプトが
   導入方法を表示します。ライブラリが勝手に
   ダウンロードすることはありません。NuGet 配布は反応を見てから
@@ -336,7 +342,10 @@ WASI プリオープンで明示したディレクトリと、ホストから渡
 基準モジュール:  約18.3MB（18,338,011 bytes）
 （OpenUSD 本体 -O3 + shim -Oz リンク）、
 SHA-256 は [`native/usd_fullapi.wasm.sha256`](native/usd_fullapi.wasm.sha256)
-を参照。
+を参照。これはローカルビルドの基準値で、Release 資産は CI で
+再ビルドされるため数 KB 程度異なることがあります。Release 資産の
+正確なサイズと SHA-256 は各 Release のノートと同梱の
+`.sha256` 資産に記載されています。
 
 ## ビルド
 

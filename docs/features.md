@@ -33,12 +33,15 @@ README から移した各機能の詳細です。概要は [README](../README.md
 - **配布形態**: ソースは GitHub リポジトリ
   [apras/UsdWasmSharp](https://github.com/apras/UsdWasmSharp)、
   モジュール本体は GitHub Releases で配布します（Brotli 圧縮 約2.43MB + sha256）。
-  モジュール本体は git 履歴に入れず、
+  モジュール本体は git 履歴に入れず、ローカルビルドのハッシュを
   [`native/usd_fullapi.wasm.sha256`](../native/usd_fullapi.wasm.sha256)
-  にハッシュを記録しています。取得は
+  に記録しています。取得は
   `bash scripts/fetch-module.sh`（Windows は
   `scripts/fetch-module.ps1`）で、ダウンロード後に sha256 を
-  検証してから配置します。ライブラリが勝手にダウンロードする
+  検証してから配置します。検証は Release に同梱された `.sha256`
+  資産に対して行います。Release 資産はタグのツリーから CI で
+  再ビルドされるため、ローカルビルドとバイト同一になるとは限らず、
+  サイズが数 KB 程度異なることがあります。ライブラリが勝手にダウンロードする
   ことはありません。NuGet 配布は反応を見てから検討します。
   モジュールは [BUILDING.md](../BUILDING.md) の手順で再ビルドも
   できます。リリース手順は

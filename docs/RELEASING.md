@@ -41,9 +41,13 @@ Sources of truth:
   (Wasmtime `PackageReference`)
 - **Library version / target frameworks** — same csproj
   (`<Version>`, `<TargetFrameworks>`)
-- **Module sizes and hashes** — the module files themselves
-  (`native/usd_fullapi.wasm`, `native/usd_imaging.wasm`) and the
-  committed `native/*.wasm.sha256` files
+- **Module sizes and hashes (local build)** — the module files
+  themselves (`native/usd_fullapi.wasm`, `native/usd_imaging.wasm`)
+  and the committed `native/*.wasm.sha256` files. These describe
+  the local reference build; the release workflow rebuilds the
+  modules in CI and the published assets may differ by a few KB
+  (their exact sizes/hashes are the ones in the release notes and
+  the attached `.sha256` assets)
 
 | # | Location | Stamp |
 |---|---|---|
@@ -56,7 +60,7 @@ Sources of truth:
 | 7 | `docs/third-party-inventory.md` | Wasmtime mentions (3 places, incl. the csproj path reference) |
 | 8 | `NOTICE` | Wasmtime version, runtime-dependency section |
 | 9 | `scripts/fetch-module.sh` / `.ps1`, `scripts/fetch-imaging-module.sh` / `.ps1` | Default release version (`v<Version>`) |
-| 10 | `native/usd_fullapi.wasm.sha256`, `native/usd_imaging.wasm.sha256` | Recorded module hashes (written by the build scripts) |
+| 10 | `native/usd_fullapi.wasm.sha256`, `native/usd_imaging.wasm.sha256` | Recorded module hashes of the local build (written by the build scripts); the fetch scripts do NOT verify releases against these — they verify against the `.sha256` asset published with the release |
 | 11 | `samples-godot/README.md` | Wasmtime version required for the Android path (functional requirement, not just a pin) |
 
 Not stamps — do **not** "fix" these when versions move:
@@ -140,12 +144,15 @@ The workflow checks out the tag and:
 Notes on the automated flow:
 
 - A rebuild is not guaranteed byte-identical to a module built
-  elsewhere — that is expected. The notes and the `.sha256`
-  assets always describe the modules the workflow actually built
-  and verified. The committed `native/*.wasm.sha256` files are
-  what the fetch scripts check against, so after a release, if
-  the workflow-built hash differs from the committed one, update
-  the committed hash (and the size stamps) to the released module.
+  elsewhere — that is expected (CI-built release assets have
+  differed from the local build by a few KB). The notes and the
+  `.sha256` assets always describe the modules the workflow
+  actually built and verified, and the fetch scripts verify
+  downloads against those published `.sha256` assets — NOT
+  against the committed `native/*.wasm.sha256` files. The
+  committed files remain the local-build reference (used by
+  `scripts/verify.sh` and the stamp check); do not overwrite
+  them with the workflow-built hashes after a release.
 - **Dry run**: Actions → Release → *Run workflow* takes an
   existing tag and defaults to `dry_run = true`: everything above
   runs, but the four assets and the composed notes are uploaded

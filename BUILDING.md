@@ -21,9 +21,13 @@ There are two independent halves:
    actually been exercised so far — the CI matrix exists to change
    that, and until it is green, do not claim cross-platform support).
 
-Most users never need half 1: obtain a released module (check its
-sha256 against `native/usd_fullapi.wasm.sha256`; fetch it with
-`scripts/fetch-module.sh`) and go straight to "Verify".
+Most users never need half 1: obtain a released module (fetch it
+with `scripts/fetch-module.sh`, which verifies it against the
+`.sha256` asset published with the same release) and go straight
+to "Verify". The committed `native/usd_fullapi.wasm.sha256` is the
+local-build reference; release assets are rebuilt in CI from the
+tagged tree and a rebuild may differ by a few KB, so do not expect
+the released module to match the committed hash.
 
 Design principle: the pipeline is assembled from standard, documented
 mechanisms wherever one exists, and every remaining project-specific
@@ -266,8 +270,10 @@ build are untouched. Differences from the core build:
   at the bottom of `hdx_shim.cpp` — see the comment there for why
   both definitions are semantically safe.
 - Distribution mirrors the core: the binary is not in git;
-  `native/usd_imaging.wasm.sha256` is, and
-  `scripts/fetch-imaging-module.sh` / `.ps1` fetch + verify it.
+  `native/usd_imaging.wasm.sha256` is (as the local-build
+  reference), and `scripts/fetch-imaging-module.sh` / `.ps1`
+  fetch the release asset and verify it against the `.sha256`
+  asset published with the same release.
 - Tests: `tests/Imaging/run_imaging_tests.sh` (extraction vs pxr
   ground truth: scene suite, Teapot, an instancing fixture, explicit
   unsupported reporting, error path). Sample:
