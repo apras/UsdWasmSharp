@@ -37,9 +37,9 @@
   </ItemGroup>
   <!-- Public API baseline (Microsoft.CodeAnalysis.PublicApiAnalyzers):
        the declared public surface lives in PublicAPI.Shipped.txt /
-       PublicAPI.Unshipped.txt next to this file. Nothing has been
-       released yet, so the whole surface is in Unshipped; at the
-       first release its contents move to Shipped (see
+       PublicAPI.Unshipped.txt next to this file. The v0.1.0 surface
+       is recorded in Shipped; new APIs go to Unshipped and are
+       promoted to Shipped at each release (see
        docs/RELEASING.md, "Public API baseline"). RS0016/RS0017 are
        errors (src/.editorconfig), so an unrecorded API change
        fails the build. -->
