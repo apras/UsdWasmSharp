@@ -12,10 +12,37 @@ import sys
 
 MISMATCHES = []
 LEAVES = 0
+SKIPPED = 0
+
+# Known oracle divergence: the usd-core wheel used as the pxr
+# oracle ships WITHOUT usdMtlx, so it cannot translate .mtlx
+# files. The module (MaterialX support on) does translate them,
+# so for the test assets that contain .mtlx content (the chess
+# set's materials; the museum's MaterialX exhibit) the oracle
+# legitimately sees fewer prims. Whole-stage aggregates of those
+# assets (prim counts, type histograms, first-paths order,
+# reference counts, attribute aggregates, flatten exports)
+# therefore differ by construction and are skipped here;
+# per-prim observations of the assets still compare. The
+# module's MaterialX behaviour itself is covered by the
+# materialx-* areas of the C# suite (MaterialX.cs).
+_MTLX_ORACLE_ASSETS = ("usdwg-chess-set", "usd-museum")
+_MTLX_ORACLE_AGGREGATES = (
+    "primCount", "typeHistogram", "firstPaths", "attrStats",
+    "flatten")
+MTLX_ORACLE_SKIPS = {
+    *(f"assets.{a}.{k}" for a in _MTLX_ORACLE_ASSETS
+      for k in _MTLX_ORACLE_AGGREGATES),
+    *(f"assets.{a}.compositionCounts.references"
+      for a in _MTLX_ORACLE_ASSETS),
+}
 
 
 def compare(path, cs, py):
-    global LEAVES
+    global LEAVES, SKIPPED
+    if path in MTLX_ORACLE_SKIPS:
+        SKIPPED += 1
+        return
     if isinstance(cs, bool) or isinstance(py, bool):
         LEAVES += 1
         if cs is not py:
@@ -102,6 +129,10 @@ def main():
         compare("assets", cs.get("assets"), asset_py)
 
     print(f"differential leaf comparisons: {LEAVES}")
+    if SKIPPED:
+        print(f"known oracle divergences skipped: {SKIPPED} "
+              "(.mtlx-bearing asset aggregates; pxr wheel has "
+              "no usdMtlx - see MTLX_ORACLE_SKIPS)")
     if MISMATCHES:
         print(f"MISMATCHES: {len(MISMATCHES)}")
         for m in MISMATCHES[:100]:

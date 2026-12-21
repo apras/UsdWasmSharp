@@ -38,6 +38,16 @@ job installs usd-core and runs this full suite, OSS assets included
   open, traverse, type histogram, composition counts, attribute stats
   incl. time-sampled, representative values, largest array checksum,
   flatten round-trip — differentially vs pxr.
+- **MaterialX** (`MaterialX.cs`): `.mtlx` files open through
+  usdMtlx; a custom MaterialX library resolves through
+  `UsdOptions.MaterialXLibraryPaths` (and the raw
+  `PXR_MTLX_PLUGIN_SEARCH_PATHS` env route, incl. the merge
+  rule) and through `xi:include`; without the library the same
+  document degrades to unbound shader prims. Note the pxr oracle
+  wheel ships without usdMtlx, so `compare.py` skips the
+  whole-stage aggregates of the .mtlx-bearing assets (the chess
+  set, the museum) as a known oracle divergence
+  (`MTLX_ORACLE_SKIPS`); per-prim observations still compare.
 - **Custom schemas (codeless plugins)** (`CustomSchema.cs`):
   hand-authored `plugInfo.json` + `generatedSchema.usda` fixtures
   (MyWidget typed prim, MyTaggingAPI applied API) registered via

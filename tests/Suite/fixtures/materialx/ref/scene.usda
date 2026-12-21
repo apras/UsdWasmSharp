@@ -1,0 +1,7 @@
+#usda 1.0
+
+def "RefMaterial" (
+    references = @materials.mtlx@</MaterialX/Materials/RefMaterial>
+)
+{
+}

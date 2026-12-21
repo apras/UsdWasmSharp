@@ -102,6 +102,25 @@ internal static class Program
         Area("stage-cache-pool",
              () => StageCache.RunPoolPhase(wasm, cache));
 
+        // MaterialX checks (usdMtlx file format, embedded stdlib,
+        // user libraries via the typed option / the raw env var /
+        // xi:include, merge precedence, option plumbing): own
+        // Initialize cycles, direct assertions.
+        Area("materialx-options",
+             () => MaterialX.RunOptionsPhase(wasm, dataDir));
+        Area("materialx-baseline",
+             () => MaterialX.RunBaselinePhase(wasm, dataDir, cache));
+        Area("materialx-userlib",
+             () => MaterialX.RunUserLibPhase(wasm, dataDir, cache));
+        Area("materialx-env-raw",
+             () => MaterialX.RunEnvRawPhase(wasm, dataDir, cache));
+        Area("materialx-merge",
+             () => MaterialX.RunMergePhase(wasm, dataDir, cache));
+        Area("materialx-include",
+             () => MaterialX.RunIncludePhase(wasm, dataDir, cache));
+        Area("materialx-reference",
+             () => MaterialX.RunReferencePhase(wasm, dataDir, cache));
+
         // API-contract checks (trap contract + timecode codec):
         // own Initialize cycles, direct assertions.
         Area("trap-contract",

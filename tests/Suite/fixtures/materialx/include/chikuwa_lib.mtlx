@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<materialx version="1.39">
+  <nodedef name="ND_chikuwa_tintmix" node="chikuwa_tintmix" type="color3" nodecategory="chikuwa">
+    <input name="in" type="color3" value="1, 1, 1" />
+    <input name="tint" type="color3" value="0.1, 0.9, 0.3" />
+    <output name="out" type="color3" />
+  </nodedef>
+  <nodegraph name="NG_chikuwa_tintmix" nodedef="ND_chikuwa_tintmix">
+    <multiply name="mul" type="color3">
+      <input name="in1" type="color3" interfacename="in" />
+      <input name="in2" type="color3" interfacename="tint" />
+    </multiply>
+    <output name="out" type="color3" nodename="mul" />
+  </nodegraph>
+</materialx>
