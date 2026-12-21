@@ -110,7 +110,11 @@ jobs:
       # install prefix subset below is ~106 MB (full prefix incl.
       # build/ and src/ is ~384 MB and is not needed once libusd_m.a
       # exists -- gen_resources.py needs lib/usd + plugin, the link
-      # needs lib + include).
+      # needs lib + include). libraries/ is on the list for the
+      # release workflow's imaging build: it CMake-configures against
+      # this restored prefix, and the installed MaterialXConfig.cmake
+      # set_and_check()s /libraries (MATERIALX_STDLIB_DIR), so a
+      # restore without it fails that configure (v0.2.0 release run).
       - name: Cache OpenUSD install prefix
         uses: actions/cache@v4
         with:
@@ -120,10 +124,13 @@ jobs:
             .deps/openusd-install/plugin
             .deps/openusd-install/share
             .deps/openusd-install/cmake
+            .deps/openusd-install/libraries
           # Exact match only. Any patch or version change must miss.
+          # -v2: the path list gained libraries/; pre-v2 entries lack
+          # it and must never be restored again.
           key: >-
             openusd-${{ env.OPENUSD_VERSION }}-emsdk-${{ env.EMSDK_VERSION }}-${{
-            hashFiles('patches/**') }}${{ inputs.bust_cache }}
+            hashFiles('patches/**') }}-v2${{ inputs.bust_cache }}
 
       - name: Build module
         run: |

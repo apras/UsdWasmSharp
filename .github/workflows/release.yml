@@ -125,6 +125,13 @@ jobs:
 
       # Same cache key as ci.yml: an exact match reuses the CI-built
       # OpenUSD install prefix; any input change misses on purpose.
+      # The path list must also match ci.yml's: libraries/ is required
+      # here because the imaging build below CMake-configures against
+      # this restored prefix, and the installed MaterialXConfig.cmake
+      # set_and_check()s /libraries (MATERIALX_STDLIB_DIR) --
+      # a restore without it failed the v0.2.0 release run at that
+      # configure. -v2 marks the widened path list; pre-v2 entries
+      # lack libraries/ and must never be restored again.
       - name: Cache OpenUSD install prefix (core)
         uses: actions/cache@v4
         with:
@@ -134,9 +141,10 @@ jobs:
             .deps/openusd-install/plugin
             .deps/openusd-install/share
             .deps/openusd-install/cmake
+            .deps/openusd-install/libraries
           key: >-
             openusd-${{ env.OPENUSD_VERSION }}-emsdk-${{ env.EMSDK_VERSION }}-${{
-            hashFiles('patches/**') }}
+            hashFiles('patches/**') }}-v2
 
       # The imaging prefix holds OpenSubdiv + the imaging OpenUSD
       # build; build-imaging-module.sh skips the library build when
