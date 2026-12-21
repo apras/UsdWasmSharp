@@ -302,6 +302,7 @@ imaging 統合後もコアモジュールの内容は変わっていない。
 | 部品 | 帰属・ライセンス | 備考 |
 |---|---|---|
 | OpenSubdiv 3.6.1 のコード (libosd*.a) | Modified Apache 2.0 License (OpenSubdiv 独自の改変版)。本文を `licenses/OpenSubdiv-LICENSE.txt` として同梱 | コアモジュールには含まれない (上記 (d) の除外根拠はコアについての記述として有効)。imaging では細分割ライブラリとしてリンクされる |
+| MaterialX 1.39.5 のコード (libMaterialXCore.a / libMaterialXFormat.a) | Apache License 2.0。本文を `licenses/MaterialX-LICENSE.txt` として同梱（NOTICE に項目あり） | 2026-12-21 の imaging 再ビルドで追加。コアモジュールと同じ MaterialX で、コア prefix からリンクされる。imaging 側は usdMtlx に加えて hdMtlx が参照し、標準ライブラリ一式も埋め込みリソースに含む |
 | OpenUSD の imaging 系ライブラリ (usdImaging / hd / hio / usdShaders / sdr 等) のコード | OpenUSD 本体と同じ (Tomorrow Open Source Technology License 1.0 / OpenUSD LICENSE.txt) | コアでは usdShaders はリソースのみだったが、imaging では `libusdShaders.a` と `libsdrGlslfx.a` のコードも whole-archive で含む |
 
 それ以外の構成要素 (OpenUSD 本体、oneTBB、Emscripten ランタイム等)
@@ -400,3 +401,9 @@ MaterialX 行）は棚卸し時点の旧モジュールについての記録と�
 - 機能の証拠: テストスイートの materialx-* エリアで、`.mtlx`
   の直接オープン、USDA からの `.mtlx` 参照、カスタム
   ライブラリの解決を確認している。
+- 同日、imaging モジュールも MaterialX 対応で再ビルドされた
+  （モジュール 16,762,832 bytes、sha256
+  `e6a247500d5f87256b4d35183634c293ba43ca7ab44a16e2d399eb495686916e`）。
+  imaging 側は usdMtlx に加えて hdMtlx を含み、リンクされる
+  MaterialX ライブラリは同じく Core / Format のみ（hdSt は
+  ビルドされないためシェーダ生成系は含まれない）。

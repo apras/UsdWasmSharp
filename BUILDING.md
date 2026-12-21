@@ -238,7 +238,7 @@ coverage is mentioned.
 ## Imaging module (optional)
 
 `scripts/build-imaging-module.sh` builds the separate imaging module
-`native/usd_imaging.wasm` (14,177,192 bytes; brotli-11: 2,335,624 bytes). The core module and its
+`native/usd_imaging.wasm` (16,762,832 bytes; brotli-11: 2,614,563 bytes). The core module and its
 build are untouched. Differences from the core build:
 
 - `build_usd.py` refuses imaging for the wasm target, so the script
@@ -246,6 +246,11 @@ build are untouched. Differences from the core build:
   OFF, tools/examples/tutorials/tests OFF, monolithic. It uses a
   separate checkout/install tree (`.deps/OpenUSD-imaging`,
   `.deps/openusd-imaging-install`) so the core tree is never mutated.
+- MaterialX is ON (`-DPXR_ENABLE_MATERIALX_SUPPORT=ON`, since
+  2026-12-21): the monolith gains usdMtlx + hdMtlx and the link
+  adds `libMaterialXCore.a` / `libMaterialXFormat.a` from the
+  core install prefix. hdSt is not built (GPU support OFF), so
+  no MaterialX shader-generation stack is included.
 - Extra patches: `patches/openusd-v26.11.1-wasm-imaging.patch`
   (hgi: no platform GL context — return nullptr instead of `#error`)
   and `patches/opensubdiv-3.6.1-wasm.patch` (missing `<cstdlib>`).

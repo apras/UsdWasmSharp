@@ -174,11 +174,13 @@ belong to the instance that created them.
 
 ### MaterialX
 
-コアモジュールは MaterialX に対応しています（usdMtlx ファイル
-形式プラグイン＋標準ライブラリ一式を同梱）。`.mtlx` ファイルを
-直接開けるほか、USDA 等から `.mtlx` を参照するアセットも
-解決できます。対応はファイル形式レベルで、型付きの UsdMtlx
-クラスは生成対象外です。
+コアモジュールと imaging モジュールは MaterialX に対応して
+います（usdMtlx ファイル形式プラグイン＋標準ライブラリ一式を
+同梱）。`.mtlx` ファイルを直接開けるほか、USDA 等から
+`.mtlx` を参照するアセットも解決できます。対応はファイル
+形式レベルで、型付きの UsdMtlx クラスは生成対象外です。
+imaging 経由でも `.mtlx` 参照は解決できますが、キャプチャ
+デリゲートは MaterialX マテリアルを抽出対象にしていません。
 
 独自の MaterialX ライブラリ（カスタム nodedef）を追加する
 方法は2つあります。
@@ -198,7 +200,7 @@ belong to the instance that created them.
 ### Imaging（オプション）: レンダリング向けデータ抽出
 
 コアとは別に、任意の imaging モジュール
-（`native/usd_imaging.wasm`、約14.2MB（14,177,192 bytes）、Brotli 圧縮で約2.34MB（2,335,624 bytes））と
+（`native/usd_imaging.wasm`、約16.8MB（16,762,832 bytes）、Brotli 圧縮で約2.61MB（2,614,563 bytes））と
 `UsdWasmSharp.Imaging` パッケージがあります。UsdImaging + Hydra を
 WASM 内で動かし、キャプチャデリゲートでメッシュ・primvar・
 インスタンシング基礎・UsdPreviewSurface マテリアル・カメラ・

@@ -148,6 +148,15 @@ USDA 等から `.mtlx` を参照するアセットも解決できます
 format」で開けませんでした）。対応はファイル形式レベルで、
 型付きの UsdMtlx クラスは生成対象外です。
 
+imaging モジュールも MaterialX に対応しています
+（usdMtlx + hdMtlx、標準ライブラリ一式を同梱）。`.mtlx` を
+参照するステージを imaging 経由で開いても参照が解決され、
+合成が成立します。ただし、キャプチャデリゲートは MaterialX
+マテリアルを抽出対象にしていないため、MaterialX 由来の
+マテリアルは `ExtractedScene.Materials` には現れません
+（UsdPreviewSurface 等、USD 側で authoring されたマテリアル
+は従来どおり抽出されます）。
+
 独自ライブラリ（カスタム nodedef を定義した `.mtlx`）を
 アプリ側から追加するには、ライブラリファイルを入れた
 ディレクトリをデータディレクトリ内に置き、初期化時に
@@ -193,7 +202,7 @@ Usd.Initialize(new UsdOptions
 ## Imaging（オプション）: レンダリング向けデータ抽出
 
 コアとは別に、**任意の imaging モジュール**
-（`native/usd_imaging.wasm`、約14.2MB（14,177,192 bytes）、Brotli 圧縮で約2.34MB（2,335,624 bytes））と
+（`native/usd_imaging.wasm`、約16.8MB（16,762,832 bytes）、Brotli 圧縮で約2.61MB（2,614,563 bytes））と
 `UsdWasmSharp.Imaging` パッケージがあります。コアのモジュールと
 利用者は影響を受けません。
 
@@ -241,6 +250,8 @@ PNG を出すサンプル [`samples/RenderPreview/`](../samples/RenderPreview/)
 - ステージは単一ファイル前提。外部参照・ペイロードを含むステージは
   コア API 側の WASI ミラー経路が imaging にはまだ無いため未対応。
 - マテリアルは束縛されたものだけが populated される（Hydra の仕様）。
+- MaterialX 由来のマテリアルは抽出されない（`.mtlx` 参照の
+  合成自体は可能だが、`Materials` には現れない）。
   UsdPreviewSurface 以外のシェーダのパラメータはネットワークの
   ノード情報として得られるが、意味解釈はホスト側の仕事。
 - 法線は subdivisionScheme="none" のときだけ Hydra から流れる
