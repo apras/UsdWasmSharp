@@ -107,8 +107,9 @@ fi
 # oneTBB fix (see patches/onetbb-2021.12.0-concurrent-queue.patch): the
 # header lives in dependency sources build_usd.py downloads into
 # $INSTALL_DIR/src, so on a cold tree it does not exist yet. Patch it if
-# present; the build step below retries once after patching if the first
-# attempt downloaded it and then failed to compile it.
+# present; the build step below retries after patching (see the
+# cold-tree retry loop there) when an attempt downloaded it and then
+# failed to compile it.
 patch_onetbb() {
   local hdr root
   for hdr in "$INSTALL_DIR"/src/oneTBB-*/include/oneapi/tbb/concurrent_queue.h; do
@@ -214,19 +215,27 @@ else
   log "building OpenUSD (monolithic WASM; ~6.5 min on the development machine,"
   log "expect roughly 20-40 min on a 4-core CI runner)"
   apply_dep_patches || [ $? -eq 2 ]
-  if ! build_openusd; then
-    # Cold-tree path: dependencies were just downloaded; if a
-    # dependency fix (oneTBB header, MaterialX X11 guard) only now
-    # became patchable, patch and retry exactly once.
+  # Cold-tree path: dependency sources are downloaded by the build
+  # itself, so a dependency fix (oneTBB header, MaterialX X11 guard)
+  # may only become patchable after an attempt has failed -- and the
+  # fixes unblock the build one at a time: the oneTBB compile failure
+  # surfaces first, and only once oneTBB installs does the MaterialX
+  # install produce the config whose X11 requirement then fails the
+  # OpenUSD configure. Retry while each failure lets apply_dep_patches
+  # newly apply a fix, bounded so a genuinely broken build still
+  # terminates. (A single retry was not enough once there were two
+  # cold-tree fixes: CI runs #14/#15, 2026-12-21.)
+  attempt=1
+  while ! build_openusd; do
     rc=0; apply_dep_patches || rc=$?
-    if [ "$rc" -eq 2 ]; then
-      log "retrying OpenUSD build after dependency fixes"
-      build_openusd
+    if [ "$rc" -eq 2 ] && [ "$attempt" -lt 3 ]; then
+      attempt=$((attempt + 1))
+      log "retrying OpenUSD build after dependency fixes (attempt $attempt of 3)"
     else
       echo "error: build_usd.py failed (see output above)" >&2
       exit 1
     fi
-  fi
+  done
 fi
 ls -lh "$INSTALL_DIR/lib/libusd_m.a" "$INSTALL_DIR/lib/libtbb.a"
 

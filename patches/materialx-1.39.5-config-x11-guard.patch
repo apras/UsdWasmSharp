@@ -14,9 +14,10 @@
 # into <INSTALL_DIR>/src/MaterialX-1.39.5/ -- it is NOT part of the
 # OpenUSD checkout. scripts/build-module.sh applies this file itself
 # with patch -p1 (idempotently, before the build if the sources are
-# already downloaded, otherwise after a failed first attempt, and
-# then retries the build once); it also repairs the already
-# installed lib/cmake/MaterialX/MaterialXConfig.cmake the same way,
+# already downloaded, otherwise after a failed attempt, after which
+# the build retries -- see the cold-tree retry loop there). It also
+# repairs the already-installed lib/cmake/MaterialX/MaterialXConfig.cmake
+# the same way,
 # since a first attempt installs the package before OpenUSD's
 # configure fails. Manual application from
 # <INSTALL_DIR>/src/MaterialX-1.39.5:
