@@ -23,7 +23,7 @@
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-VERSION="${1:-v0.1.0}"
+VERSION="${1:-v0.2.0}"
 OUT="${OUT:-$REPO_ROOT/native/usd_fullapi.wasm}"
 EXPECTED_FILE="$REPO_ROOT/native/usd_fullapi.wasm.sha256"
 

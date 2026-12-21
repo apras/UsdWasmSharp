@@ -10,7 +10,7 @@
     <!-- Provisional package metadata: name/license/distribution are
          pending the project owner's decision. -->
     <PackageId>UsdWasmSharp</PackageId>
-    <Version>0.1.0</Version>
+    <Version>0.2.0</Version>
     <Authors>UsdWasmSharp contributors</Authors>
     <Description>Experimental generated typed C# bindings for OpenUSD 26.11.1 compiled to WebAssembly and hosted via Wasmtime. Not an official Pixar or AOUSD project.</Description>
     <PackageReadmeFile>README.md</PackageReadmeFile>

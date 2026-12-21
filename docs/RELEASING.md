@@ -20,6 +20,7 @@ When creating the GitHub repository, set:
 | UsdWasmSharp | OpenUSD | Wasmtime (.NET) | Emscripten | .NET |
 |---|---|---|---|---|
 | 0.1.0 | 26.11.1 | 51.0.2 | 7.0.5 | 8.0 / 10.0 |
+| 0.2.0 | 26.11.1 | 51.0.2 | 7.0.5 | 8.0 / 10.0 |
 
 A new OpenUSD version means a new minor version here, regenerated
 bindings (`scripts/generate-bindings.sh`), a reviewed patch under

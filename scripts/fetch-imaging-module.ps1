@@ -2,10 +2,10 @@
 # Windows counterpart of scripts/fetch-module.sh; requires PowerShell 7+
 # (for System.IO.Compression.BrotliStream). See that script for the
 # distribution design. Usage:
-#   ./scripts/fetch-module.ps1 v0.1.0
+#   ./scripts/fetch-module.ps1 v0.2.0
 #   (repo defaults to apras/UsdWasmSharp; override with
 #    $env:USD_WASM_SHARP_REPO = "owner/repo")
-param([string]$Version = "v0.1.0")
+param([string]$Version = "v0.2.0")
 $ErrorActionPreference = "Stop"
 
 $RepoRoot = Split-Path -Parent $PSScriptRoot

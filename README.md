@@ -324,7 +324,7 @@ WASI プリオープンで明示したディレクトリと、ホストから渡
 
 | 項目 | 版 |
 |---|---|
-| UsdWasmSharp | 0.1.0 |
+| UsdWasmSharp | 0.2.0 |
 | OpenUSD | v26.11.1 |
 | Emscripten | 7.0.5 |
 | Wasmtime（NuGet） | 51.0.2 |
