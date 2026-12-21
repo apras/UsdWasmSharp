@@ -19,6 +19,26 @@ issue 対応・バージョン追随の範囲は未確定です。
 3. Emscripten 新版: libc++ 等の互換性問題（過去に oneTBB /
    trace/event.h への小パッチが必要だった）に注意。
 
+## OpenUSD 新版の検知（自動）
+
+`.github/workflows/openusd-watch.yml` が週1回（月曜 09:00 JST、
+手動実行も可）、`scripts/build-module.sh` のピンと
+PixarAnimationStudios/OpenUSD の最新リリースを比較し、
+版ごとに1件だけ追跡 Issue（ラベル `openusd-upgrade`）を保つ。
+
+- 正式版が新しい: Issue「OpenUSD <版> available」を起票し、
+  上流リリースへのリンクと追随チェックリストを載せる。
+  リリースノートにセキュリティ関連キーワード（CVE 等）があれば
+  ラベル `security` も付ける。
+- プリリリース（RC 等）だけが新しい: 「upcoming」Issue で予告し、
+  進行したらコメントで知らせる。正式版が出たら同じ Issue を
+  「available」に切り替える。
+- 再実行しても重複は作らない（タイトル完全一致で検索してから起票）。
+
+検知のみで、追随作業の自動 PR はしない。版別パッチファイルが
+無い時点でビルドが必ず落ちるため、PR は常に赤くなってノイズ化
+する。作業は上記 Issue を起点に「バージョン追随の手順」で行う。
+
 ## リリース前チェック
 
 - [ ] 検証デモ全 PASS（Linux、可能なら Windows/macOS CI）

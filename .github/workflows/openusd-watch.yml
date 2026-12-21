@@ -1,0 +1,240 @@
+# OpenUSD upstream watch.
+#
+# Weekly check (plus manual runs): compares the OpenUSD version
+# pinned in scripts/build-module.sh against the newest releases of
+# PixarAnimationStudios/OpenUSD and keeps exactly one tracking Issue
+# per upstream version (label: openusd-upgrade):
+#
+#   - New formal release -> Issue "OpenUSD <version> available"
+#     carrying the condensed upgrade checklist. If the upstream
+#     release notes mention security fixes (CVE / "security" /
+#     "vulnerab" keyword scan), the Issue also gets the `security`
+#     label.
+#   - Only a newer prerelease (RC / alpha / beta tag) -> an
+#     "upcoming" Issue "OpenUSD <version> upcoming (prerelease
+#     detected)"; when the prerelease advances, a short heads-up
+#     comment is added to that Issue instead of opening a new one.
+#     When the formal release lands, the upcoming Issue is retitled
+#     to the "available" form and the checklist is posted as a
+#     comment, so there is never more than one Issue per version.
+#   - Nothing newer than the pin -> no-op.
+#
+# Re-runs are idempotent: before creating anything, open Issues with
+# the openusd-upgrade label are looked up by exact title, and
+# prerelease comments carry an HTML marker per tag.
+#
+# Detection only, by design: the upgrade work itself (per-version
+# patch porting etc.) is manual, and an auto-PR would always fail CI
+# because patches/openusd-<version>-wasm.patch does not exist yet.
+# See MAINTAINING.md ("OpenUSD 新版の検知") for the flow.
+name: OpenUSD watch
+
+"on":
+  schedule:
+    # Monday 00:00 UTC = Monday 09:00 JST.
+    - cron: "0 0 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: openusd-watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    name: Check upstream OpenUSD
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compare pinned version with upstream releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+
+          UPSTREAM="PixarAnimationStudios/OpenUSD"
+          LABEL="openusd-upgrade"
+
+          # ---------- pinned version (source of truth) ----------
+          # Read the default out of scripts/build-module.sh instead of
+          # keeping a second copy of the version string here.
+          PINNED="$(grep -m1 'OPENUSD_VERSION:-' scripts/build-module.sh \
+            | sed -E 's/.*OPENUSD_VERSION:-([^}]+)\}.*/\1/')"
+          case "$PINNED" in
+            v[0-9]*) ;;
+            *) echo "::error::could not read the pinned OPENUSD_VERSION from scripts/build-module.sh (got: $PINNED)"; exit 1 ;;
+          esac
+          echo "Pinned OpenUSD version: $PINNED"
+
+          # ---------- version helpers ----------
+          # Versions look like v26.11.1 / v27.02 / v25.05.01 /
+          # v26.11-rc1. ver_key prints a fixed-width sortable key:
+          # numeric base first, then suffix rank (formal > rc > beta
+          # > alpha > other), then the suffix number.
+          ver_key() {
+            local v="${1#v}" base suffix kind num a b c rank
+            base="${v%%-*}"
+            suffix=""
+            if [[ "$v" == *-* ]]; then suffix="${v#*-}"; fi
+            IFS='.' read -r a b c <<< "$base"
+            a=$((10#${a:-0})); b=$((10#${b:-0})); c=$((10#${c:-0}))
+            rank=9; num=0
+            if [ -n "$suffix" ]; then
+              kind="$(printf '%s' "$suffix" | sed -E 's/[0-9].*$//; s/[^A-Za-z].*$//')"
+              num="$(printf '%s' "$suffix" | grep -oE '[0-9]+$' || true)"
+              num=$((10#${num:-0}))
+              case "$kind" in
+                rc) rank=3 ;;
+                beta) rank=2 ;;
+                alpha) rank=1 ;;
+                *) rank=0 ;;
+              esac
+            fi
+            printf '%05d.%05d.%05d.%d.%06d' "$a" "$b" "$c" "$rank" "$num"
+          }
+          ver_gt() { [[ "$(ver_key "$1")" > "$(ver_key "$2")" ]]; }
+          base_ver() { local v="${1#v}"; printf 'v%s' "${v%%-*}"; }
+
+          # ---------- upstream state ----------
+          LATEST="$(gh api "repos/$UPSTREAM/releases/latest" --jq '.tag_name')"
+          echo "Latest formal upstream release: $LATEST"
+
+          PRE_CANDIDATES="$( { \
+            gh api "repos/$UPSTREAM/releases?per_page=50" \
+              --jq '.[] | select(.prerelease) | .tag_name'; \
+            gh api "repos/$UPSTREAM/tags?per_page=100" --jq '.[].name' \
+              | grep -E '^v[0-9]+\.[0-9]+(\.[0-9]+)?-(rc|alpha|beta)' || true; \
+            } | sort -u )"
+          NEWEST_PRE=""
+          best=""
+          while IFS= read -r t; do
+            [ -n "$t" ] || continue
+            k="$(ver_key "$t")"
+            if [ -z "$best" ] || [[ "$k" > "$best" ]]; then
+              best="$k"; NEWEST_PRE="$t"
+            fi
+          done <<< "$PRE_CANDIDATES"
+          echo "Newest upstream prerelease: ${NEWEST_PRE:-none}"
+
+          # ---------- shared text ----------
+          CHECKLIST='- [ ] 1. 上流 CHANGELOG の該当版セクションを精読し、削除・非推奨 API、依存変更、ファイル形式の振る舞い変更をこの Issue にメモする
+          - [ ] 2. ピンを更新する（scripts/build-module.sh / scripts/build-imaging-module.sh / .github/workflows/ci.yml の env の3か所、および CI の usd-core ピン）
+          - [ ] 3. パッチを移植し、patches/openusd-<新版>-wasm.patch と -wasm-imaging.patch を新規作成する（上流で直った hunk は捨てる）
+          - [ ] 4. ネイティブ pxr 環境を用意する（生成器の前提。新版 pxr と、差分テスト用 usd-core==<新版> の venv）
+          - [ ] 5. バインディングを再生成し（scripts/generate-bindings.sh）、oracle ゲート通過と出力 diff・カバレッジ差分を確認する
+          - [ ] 6. PublicAPI ベースライン差分を処理する（追加は Unshipped へ。削除・変更は破壊的変更ポリシーに従い、判断をこの Issue に記録する）
+          - [ ] 7. 両モジュールを再ビルドし、verify・サンプル・Imaging テストを通す
+          - [ ] 8. 差分テスト Suite を新版 pxr で全件回し、差分を「上流の仕様変更」と「こちらの後退」に切り分ける
+          - [ ] 9. 代表ベンチマークを再計測し、大きく動いたら README / docs/benchmarks.md を更新する
+          - [ ] 10. 刻印集合（docs/RELEASING.md）を更新し、scripts/check-version-stamps.sh の全一致を確認する（NOTICE / licenses も依存が動いていれば更新）
+          - [ ] 11. CHANGELOG に記録し、Step 6 の削除有無を見て版数を決め、タグを打つ（リリース workflow が Release を作る）'
+          FOOTER="---
+          Detected by the OpenUSD watch workflow: ${GITHUB_SERVER_URL:-https://github.com}/${GITHUB_REPOSITORY:-apras/UsdWasmSharp}/actions/runs/${GITHUB_RUN_ID:-0}"
+
+          # ---------- issue helpers ----------
+          gh label create "$LABEL" --color 0366d6 \
+            --description "OpenUSD upstream upgrade tracking" 2>/dev/null || true
+          OPEN_ISSUES="$(gh issue list --label "$LABEL" --state open \
+            --limit 100 --json number,title)"
+          find_issue() { # $1 = exact title -> issue number or empty
+            printf '%s' "$OPEN_ISSUES" \
+              | jq -r --arg t "$1" '.[] | select(.title == $t) | .number' \
+              | head -n 1
+          }
+
+          # ---------- formal release ----------
+          if ver_gt "$LATEST" "$PINNED"; then
+            NOTES="$(gh api "repos/$UPSTREAM/releases/tags/$LATEST" --jq '.body // ""')"
+            SECURITY=no
+            if printf '%s' "$NOTES" | grep -qiE 'CVE-[0-9]{4}|security|vulnerab'; then
+              SECURITY=yes
+            fi
+            echo "Newer formal release: $LATEST (security keywords in notes: $SECURITY)"
+
+            TITLE="OpenUSD $LATEST available"
+            if [ -n "$(find_issue "$TITLE")" ]; then
+              echo "Tracking issue already exists: $TITLE — nothing to do."
+              exit 0
+            fi
+
+            BODY_FILE="$(mktemp)"
+            {
+              printf 'OpenUSD **%s** が上流でリリースされました。このリポジトリのピンは **%s** です。\n\n' "$LATEST" "$PINNED"
+              printf -- '- Release: https://github.com/%s/releases/tag/%s\n' "$UPSTREAM" "$LATEST"
+              printf -- '- CHANGELOG: https://github.com/%s/blob/%s/CHANGELOG.md\n' "$UPSTREAM" "$LATEST"
+              if [ "$SECURITY" = yes ]; then
+                printf -- '- セキュリティ修正: リリースノートにセキュリティ関連キーワード（CVE 等）あり。内容を確認し、該当する場合は短縮フローで対応する\n'
+              else
+                printf -- '- セキュリティ修正: リリースノートへのキーワード機械スキャンでは検出なし（要目視確認）\n'
+              fi
+              printf '\n作業は専用ブランチ upgrade/openusd-%s で行います。チェックリスト:\n\n%s\n\n%s\n' "${LATEST#v}" "$CHECKLIST" "$FOOTER"
+            } > "$BODY_FILE"
+
+            # An "upcoming" issue for the same version gets upgraded
+            # in place (retitle + checklist comment) instead of a
+            # second issue being opened.
+            UPCOMING_TITLE="OpenUSD $(base_ver "$LATEST") upcoming (prerelease detected)"
+            up="$(find_issue "$UPCOMING_TITLE")"
+            if [ -n "$up" ]; then
+              echo "Upgrading upcoming issue #$up to the formal-release form."
+              gh issue edit "$up" --title "$TITLE"
+              COMMENT_FILE="$(mktemp)"
+              {
+                printf '正式版 **%s** がリリースされました: https://github.com/%s/releases/tag/%s\n\nチェックリスト:\n\n%s\n\n%s\n' \
+                  "$LATEST" "$UPSTREAM" "$LATEST" "$CHECKLIST" "$FOOTER"
+              } > "$COMMENT_FILE"
+              gh issue comment "$up" --body-file "$COMMENT_FILE"
+              if [ "$SECURITY" = yes ]; then
+                gh label create security --color b60205 \
+                  --description "Security-related" 2>/dev/null || true
+                gh issue edit "$up" --add-label security
+              fi
+            else
+              LABELS=(--label "$LABEL")
+              if [ "$SECURITY" = yes ]; then
+                gh label create security --color b60205 \
+                  --description "Security-related" 2>/dev/null || true
+                LABELS+=(--label security)
+              fi
+              gh issue create --title "$TITLE" "${LABELS[@]}" --body-file "$BODY_FILE"
+            fi
+            exit 0
+          fi
+
+          # ---------- prerelease only ----------
+          if [ -n "$NEWEST_PRE" ] && ver_gt "$NEWEST_PRE" "$PINNED"; then
+            F="$(base_ver "$NEWEST_PRE")"
+            TITLE="OpenUSD $F upcoming (prerelease detected)"
+            MARKER="<!-- openusd-watch: $NEWEST_PRE -->"
+            n="$(find_issue "$TITLE")"
+            if [ -z "$n" ]; then n="$(find_issue "OpenUSD $F available")"; fi
+            if [ -n "$n" ]; then
+              if gh issue view "$n" --json body,comments \
+                   --jq '.body, (.comments[].body)' \
+                   | grep -qF "$MARKER"; then
+                echo "Heads-up for $NEWEST_PRE already posted on issue #$n — nothing to do."
+              else
+                gh issue comment "$n" --body "$MARKER
+          プリリリース更新: 上流で **$NEWEST_PRE** が公開されました: https://github.com/$UPSTREAM/releases/tag/$NEWEST_PRE
+          作業開始は正式版からです（この Issue が追跡用です）。"
+                echo "Posted prerelease heads-up on issue #$n."
+              fi
+            else
+              BODY_FILE="$(mktemp)"
+              {
+                printf '%s\n' "$MARKER"
+                printf '上流で OpenUSD **%s**（%s 系のプリリリース）が公開されました。現在のピンは **%s** です。\n\n' "$NEWEST_PRE" "$F" "$PINNED"
+                printf -- '- Prerelease: https://github.com/%s/releases/tag/%s\n' "$UPSTREAM" "$NEWEST_PRE"
+                printf '\nこれは予告です。作業は正式版のリリースから開始し、その時点でこの Issue にチェックリストを追加します。\n\n%s\n' "$FOOTER"
+              } > "$BODY_FILE"
+              gh issue create --title "$TITLE" --label "$LABEL" --body-file "$BODY_FILE"
+            fi
+            exit 0
+          fi
+
+          echo "Upstream is not ahead of the pin ($PINNED). Nothing to do."
