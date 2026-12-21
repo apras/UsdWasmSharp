@@ -18,7 +18,8 @@
 #   USD_WASM_SHARP_MODULE_URL full URL of usd_imaging.wasm.br
 #                             (overrides repo/version)
 #   OUT                       install path (default native/usd_imaging.wasm)
-# Requires: curl, and brotli CLI or python3 with the brotli module.
+# Requires: curl, and the brotli CLI or python3 with the brotli module
+# (if neither is found, the script prints install options).
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -49,7 +50,20 @@ data = open(sys.argv[1], 'rb').read()
 open(sys.argv[2], 'wb').write(brotli.decompress(data))
 PY
 else
-  echo "error: need brotli CLI or python3 brotli module (pip install brotli)" >&2
+  cat >&2 <<'HINT'
+error: no brotli decompression tool found.
+Install one of the following, then re-run this script:
+  1. brotli CLI (recommended):
+       Debian/Ubuntu:    sudo apt install brotli
+       macOS (Homebrew): brew install brotli
+  2. Python brotli module in a virtual environment:
+       python3 -m venv .venv && source .venv/bin/activate && pip install brotli
+  3. Python brotli module in your user site-packages:
+       pip install --user --break-system-packages brotli
+     (plain "pip install brotli" is refused on PEP 668 externally-managed
+      systems such as recent Ubuntu/Debian; option 3 opts out of that guard
+      for your user account only)
+HINT
   exit 1
 fi
 

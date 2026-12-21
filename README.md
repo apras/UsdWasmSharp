@@ -73,7 +73,9 @@ pxr との差分テスト・実 OSS アセットを含むテストスイート�
   [`native/usd_fullapi.wasm.sha256`](native/usd_fullapi.wasm.sha256)
   に記録しています。取得は `bash scripts/fetch-module.sh`
   （Windows は `scripts/fetch-module.ps1`）で、ダウンロード後に
-  sha256 を検証してから配置します。ライブラリが勝手に
+  sha256 を検証してから配置します。展開には `brotli` コマンドか
+  Python の `brotli` モジュールが必要で、無い環境ではスクリプトが
+  導入方法を表示します。ライブラリが勝手に
   ダウンロードすることはありません。NuGet 配布は反応を見てから
   検討します。
 - `Usd.Initialize()` はモジュールを自動探索します。明示指定は
