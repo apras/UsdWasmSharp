@@ -15,7 +15,7 @@ README から移した各機能の詳細です。概要は [README](../README.md
   `DataDirectory` は WASI プリオープン（ゲスト `/data`）として
   `UsdStage.OpenWasi(relativePath)` から使えます。
 - **キャッシュ方針**: 初回実行時にモジュールをコンパイル
-  （冷間 約8.7秒）し、シリアライズ済みキャッシュをユーザーキャッシュ
+  （初回コンパイル〔キャッシュなし〕約8.7秒）し、シリアライズ済みキャッシュをユーザーキャッシュ
   ディレクトリに保存します。2回目以降の初期化は約90ms です
   （dataDir のミラー分を含む。ミラー代償は dataDir 総量に比例）。
   キャッシュはモジュール内容ハッシュ + Wasmtime 版 +
@@ -141,7 +141,7 @@ using var size = prim.GetAttribute("size");               // fallback 値も解�
 ## Imaging（オプション）: レンダリング向けデータ抽出
 
 コアとは別に、**任意の imaging モジュール**
-（`native/usd_imaging.wasm`、14,177,192 bytes (約14.2MB、Brotli 圧縮で 2,335,624 bytes)）と
+（`native/usd_imaging.wasm`、約14.2MB（14,177,192 bytes）、Brotli 圧縮で約2.34MB（2,335,624 bytes））と
 `UsdWasmSharp.Imaging` パッケージがあります。コアのモジュールと
 利用者は影響を受けません。
 
@@ -218,7 +218,7 @@ Unsupported geometry/subsets are reported, never silently dropped.
 生成 API の意味論は不変）:
 
 ```csharp
-// サブツリー全体を1回の境界呼び出しで読む（ハンドル生成なし）
+// サブツリー全体を1回の呼び出しでまとめて読む（ハンドル生成なし）
 UsdBatchResult batch = stage.ReadBatch(new UsdBatchReadOptions
 {
     RootPath = "/World",          // 既定 "/"
@@ -269,7 +269,7 @@ UsdWriteBatchResult written = stage.WriteBatch(write);
 **次の API 呼び出しで失効**します（generation チェックは
 取得時にのみ働きます）。失効後に保持した span を読むのは
 未定義動作で、解放・再利用されたバッファの無関係な
-データが見えることもあります。呼び出しを跨いで保持したい場合は
+データが見えることもあります。呼び出しが終わった後も保持したい場合は
 `TryGetArrayPooled<T>`（ArrayPool、返却必須）か通常の `Get`
 を使ってください。
 
@@ -282,7 +282,7 @@ UsdWriteBatchResult written = stage.WriteBatch(write);
 authoring は未対応で、生成 API を使ってください。使い分けは
 **構築・一括 authoring は `WriteBatch`、保持ハンドルの繰り返し
 更新は高速スカラー `SetDouble` 等**です（authoring は USD 本体が
-支配的で、境界跨ぎを1回にしても改善は約8%でした）。
+支配的で、呼び出しを1回にまとめても改善は約8%でした）。
 
 **メモリ使用量と仮想メモリ予約の上限**: Linux x64・
 キャッシュヒット時の実測で、初期化直後（after_init）RSS は
@@ -301,7 +301,7 @@ free 保持分を OS へ返します（Linux 以外では no-op。
 
 SdfPath ノードプールは 256MiB + 320MiB の仮想メモリを
 予約します。native では仮想のみですが、Emscripten 上では
-そのまま実確保化して RSS が約710MB に膨らんでいました。
+そのまま実確保化して RSS が約710MiB に膨らんでいました。
 現在は予約ごとに上限付き backing（既定 **32MiB/予約**、
 prim 約209万 / prop 約168万ノード分）に差し替えています。
 `UsdRuntime.SetVirtualMemoryReserveCap(bytes)` で変更できますが
@@ -351,8 +351,8 @@ var results = files.AsParallel().Select(f => pool.Run(() =>
   作業単位ごとに開いてください。
 - プール作成は安価です（モジュール共有、インスタンス化のみで
   1つ約6ms）。メモリはインスタンス数に比例します: 大きなステージを
-  開いてバッチ読みした状態で1インスタンスあたり RSS 約15〜20MB
-  増（デフォルトランタイム込みの全体で、8インスタンス時 約266MB）。
+  開いてバッチ読みした状態で1インスタンスあたり RSS 約15〜20MiB
+  増（デフォルトランタイム込みの全体で、8インスタンス時 約266MiB）。
   コア数を超えるプールはメモリだけ増えます。
 - `dataDir` をプールに渡すこともできますが、ミラーと
   `SyncDataDir` はインスタンスごとに独立するため、同じパスへの
@@ -375,7 +375,7 @@ open+バッチ読み24件は **1.78 / 2.77 / 3.35倍**、authoring
 **English:** The WASM module is single-threaded, so one runtime
 serializes all calls. `UsdRuntimePool` runs N independent WASM
 instances sharing the one compiled module (about 6 ms to create
-each, roughly 15-20 MB RSS each with a large stage open) for
+each, roughly 15-20 MiB RSS each with a large stage open) for
 parallel throughput across independent files/stages. Handles belong
 to the instance that created them; cross-instance use throws.
 Measured speedups at 2/4/8 instances: 1.8/2.8/3.4x (big scene
@@ -452,8 +452,8 @@ opens are unchanged. Re-measure with the opt-in
 | スレッド | TBB 並列合成・並列処理可 | 1ランタイムは単一スレッド（直列化）。独立作業は UsdRuntimePool でマルチインスタンス並列可 |
 | 配布 | プラットフォーム別ネイティブライブラリ＋プラグインツリー（実測 lib 約79MB / .so 65個） | 単一 .wasm 15.9MB（Brotli 約2.17MB）＋ Wasmtime NuGet |
 | サンドボックス | プロセス内実行、フルファイルアクセス | WASM 内実行、アクセスは WASI プリオープンとバッファのみ |
-| 起動 | 即時 | 冷間約8.7秒 → キャッシュ後約90ms |
-| メモリ | ベンチ peak RSS 約62MB | after_init RSS 約112MiB、open_big 約118MiB、チェス bulk 後 約160MiB（予約上限既定32MiB/予約） |
+| 起動 | 即時 | キャッシュなしの初回約8.7秒 → 2回目以降（キャッシュあり）約90ms |
+| メモリ | ベンチ peak RSS 約62MiB | after_init RSS 約112MiB、open_big 約118MiB、チェス bulk 後 約160MiB（予約上限既定32MiB/予約） |
 | 言語 | C++ / Python (pxr) | 型付き C#（補完可）、Python 不要 |
 | 外部参照 | フルリゾルバ | dataDir 内ミラー経由。dataDir 外の参照は解決不可（flatten か dataDir 内配置が前提） |
 

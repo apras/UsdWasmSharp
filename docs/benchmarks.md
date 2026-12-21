@@ -7,7 +7,7 @@
 Same-machine comparison against a pythonnet-based typed facade over the
 same OpenUSD 26.11, measured 2026-12-19 on the development machine,
 .NET 8.0.124. Seven interleaved rounds (AB/BA alternating, fresh process
-per round, warmup + forced GC), medians below. Checksums matched across
+per round, a preparatory run + forced GC), medians below. Checksums matched across
 both implementations (and raw pxr reference) for every workload.
 
 | Workload | Facade (pythonnet) | UsdWasmSharp | Ratio | pxr direct (ref) |
@@ -20,7 +20,7 @@ both implementations (and raw pxr reference) for every workload.
 | bulk [ms/iter] | 229.0 | **49.1** | 4.67× faster | 60.4 |
 | array_points [ms/iter] | 39.3 | **1.64** | 23.9× faster | 22.4 |
 
-Cold startup (no serialized-module cache): about 19–22 s (module
+First startup with no serialized-module cache: about 19–22 s (module
 compile + cache write). With cache: about 217 ms.
 
 Notes:
@@ -59,8 +59,8 @@ batch/fast/write/pending/reserve-cap exports, 12,900 total).
 | chess set open [ms] | 0.84 | 1.98 | 2.4× |
 | chess bulk [ms] | 3.98 | 15.7 old API+POD (batch 18.8) | 3.9× |
 | author_define 2000 Cube [ms] | 180–232 | 243.2 (WriteBatch) | ~1.1–1.4× |
-| open_big RSS | ~62 MB | ~118 MiB | ~2.0× |
-| chess bulk RSS | ~62 MB | ~160 MiB | ~2.7× |
+| open_big RSS | ~62 MiB | ~118 MiB | ~2.0× |
+| chess bulk RSS | ~62 MiB | ~160 MiB | ~2.7× |
 
 Guidance: scalar-heavy bulk reads favor `ReadBatch` /
 `ReadBatchStruct`; array-heavy scenes favor the generated API
@@ -68,14 +68,14 @@ with POD memcpy or `TryGetArraySpan<T>` (chess bulk batch
 18.8 ms vs old-API 15.7 ms). Bulk authoring favors `WriteBatch`
 (~8% over per-call; OpenUSD authoring itself dominates), while
 repeated updates through held handles favor the fast scalar
-setters. Cold compile ~16.5 s; cached startup ~90 ms (includes
+setters. First-time compile with no cache ~16.5 s; cached startup ~90 ms (includes
 dataDir mirror). Memory (Linux x64, cache hit): after-init RSS
 ~112 MiB, open_big ~118 MiB, chess bulk (big_test still open)
 ~160 MiB. RSS includes ~37 MiB of shared clean pages, so PSS is
 lower. SdfPath node-pool virtual reservations (256 MiB + 320 MiB)
 are capped at 32 MiB backing each by default
 (`UsdRuntime.SetVirtualMemoryReserveCap`); without the cap RSS
-was ~710 MB. Lowering the cap does not reduce RSS and exceeding
+was ~710 MiB. Lowering the cap does not reduce RSS and exceeding
 it corrupts the guest heap and traps, leaving the instance
 unusable. Single machine / single dataset; do not generalize
 beyond it.

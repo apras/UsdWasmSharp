@@ -99,7 +99,7 @@ review.
    (OpenUSD lib -O3 + shim -Oz; see BUILDING.md. A rebuild is not
    guaranteed byte-identical to the previous release module — that
    is expected; record the new hash.)
-2. **Verify**: `bash scripts/verify.sh` (cold + cached),
+2. **Verify**: `bash scripts/verify.sh` (first run with no cache + later cached runs),
    `bash samples/run_samples.sh`, and the test suite
    (`bash tests/Suite/run_tests.sh`, needs a Python with pxr;
    `SKIP_ASSETS=1` skips the OSS-asset downloads). All checks
@@ -125,7 +125,7 @@ review.
    - optionally `NOTICE` + `licenses/` for convenience (they are
      also in the repo at the tag).
 6. **Release notes** must include: version correspondence table,
-   module size + sha256, cold-compile/cache behaviour, known
+   module size + sha256, first-time compile (no cache) and cache behaviour, known
    limitations summary, link to README's Development section
    (LLM-development disclosure), and third-party license pointers
    (NOTICE). Do not claim cross-platform verification beyond what

@@ -68,7 +68,7 @@ pxr との差分テスト・実 OSS アセットを含むテストスイート�
 ## 導入とモジュール取得
 
 - ソースは本リポジトリ、モジュール本体（`usd_fullapi.wasm`、
-  15,909,019 bytes、Brotli 圧縮で約2.17MB）は GitHub Releases で
+  約15.9MB（15,909,019 bytes）、Brotli 圧縮で約2.17MB）は GitHub Releases で
   配布します。モジュール本体は git 履歴に入れず、ハッシュを
   [`native/usd_fullapi.wasm.sha256`](native/usd_fullapi.wasm.sha256)
   に記録しています。取得は `bash scripts/fetch-module.sh`
@@ -82,7 +82,7 @@ pxr との差分テスト・実 OSS アセットを含むテストスイート�
   `DataDirectory` は WASI プリオープン（ゲスト `/data`）として
   `UsdStage.OpenWasi(relativePath)` から使えます。
 - **キャッシュ**: 初回実行時にモジュールをコンパイル
-  （冷間 約8.7秒）してシリアライズ済みキャッシュをユーザー
+  （初回コンパイル〔キャッシュなし〕約8.7秒）してシリアライズ済みキャッシュをユーザー
   キャッシュに保存し、2回目以降の初期化は約90ms です。
   キャッシュはモジュール内容ハッシュ + Wasmtime 版 +
   アーキテクチャでキー付けされ、壊れている・互換性がない場合は
@@ -113,7 +113,7 @@ proxy / view / iterator / callback 系などです。内訳は
 ### 高速 API（バッチ読み / スカラ高速経路）
 
 生成 API に加えて手書きの高速経路があります。サブツリー全体を
-1回の境界呼び出しで読む `ReadBatch` / `ReadBatchStruct`、
+1回の呼び出しでまとめて読む `ReadBatch` / `ReadBatchStruct`、
 完全一致型のみ変換なしで読み書きする `TryGetDouble` /
 `SetDouble` 等のスカラ経路、配列のゼロコピー span
 `TryGetArraySpan<T>`、一括 authoring 用の `WriteBatch`
@@ -130,7 +130,7 @@ WASM モジュール自体は単一スレッドで、1ランタイムへの呼�
 リースしたインスタンス上で通常の API がそのまま動きます。
 実測（固定総作業量、チェックサム全一致）では、大きなシーンの
 open + バッチ読み24件が 2 / 4 / 8 インスタンスで
-1.82 / 2.82 / 3.41 倍、authoring 16件が 4.93 倍（8台）でした。
+1.82 / 2.82 / 3.41 倍、authoring 16件が 4.93 倍（8インスタンス）でした。
 単一ステージ内の処理は速くなりません。ハンドルは作成した
 インスタンス専用です。
 
@@ -173,7 +173,7 @@ belong to the instance that created them.
 ### Imaging（オプション）: レンダリング向けデータ抽出
 
 コアとは別に、任意の imaging モジュール
-（`native/usd_imaging.wasm`、14,177,192 bytes、Brotli 圧縮で 2,335,624 bytes）と
+（`native/usd_imaging.wasm`、約14.2MB（14,177,192 bytes）、Brotli 圧縮で約2.34MB（2,335,624 bytes））と
 `UsdWasmSharp.Imaging` パッケージがあります。UsdImaging + Hydra を
 WASM 内で動かし、キャプチャデリゲートでメッシュ・primvar・
 インスタンシング基礎・UsdPreviewSurface マテリアル・カメラ・
@@ -202,18 +202,18 @@ silently dropped.
 
 | ワークロード | ネイティブ C++ | UsdWasmSharp |
 |---|---:|---:|
-| 起動（初期化、キャッシュ有） | 即時 | 約90ms（冷間 約8.7秒） |
+| 起動（初期化、キャッシュ有） | 即時 | 約90ms（初回コンパイル〔キャッシュなし〕約8.7秒） |
 | open（大シーン） | 10.5ms | 13.9ms（1.3×） |
 | bulk 走査+全属性（バッチ） | 12.3ms | 25.0ms（2.0×） |
 | traverse のみ（バッチ） | 0.137ms | 0.72ms（5.3×） |
 | 属性 Get（高速経路） | 228ns | 570ns（2.5×） |
 | authoring（2,000 Cube、バッチ書き） | 180–232ms | 243.2ms（約1.1–1.4×） |
-| open_big 後 RSS | 約62MB | 約118MiB |
+| open_big 後 RSS | 約62MiB | 約118MiB |
 
-読み方: ネイティブが勝つのは境界を頻繁に跨ぐ細粒度アクセス
+読み方: ネイティブが勝つのは、C#側とWasmモジュール側の間を頻繁に行き来する細粒度アクセス
 （traverse、prim 取得、大配列の往復）で、接近するのは OpenUSD
 本体の処理が支配的な操作（open、authoring）です。メモリは
-after_init RSS 約112MiB（ネイティブ約62MB）で、残差は主に
+after_init RSS 約112MiB（ネイティブ約62MiB）で、残差は主に
 Wasmtime コンパイル済みコード等のホスト側です。代償（起動
 コスト・細粒度アクセスの遅さ・下記の制約）と引き換えに得るのは、
 単一ファイル配布、サンドボックス安全性、型付き C# API です。
@@ -306,7 +306,7 @@ WASI プリオープンで明示したディレクトリと、ホストから渡
 > Wasmtime 51.0.2 は Godot サンプルの Android 経路でも必要な版です
 > （条件の詳細は `samples-godot/README.md` を参照）。
 
-基準モジュール:  15,909,019 bytes
+基準モジュール:  約15.9MB（15,909,019 bytes）
 （OpenUSD 本体 -O3 + shim -Oz リンク）、
 SHA-256 は [`native/usd_fullapi.wasm.sha256`](native/usd_fullapi.wasm.sha256)
 を参照。

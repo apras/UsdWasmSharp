@@ -109,7 +109,7 @@ inherent special part.
    project-specific: SdfPath node pools reserve hundreds of MiB of
    virtual memory that Emscripten's allocator materializes, and no
    standard Emscripten/WASMFS setting caps it. Without the wrap the
-   module's RSS returns to ~710 MB (measured). Host-side control:
+   module's RSS returns to ~710 MiB (measured). Host-side control:
    `UsdRuntime.SetVirtualMemoryReserveCap` / `usd_mem_set_reserve_cap`.
 
 10. **Direct raw WASI calls in the shim** (`RAW_WASI` declarations in
