@@ -4,9 +4,14 @@
 # Distribution design (decided 2026-12-19): sources live in the GitHub
 # repo; the module binary is NOT in git history. Each release attaches
 # a brotli-compressed module (usd_fullapi.wasm.br, ~2.43 MB) plus its
-# sha256. This script downloads, decompresses, and verifies the
-# sha256 against native/usd_fullapi.wasm.sha256 in this repo before
-# installing it to native/usd_fullapi.wasm. The library itself never
+# sha256 (usd_fullapi.wasm.sha256). This script downloads both,
+# decompresses, and verifies the module against the sha256 published
+# with the SAME release before installing it to
+# native/usd_fullapi.wasm. It deliberately does NOT verify against
+# the committed native/usd_fullapi.wasm.sha256: release assets are
+# rebuilt in CI from the tagged tree and a rebuild is not guaranteed
+# byte-identical to a local build, so the committed file (the
+# local-build reference) would not match. The library itself never
 # downloads anything implicitly -- fetching is an explicit step.
 #
 # Usage:
@@ -17,6 +22,10 @@
 #                             (default: apras/UsdWasmSharp)
 #   USD_WASM_SHARP_MODULE_URL full URL of usd_fullapi.wasm.br
 #                             (overrides repo/version)
+#   USD_WASM_SHARP_SHA256_URL full URL of usd_fullapi.wasm.sha256
+#                             (default: derived from the module URL
+#                              by replacing the trailing .br, or the
+#                              same release when no override is set)
 #   OUT                       install path (default native/usd_fullapi.wasm)
 # Requires: curl, and the brotli CLI or python3 with the brotli module
 # (if neither is found, the script prints install options).
@@ -25,7 +34,6 @@ set -euo pipefail
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 VERSION="${1:-v0.2.0}"
 OUT="${OUT:-$REPO_ROOT/native/usd_fullapi.wasm}"
-EXPECTED_FILE="$REPO_ROOT/native/usd_fullapi.wasm.sha256"
 
 REPO="${USD_WASM_SHARP_REPO:-apras/UsdWasmSharp}"
 if [ -n "${USD_WASM_SHARP_MODULE_URL:-}" ]; then
@@ -33,12 +41,24 @@ if [ -n "${USD_WASM_SHARP_MODULE_URL:-}" ]; then
 else
   URL="https://github.com/${REPO}/releases/download/${VERSION}/usd_fullapi.wasm.br"
 fi
+if [ -n "${USD_WASM_SHARP_SHA256_URL:-}" ]; then
+  SHA_URL="$USD_WASM_SHARP_SHA256_URL"
+elif [ -n "${USD_WASM_SHARP_MODULE_URL:-}" ]; then
+  case "$URL" in
+    *.br) SHA_URL="${URL%.br}.sha256" ;;
+    *)    SHA_URL="${URL}.sha256" ;;
+  esac
+else
+  SHA_URL="https://github.com/${REPO}/releases/download/${VERSION}/usd_fullapi.wasm.sha256"
+fi
 
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
 echo "downloading $URL"
 curl -fL --progress-bar -o "$TMP/usd_fullapi.wasm.br" "$URL"
+echo "downloading $SHA_URL"
+curl -fL --progress-bar -o "$TMP/usd_fullapi.wasm.sha256" "$SHA_URL"
 
 echo "decompressing (brotli)"
 if command -v brotli >/dev/null 2>&1; then
@@ -67,8 +87,8 @@ HINT
   exit 1
 fi
 
-echo "verifying sha256 against $EXPECTED_FILE"
-EXPECTED="$(awk '{print $1}' "$EXPECTED_FILE")"
+echo "verifying sha256 against the release's usd_fullapi.wasm.sha256 ($SHA_URL)"
+EXPECTED="$(awk '{print $1}' "$TMP/usd_fullapi.wasm.sha256")"
 if command -v sha256sum >/dev/null 2>&1; then
   ACTUAL="$(sha256sum "$TMP/usd_fullapi.wasm" | awk '{print $1}')"
 else
