@@ -1,1 +1,3 @@
 #nullable enable
+UsdWasmSharp.UsdOptions.MaterialXLibraryPaths.get -> System.Collections.Generic.IReadOnlyList<string!>?
+UsdWasmSharp.UsdOptions.MaterialXLibraryPaths.set -> void

@@ -72,6 +72,30 @@ public sealed class UsdOptions
     /// registration, exactly the previous behavior.</summary>
     public IReadOnlyList<string>? PluginPaths { get; set; }
 
+    /// <summary>MaterialX library directories to make visible to
+    /// the core module's usdMtlx support, beyond the standard
+    /// library embedded in the module: directories containing .mtlx
+    /// library files (custom nodedefs) directly in them. Each entry
+    /// names one library directory and is resolved against
+    /// <see cref="DataDirectory"/> (which is therefore required),
+    /// in exactly the forms <see cref="PluginPaths"/> accepts: a
+    /// relative path is taken relative to the data directory, an
+    /// absolute host path must lie under it, and an entry starting
+    /// with "/data/" is used as the guest path directly.
+    /// Host-resolved entries are validated at Initialize: the
+    /// directory must exist and contain at least one .mtlx file.
+    /// The resolved guest paths are exposed to usdMtlx through the
+    /// PXR_MTLX_PLUGIN_SEARCH_PATHS environment variable (these
+    /// paths first, then any PXR_MTLX_PLUGIN_SEARCH_PATHS supplied
+    /// through <see cref="EnvironmentVariables"/>), which usdMtlx
+    /// reads once when it builds its global library document, so
+    /// the libraries are available from the first .mtlx open.
+    /// Libraries bundled with a single asset need no option at
+    /// all: a .mtlx document can pull them in with xi:include.
+    /// Null/empty = only the embedded standard library, exactly
+    /// the previous behavior.</summary>
+    public IReadOnlyList<string>? MaterialXLibraryPaths { get; set; }
+
     /// <summary>Extra environment variables set in the guest (WASI
     /// environment) for every runtime instance created from these
     /// options. This is the general passthrough behind
@@ -415,7 +439,8 @@ public static class UsdRuntime
             var guestEnvironment = ComposeGuestEnvironment(
                 dataDir, options.PluginPaths,
                 options.EnvironmentVariables,
-                options.InitialMirrorFiles, nameof(UsdOptions));
+                options.InitialMirrorFiles, nameof(UsdOptions),
+                options.MaterialXLibraryPaths);
 
             string moduleHash;
             using (var fs = File.OpenRead(wasmPath))
@@ -495,7 +520,9 @@ public static class UsdRuntime
     /// plugin search paths: PluginPaths entries are resolved to
     /// guest paths and joined into PXR_PLUGINPATH_NAME (plugin paths
     /// first, then any PXR_PLUGINPATH_NAME from the user's own
-    /// variables), and InitialMirrorFiles entries are validated and
+    /// variables), MaterialXLibraryPaths entries are resolved the
+    /// same way and joined into PXR_MTLX_PLUGIN_SEARCH_PATHS (same
+    /// merge order), and InitialMirrorFiles entries are validated and
     /// joined into USD_WASM_SHARP_MIRROR_INIT (the shim's init-mirror
     /// manifest). Returns null when there is nothing to set, so
     /// instances created without these options get exactly the
@@ -507,7 +534,8 @@ public static class UsdRuntime
             string? dataDir, IReadOnlyList<string>? pluginPaths,
             IReadOnlyDictionary<string, string>? environment,
             IReadOnlyList<string>? initialMirrorFiles,
-            string optionsName)
+            string optionsName,
+            IReadOnlyList<string>? materialXLibraryPaths)
     {
         Dictionary<string, string>? env = null;
         if (environment != null)
@@ -533,6 +561,29 @@ public static class UsdRuntime
                 joined += ":" + userValue;
             (env ??= new Dictionary<string, string>())
                 ["PXR_PLUGINPATH_NAME"] = joined;
+        }
+
+        if (materialXLibraryPaths is { Count: > 0 })
+        {
+            if (dataDir == null)
+                throw new InvalidOperationException(
+                    $"{optionsName}.MaterialXLibraryPaths requires " +
+                    "a DataDirectory: library directories are " +
+                    "registered from the mirrored guest \"/data\" " +
+                    "tree.");
+            var guestPaths =
+                new List<string>(materialXLibraryPaths.Count);
+            foreach (string entry in materialXLibraryPaths)
+                guestPaths.Add(MaterialXEntryToGuestPath(
+                    dataDir, entry, optionsName));
+            string joined = string.Join(":", guestPaths);
+            if (env != null
+                && env.TryGetValue("PXR_MTLX_PLUGIN_SEARCH_PATHS",
+                                   out string? userValue)
+                && !string.IsNullOrEmpty(userValue))
+                joined += ":" + userValue;
+            (env ??= new Dictionary<string, string>())
+                ["PXR_MTLX_PLUGIN_SEARCH_PATHS"] = joined;
         }
 
         if (initialMirrorFiles != null)
@@ -588,10 +639,39 @@ public static class UsdRuntime
     /// scanned).</summary>
     private static string PluginEntryToGuestPath(
         string dataDir, string entry, string optionsName)
+        => DataEntryToGuestPath(dataDir, entry, optionsName,
+            nameof(UsdOptions.PluginPaths), "plugin directories",
+            ValidatePluginDirectory);
+
+    /// <summary>Resolve one MaterialXLibraryPaths entry to its
+    /// guest path. Same accepted forms as
+    /// <see cref="PluginEntryToGuestPath"/>; the directory must
+    /// exist and contain at least one .mtlx file directly in it
+    /// (usdMtlx discovers library files in the listed directories
+    /// themselves, not in subdirectories).</summary>
+    private static string MaterialXEntryToGuestPath(
+        string dataDir, string entry, string optionsName)
+        => DataEntryToGuestPath(dataDir, entry, optionsName,
+            nameof(UsdOptions.MaterialXLibraryPaths),
+            "MaterialX library directories",
+            ValidateMaterialXLibraryDirectory);
+
+    /// <summary>Shared resolution for the data-directory-bound
+    /// option lists (PluginPaths, MaterialXLibraryPaths): "/data/..."
+    /// is used as the guest path directly; a relative path is taken
+    /// relative to the data directory; an absolute host path must
+    /// lie under the data directory. Every form is validated
+    /// against the host data directory by
+    /// <paramref name="validate"/>.</summary>
+    private static string DataEntryToGuestPath(
+        string dataDir, string entry, string optionsName,
+        string propertyName, string nounPlural,
+        Action<string, string, string> validate)
     {
         if (string.IsNullOrWhiteSpace(entry))
             throw new ArgumentException(
-                $"{optionsName}.PluginPaths contains an empty entry");
+                $"{optionsName}.{propertyName} contains an empty " +
+                "entry");
         string dataFull = Path.GetFullPath(dataDir);
         if (entry.StartsWith("/data/", StringComparison.Ordinal)
             || entry == "/data")
@@ -601,7 +681,7 @@ public static class UsdRuntime
             string hostPath = rel.Length == 0
                 ? dataFull
                 : Path.GetFullPath(Path.Combine(dataFull, rel));
-            ValidatePluginDirectory(hostPath, entry, optionsName);
+            validate(hostPath, entry, optionsName);
             return "/data" + (rel.Length == 0
                 ? "" : "/" + rel.Replace('\\', '/'));
         }
@@ -613,14 +693,33 @@ public static class UsdRuntime
         if (hostFull != dataFull
             && !hostFull.StartsWith(prefix, StringComparison.Ordinal))
             throw new ArgumentException(
-                $"{optionsName}.PluginPaths entry '{entry}' resolves " +
-                $"outside the DataDirectory ('{dataDir}'); plugin " +
-                "directories must live under the data directory so " +
-                "they are mirrored into the guest \"/data\" tree.");
-        ValidatePluginDirectory(hostFull, entry, optionsName);
+                $"{optionsName}.{propertyName} entry '{entry}' " +
+                $"resolves outside the DataDirectory ('{dataDir}'); " +
+                $"{nounPlural} must live under the data directory " +
+                "so they are mirrored into the guest \"/data\" " +
+                "tree.");
+        validate(hostFull, entry, optionsName);
         string relGuest = Path.GetRelativePath(dataFull, hostFull)
             .Replace('\\', '/');
         return relGuest == "." ? "/data" : "/data/" + relGuest;
+    }
+
+    private static void ValidateMaterialXLibraryDirectory(
+        string hostPath, string entry, string optionsName)
+    {
+        if (!Directory.Exists(hostPath))
+            throw new DirectoryNotFoundException(
+                $"{optionsName}.MaterialXLibraryPaths entry " +
+                $"'{entry}': library directory does not exist: " +
+                hostPath);
+        if (!Directory.EnumerateFiles(hostPath, "*.mtlx").Any())
+            throw new FileNotFoundException(
+                $"{optionsName}.MaterialXLibraryPaths entry " +
+                $"'{entry}': no .mtlx library files in the " +
+                "directory; each entry must be a directory " +
+                "containing .mtlx library files directly in it " +
+                "(subdirectories are not searched).",
+                hostPath);
     }
 
     private static void ValidatePluginDirectory(
@@ -663,7 +762,8 @@ public static class UsdRuntime
                     $"pool DataDirectory does not exist: {dataDir}");
             var guestEnvironment = ComposeGuestEnvironment(
                 dataDir, pluginPaths, environment,
-                initialMirrorFiles, nameof(UsdRuntimePoolOptions));
+                initialMirrorFiles, nameof(UsdRuntimePoolOptions),
+                materialXLibraryPaths: null);
             var instances = new RuntimeInstance[count];
             var startup = new long[count];
             int made = 0;
