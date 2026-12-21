@@ -1,0 +1,314 @@
+# Release workflow for UsdWasmSharp.
+#
+# One-action releases: pushing a version tag (vX.Y.Z) builds both
+# WASM modules from source at that tag, runs the verification gates,
+# compresses the modules with brotli (quality 11), composes the
+# release notes from .github/release-notes-template.md, and creates
+# the GitHub Release with the four assets attached
+# (usd_fullapi.wasm.br/.sha256, usd_imaging.wasm.br/.sha256).
+#
+# Manual runs (workflow_dispatch) take an existing tag and default
+# to dry_run = true: everything above runs, but instead of creating
+# a Release the assets and the composed notes are uploaded as a
+# workflow artifact for inspection. A real Release is created only
+# by a tag push, or by a manual run with dry_run = false.
+#
+# If a Release for the tag already exists, the create step fails
+# loudly; this workflow never overwrites a published Release.
+#
+# The build steps mirror .github/workflows/ci.yml (setup-emsdk +
+# scripts/build-module.sh, same OpenUSD install-prefix cache key).
+# The imaging module (scripts/build-imaging-module.sh) is built in
+# the same job because it reuses the core install prefix (oneTBB).
+# See docs/RELEASING.md for the flow and the manual fallback.
+name: Release
+
+"on":
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing version tag to release (e.g. v0.1.0)"
+        required: true
+        type: string
+      dry_run:
+        description: "Dry run: build + verify + package, upload artifacts, create no Release"
+        required: false
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+env:
+  EMSDK_VERSION: "7.0.5"
+  OPENUSD_VERSION: "v26.11.1"
+
+jobs:
+  release:
+    name: Build modules and publish Release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    permissions:
+      contents: write
+    steps:
+      - name: Resolve release parameters
+        id: params
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            TAG="${{ inputs.tag }}"
+            DRY_RUN="${{ inputs.dry_run }}"
+          else
+            TAG="${{ github.ref_name }}"
+            DRY_RUN="false"
+          fi
+          if ! printf '%s' "$TAG" | grep -qE '^v[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "error: tag '$TAG' is not a version tag (expected vX.Y.Z)" >&2
+            exit 1
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
+          echo "dry_run=$DRY_RUN" >> "$GITHUB_OUTPUT"
+          echo "Releasing $TAG (dry_run=$DRY_RUN)"
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.params.outputs.tag }}
+
+      # The tag must agree with the library version in the csproj;
+      # a mismatch means the version stamps were not updated before
+      # tagging (see docs/RELEASING.md, "Version stamp set").
+      - name: Check tag against library version
+        shell: bash
+        run: |
+          set -euo pipefail
+          LIB_VER="$(grep -oP '<Version>\K[^<]+' src/UsdWasmSharp/UsdWasmSharp.csproj | head -1)"
+          if [ "$LIB_VER" != "${{ steps.params.outputs.version }}" ]; then
+            echo "error: tag ${{ steps.params.outputs.tag }} but csproj <Version> is $LIB_VER" >&2
+            exit 1
+          fi
+          echo "Library version $LIB_VER matches the tag."
+
+      - name: Set up Emscripten
+        uses: emscripten-core/setup-emsdk@v14
+        with:
+          version: ${{ env.EMSDK_VERSION }}
+
+      # Same cache key as ci.yml: an exact match reuses the CI-built
+      # OpenUSD install prefix; any input change misses on purpose.
+      - name: Cache OpenUSD install prefix (core)
+        uses: actions/cache@v4
+        with:
+          path: |
+            .deps/openusd-install/lib
+            .deps/openusd-install/include
+            .deps/openusd-install/plugin
+            .deps/openusd-install/share
+            .deps/openusd-install/cmake
+          key: >-
+            openusd-${{ env.OPENUSD_VERSION }}-emsdk-${{ env.EMSDK_VERSION }}-${{
+            hashFiles('patches/**') }}
+
+      # The imaging prefix holds OpenSubdiv + the imaging OpenUSD
+      # build; build-imaging-module.sh skips the library build when
+      # libusd_m.a already exists in it.
+      - name: Cache OpenUSD install prefix (imaging)
+        uses: actions/cache@v4
+        with:
+          path: |
+            .deps/openusd-imaging-install/lib
+            .deps/openusd-imaging-install/include
+            .deps/openusd-imaging-install/plugin
+            .deps/openusd-imaging-install/share
+            .deps/openusd-imaging-install/cmake
+          key: >-
+            openusd-imaging-${{ env.OPENUSD_VERSION }}-emsdk-${{ env.EMSDK_VERSION }}-${{
+            hashFiles('patches/**') }}
+
+      - name: Build core module
+        shell: bash
+        run: |
+          set -o pipefail
+          bash scripts/build-module.sh 2>&1 | tee build-module.log
+        env:
+          OPENUSD_DIR: ${{ github.workspace }}/.deps/OpenUSD
+          INSTALL_DIR: ${{ github.workspace }}/.deps/openusd-install
+          OUT: ${{ github.workspace }}/native/usd_fullapi.wasm
+
+      - name: Surface core build log on failure
+        if: failure()
+        shell: bash
+        run: |
+          [ -f build-module.log ] || exit 0
+          tail -n 60 build-module.log | sed "s/%/%25/g" | cut -c1-230 | \
+            while IFS= read -r line; do printf "::error::%s\n" "$line"; done
+
+      - name: Build imaging module
+        shell: bash
+        run: |
+          set -o pipefail
+          bash scripts/build-imaging-module.sh 2>&1 | tee build-imaging.log
+        env:
+          OUT: ${{ github.workspace }}/native/usd_imaging.wasm
+
+      - name: Surface imaging build log on failure
+        if: failure()
+        shell: bash
+        run: |
+          [ -f build-imaging.log ] || exit 0
+          tail -n 60 build-imaging.log | sed "s/%/%25/g" | cut -c1-230 | \
+            while IFS= read -r line; do printf "::error::%s\n" "$line"; done
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.x
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # pxr is the imaging tests' ground truth; brotli (Python) does
+      # the release compression, so no system package is needed.
+      - name: Install Python tools (pxr, brotli)
+        shell: bash
+        run: pip install usd-core brotli
+
+      - name: Verify core module (verify + samples)
+        shell: bash
+        env:
+          WASM: ${{ github.workspace }}/native/usd_fullapi.wasm
+          DATA_DIR: ${{ github.workspace }}/tests/Verification/data
+        run: |
+          set -o pipefail
+          bash scripts/verify.sh 2>&1 | tee verify.log
+          bash samples/run_samples.sh 2>&1 | tee samples.log
+
+      - name: Run imaging tests
+        shell: bash
+        run: |
+          set -o pipefail
+          bash tests/Imaging/run_imaging_tests.sh 2>&1 | tee imaging-tests.log
+
+      # Asset .sha256 files are regenerated here in the committed
+      # format ("<hash>  <basename>"): the build scripts write the
+      # hash next to the module with the full output path, which is
+      # not the published format.
+      - name: Package release assets
+        id: package
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          python3 - <<'EOF'
+          import brotli
+          for name in ("usd_fullapi", "usd_imaging"):
+              data = open(f"native/{name}.wasm", "rb").read()
+              open(f"dist/{name}.wasm.br", "wb").write(
+                  brotli.compress(data, quality=11))
+          EOF
+          (cd native && sha256sum usd_fullapi.wasm) > dist/usd_fullapi.wasm.sha256
+          (cd native && sha256sum usd_imaging.wasm) > dist/usd_imaging.wasm.sha256
+          ls -l dist
+          {
+            echo "core_size=$(stat -c %s native/usd_fullapi.wasm)"
+            echo "core_br_size=$(stat -c %s dist/usd_fullapi.wasm.br)"
+            echo "core_sha256=$(cut -d' ' -f1 dist/usd_fullapi.wasm.sha256)"
+            echo "imaging_size=$(stat -c %s native/usd_imaging.wasm)"
+            echo "imaging_br_size=$(stat -c %s dist/usd_imaging.wasm.br)"
+            echo "imaging_sha256=$(cut -d' ' -f1 dist/usd_imaging.wasm.sha256)"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Compose release notes
+        shell: bash
+        env:
+          NOTES_VERSION: ${{ steps.params.outputs.version }}
+          NOTES_TAG: ${{ steps.params.outputs.tag }}
+          NOTES_OPENUSD_VERSION: ${{ env.OPENUSD_VERSION }}
+          NOTES_EMSCRIPTEN_VERSION: ${{ env.EMSDK_VERSION }}
+          NOTES_CORE_SIZE: ${{ steps.package.outputs.core_size }}
+          NOTES_CORE_BR_SIZE: ${{ steps.package.outputs.core_br_size }}
+          NOTES_CORE_SHA256: ${{ steps.package.outputs.core_sha256 }}
+          NOTES_IMAGING_SIZE: ${{ steps.package.outputs.imaging_size }}
+          NOTES_IMAGING_BR_SIZE: ${{ steps.package.outputs.imaging_br_size }}
+          NOTES_IMAGING_SHA256: ${{ steps.package.outputs.imaging_sha256 }}
+          NOTES_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          python3 - <<'EOF'
+          import os, re
+          core = "src/UsdWasmSharp/UsdWasmSharp.csproj"
+          text = open(core).read()
+          wasmtime = re.search(
+              r'PackageReference Include="Wasmtime" Version="([^"]+)"', text).group(1)
+          tfms = re.search(r"<TargetFrameworks>([^<]+)</TargetFrameworks>", text).group(1)
+          dotnet = " / ".join(t.removeprefix("net") for t in tfms.split(";"))
+          def grouped(n):
+              return f"{int(n):,}"
+          values = {
+              "VERSION": os.environ["NOTES_VERSION"],
+              "TAG": os.environ["NOTES_TAG"],
+              "OPENUSD_VERSION": os.environ["NOTES_OPENUSD_VERSION"].removeprefix("v"),
+              "WASMTIME_VERSION": wasmtime,
+              "EMSCRIPTEN_VERSION": os.environ["NOTES_EMSCRIPTEN_VERSION"],
+              "DOTNET_VERSIONS": dotnet,
+              "CORE_SIZE": grouped(os.environ["NOTES_CORE_SIZE"]),
+              "CORE_BR_SIZE": grouped(os.environ["NOTES_CORE_BR_SIZE"]),
+              "CORE_SHA256": os.environ["NOTES_CORE_SHA256"],
+              "IMAGING_SIZE": grouped(os.environ["NOTES_IMAGING_SIZE"]),
+              "IMAGING_BR_SIZE": grouped(os.environ["NOTES_IMAGING_BR_SIZE"]),
+              "IMAGING_SHA256": os.environ["NOTES_IMAGING_SHA256"],
+              "RUN_URL": os.environ["NOTES_RUN_URL"],
+          }
+          notes = open(".github/release-notes-template.md").read()
+          for key, value in values.items():
+              notes = notes.replace("{{" + key + "}}", value)
+          leftover = re.findall(r"{{[A-Z_]+}}", notes)
+          if leftover:
+              raise SystemExit(f"unfilled placeholders in release notes: {leftover}")
+          open("release-notes.md", "w").write(notes)
+          print(notes)
+          EOF
+
+      - name: Upload dry-run artifacts
+        if: steps.params.outputs.dry_run == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-dry-run-${{ steps.params.outputs.tag }}
+          path: |
+            dist/usd_fullapi.wasm.br
+            dist/usd_fullapi.wasm.sha256
+            dist/usd_imaging.wasm.br
+            dist/usd_imaging.wasm.sha256
+            release-notes.md
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Create GitHub Release
+        if: steps.params.outputs.dry_run != 'true'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          TAG="${{ steps.params.outputs.tag }}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "error: a Release for $TAG already exists; refusing to overwrite it." >&2
+            echo "Delete the existing Release manually if re-releasing is intended." >&2
+            exit 1
+          fi
+          gh release create "$TAG" \
+            --title "UsdWasmSharp ${{ steps.params.outputs.version }}" \
+            --notes-file release-notes.md \
+            dist/usd_fullapi.wasm.br \
+            dist/usd_fullapi.wasm.sha256 \
+            dist/usd_imaging.wasm.br \
+            dist/usd_imaging.wasm.sha256

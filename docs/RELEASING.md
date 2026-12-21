@@ -93,46 +93,99 @@ review.
 
 ## Cutting a release
 
-1. **Build the module** from a clean checkout:
-   `bash scripts/build-module.sh`
-   (OpenUSD lib -O3 + shim -Oz; see BUILDING.md. A rebuild is not
-   guaranteed byte-identical to the previous release module — that
-   is expected; record the new hash.)
-2. **Verify**: `bash scripts/verify.sh` (first run with no cache + later cached runs),
-   `bash samples/run_samples.sh`, and the test suite
+Releases are automated by `.github/workflows/release.yml`.
+Publishing is one action: **push a version tag**. The workflow
+then does the rest — no manual asset upload, no pasted notes.
+
+Before tagging:
+
+1. Land every change for the release on `main`, with the full
+   "Version stamp set" above updated (`<Version>` in the csproj
+   must equal the tag being created, without the `v`), and
+   `bash scripts/check-version-stamps.sh` passing.
+2. Make sure CI is green on `main` at that commit.
+
+Then tag and push:
+
+```
+git tag -a vX.Y.Z -m "UsdWasmSharp X.Y.Z"
+git push origin vX.Y.Z
+```
+
+The workflow checks out the tag and:
+
+1. Fails immediately if the tag disagrees with the csproj
+   `<Version>`.
+2. Builds both modules from source at the tag
+   (`scripts/build-module.sh`, `scripts/build-imaging-module.sh`;
+   same setup-emsdk provisioning and OpenUSD prefix caching as
+   CI).
+3. Runs the verification gates: `scripts/verify.sh` (first run
+   with no cache + later cached runs), `bash samples/run_samples.sh`,
+   and `tests/Imaging/run_imaging_tests.sh`. All must PASS.
+4. Compresses both modules with brotli quality 11 and generates
+   the `.sha256` assets in the committed format
+   (`<hash>  <basename>`).
+5. Composes the release notes from
+   `.github/release-notes-template.md`, filling in the version
+   correspondence (from the csproj and the workflow's pinned
+   versions) and the computed asset sizes and hashes. The run
+   fails if any template placeholder is left unfilled.
+6. Creates the GitHub Release with the four assets attached,
+   using the workflow's built-in `GITHUB_TOKEN`
+   (`contents: write`). If a Release for the tag already exists,
+   the workflow fails instead of overwriting it.
+
+Notes on the automated flow:
+
+- A rebuild is not guaranteed byte-identical to a module built
+  elsewhere — that is expected. The notes and the `.sha256`
+  assets always describe the modules the workflow actually built
+  and verified. The committed `native/*.wasm.sha256` files are
+  what the fetch scripts check against, so after a release, if
+  the workflow-built hash differs from the committed one, update
+  the committed hash (and the size stamps) to the released module.
+- **Dry run**: Actions → Release → *Run workflow* takes an
+  existing tag and defaults to `dry_run = true`: everything above
+  runs, but the four assets and the composed notes are uploaded
+  as a workflow artifact instead of creating a Release. Use it to
+  validate the flow (or a future tag's notes) before a real
+  release. A manual run with `dry_run = false` creates the
+  Release for an existing tag.
+- After publishing, **smoke-test the fetch path** against the
+  published release: `bash scripts/fetch-module.sh vX.Y.Z`
+  (defaults to `apras/UsdWasmSharp`; `USD_WASM_SHARP_REPO`
+  overrides) in a clean clone, then `bash scripts/verify.sh`.
+
+### Manual fallback
+
+If the workflow is unavailable, the same release can be cut by
+hand; v0.1.0 was published this way.
+
+1. **Build both modules** from a clean checkout:
+   `bash scripts/build-module.sh` and
+   `bash scripts/build-imaging-module.sh` (see BUILDING.md).
+2. **Verify**: `bash scripts/verify.sh`,
+   `bash samples/run_samples.sh`,
+   `tests/Imaging/run_imaging_tests.sh`, and the test suite
    (`bash tests/Suite/run_tests.sh`, needs a Python with pxr;
    `SKIP_ASSETS=1` skips the OSS-asset downloads). All checks
    must PASS, live handles 0.
-3. **Update the recorded hash**: `scripts/build-module.sh` writes
-   `native/usd_fullapi.wasm.sha256` next to the module; make sure the
-   committed copy matches the module being released, and update
-   every size/hash stamp in the "Version stamp set" below, then
-   run `bash scripts/check-version-stamps.sh` (must pass).
-4. **Compress**: brotli quality 11.
-   - `brotli -q 11 -o usd_fullapi.wasm.br native/usd_fullapi.wasm`, or
-   - `python3 -c "import brotli; open('usd_fullapi.wasm.br','wb').write(brotli.compress(open('native/usd_fullapi.wasm','rb').read(), quality=11))"`
-   (0.1.0 module: 15,841,297 bytes → 2,169,369 bytes.)
-5. **Tag and create the GitHub Release** `vX.Y.Z` with assets:
-   - `usd_fullapi.wasm.br`
-   - `usd_fullapi.wasm.sha256` (hash of the *uncompressed* module)
-   - if the imaging module is part of the release: build it with
-     `scripts/build-imaging-module.sh`, run
-     `tests/Imaging/run_imaging_tests.sh`, compress the same way, and
-     attach `usd_imaging.wasm.br` + `usd_imaging.wasm.sha256`
-     (the imaging module is optional; a release may omit it, but then
-     say so in the notes)
-   - optionally `NOTICE` + `licenses/` for convenience (they are
-     also in the repo at the tag).
-6. **Release notes** must include: version correspondence table,
-   module size + sha256, first-time compile (no cache) and cache behaviour, known
-   limitations summary, link to README's Development section
-   (LLM-development disclosure), and third-party license pointers
-   (NOTICE). Do not claim cross-platform verification beyond what
-   CI actually ran.
-7. **Smoke-test the fetch path** against the published release:
-   `bash scripts/fetch-module.sh vX.Y.Z` (defaults to
-   `apras/UsdWasmSharp`; `USD_WASM_SHARP_REPO` overrides)
-   in a clean clone, then `bash scripts/verify.sh`.
+3. **Update the recorded hashes**: the build scripts write
+   `native/*.wasm.sha256` next to each module; make sure the
+   committed copies match the modules being released (basename
+   form), update every size/hash stamp in the "Version stamp
+   set" above, then run `bash scripts/check-version-stamps.sh`
+   (must pass).
+4. **Compress** each module with brotli quality 11:
+   `brotli -q 11 -o usd_fullapi.wasm.br native/usd_fullapi.wasm`,
+   or the Python equivalent from the workflow's packaging step.
+5. **Tag and create the GitHub Release** `vX.Y.Z` with the four
+   assets (`usd_fullapi.wasm.br`, `usd_fullapi.wasm.sha256`,
+   `usd_imaging.wasm.br`, `usd_imaging.wasm.sha256`). Compose the
+   notes from `.github/release-notes-template.md`, filling in the
+   placeholders by hand. Do not claim cross-platform verification
+   beyond what CI actually ran.
 
 Cache-upgrade note: the default per-user cache file name is
 version-keyed, but an explicit `ModuleCachePath` is not. When a
@@ -144,7 +197,8 @@ that a first-run-compile process can retain ~250 MiB more RSS
 than a cache-hit process; restarting after first run or
 generating the cache in a subprocess avoids that.
 
-CI (`.github/workflows/ci.yml`) rebuilds the module from source and
-verifies on Linux/Windows/macOS, but does **not** upload releases —
-publishing is a manual step by the maintainer, with their own
-GitHub credentials. No credentials live in this repo.
+CI (`.github/workflows/ci.yml`) rebuilds the module from source
+and verifies on Linux/Windows/macOS; the release workflow above
+publishes Releases. No credentials live in this repo: the
+workflow uses the repository's built-in `GITHUB_TOKEN`, and the
+manual fallback uses the maintainer's own GitHub login.
