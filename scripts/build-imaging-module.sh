@@ -68,6 +68,8 @@ apply_git_patch() {
   else
     echo "error: patch neither applies nor is already applied: $patch" >&2
     echo "       check the checkout in $dir is a clean expected tree" >&2
+    echo "       if the patch file changed since this tree was patched, reset it:" >&2
+    echo "       git -C \"$dir\" checkout -- ." >&2
     exit 1
   fi
 }
@@ -195,7 +197,7 @@ else
       -DPXR_ENABLE_OPENVDB_SUPPORT=OFF \
       -DPXR_BUILD_EMBREE_PLUGIN=OFF \
       -DPXR_BUILD_PRMAN_PLUGIN=OFF \
-      -DPXR_ENABLE_MATERIALX_SUPPORT=OFF \
+      -DPXR_ENABLE_MATERIALX_SUPPORT=ON \
       -DPXR_BUILD_OPENCOLORIO_PLUGIN=OFF \
       -DPXR_BUILD_OIIO_PLUGIN=OFF \
       -DPXR_BUILD_ALEMBIC_PLUGIN=OFF \
@@ -232,6 +234,7 @@ time em++ "$REPO_ROOT/native/imaging/hdx_shim.cpp" \
                       "$INSTALL_DIR/lib/libsdrGlslfx.a" \
   -Wl,--no-whole-archive \
   "$INSTALL_DIR/lib/libosdCPU.a" "$CORE_INSTALL_DIR/lib/libtbb.a" \
+  "$CORE_INSTALL_DIR/lib/libMaterialXCore.a" "$CORE_INSTALL_DIR/lib/libMaterialXFormat.a" \
   -o "$OUT"
 
 log "result"
