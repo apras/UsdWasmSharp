@@ -13,8 +13,8 @@ UsdWasmSharp is a typed C# layer over a single WebAssembly module
 containing OpenUSD v26.11.1, hosted via Wasmtime 51.0.2 on .NET 8.
 There are two independent halves:
 
-1. **The WASM module** (`native/usd_fullapi.wasm`, ~15.9 MB;
-   ~2.17 MB brotli-compressed for distribution) — built on Linux
+1. **The WASM module** (`native/usd_fullapi.wasm`, ~18.3 MB;
+   ~2.43 MB brotli-compressed for distribution) — built on Linux
    with Emscripten. The result is platform-independent.
 2. **The C# library + verification program** — builds and runs anywhere
    .NET 8 + Wasmtime run (Linux/Windows/macOS; only Linux x64 has
@@ -67,6 +67,20 @@ other workloads within noise. Correctness re-verified in full
 (verification demo, 8 samples, full test suite incl. the 1,654-leaf
 pxr differential -- all passing).
 
+MaterialX (current build, since 2026-12-21): the module is built
+with MaterialX support (`PXR_ENABLE_MATERIALX_SUPPORT=ON`, full
+standard library embedded; see the patch notes in step 2/3 above).
+Current module: **18,338,011 bytes** (brotli-11: 2,426,076 bytes),
+sha256
+`45d19bd00e71a9a0d026fb9ff42e2bfb8b5835661dc6483237ce8dac06a79049`.
+The growth over the MaterialX-less module is about +2.43 MB raw
+(+15.3%) and +0.25 MB brotli (+11.5%) by A/B measurement the
+same day, about three quarters of it embedded standard-library
+data, not code. `.mtlx` files now open through
+usdMtlx; the generated C# surface is unchanged (no UsdMtlx
+classes — the bindings are generated from the same headers as
+before).
+
 A rebuild is **not** guaranteed byte-identical (embedded paths and
 similar may differ); equivalence is judged by size/export count and,
 above all, the verification demo passing.
@@ -107,10 +121,13 @@ That single command, in order:
    shared memory, no JS `env.*` imports, hostable by Wasmtime/WASI),
    switches to native Wasm exceptions
    (`-fwasm-exceptions -sWASM_LEGACY_EXCEPTIONS=0 -sSUPPORT_LONGJMP=wasm`),
-   and adds a missing `<type_traits>` include.
+   adds a missing `<type_traits>` include, and enables MaterialX
+   for the wasm target (upstream hard-blocks it; the patch builds
+   MaterialX static with its render stack off — usdMtlx needs
+   MaterialXCore + MaterialXFormat only).
 3. Builds OpenUSD into `.deps/openusd-install` via
-   `build_usd.py --build-target wasm --build-monolithic --no-examples
-   --no-imaging --no-python --no-tools --no-tutorials`.
+   `build_usd.py --build-target wasm --build-monolithic --materialx
+   --no-examples --no-imaging --no-python --no-tools --no-tutorials`.
    **Skipped if `lib/libusd_m.a` already exists** in the install
    prefix (this is what makes CI caching work; see "Caching" below).
    oneTBB 2021.12.0 needs a one-line `<algorithm>` include fix in the
@@ -118,6 +135,12 @@ That single command, in order:
    (`patches/onetbb-2021.12.0-concurrent-queue.patch`); the script
    applies it before the build if the file already exists, otherwise
    after a failed first attempt, then retries the build once.
+   MaterialX 1.39.5 (downloaded by `build_usd.py`) needs the same
+   treatment for its installed CMake package config, which requires
+   X11 on UNIX even with the render stack off
+   (`patches/materialx-1.39.5-config-x11-guard.patch`); the script
+   patches both the extracted template and the installed config
+   through the same apply/retry path.
 4. Generates `native/shim/embedded_resources.h` from the install prefix's
    `lib/usd` + `plugin` trees (plugInfo/schema resources baked in as C
    arrays and written to WASMFS by `usd_init`; `--embed-file` would
@@ -125,7 +148,9 @@ That single command, in order:
    can be inspected/linked against a prebuilt install prefix; the
    build script regenerates and overwrites it.
 5. Links `native/shim/shim_runtime.cpp` + `native/shim_generated.cpp`
-   against the whole-archive `libusd_m.a` and `libtbb.a` with
+   against the whole-archive `libusd_m.a`, `libtbb.a`, and the
+   MaterialX static libraries (`libMaterialX*.a` in a link group;
+   the usdMtlx objects inside `libusd_m.a` reference them) with
    `-Oz -msimd128 -fwasm-exceptions -sWASM_LEGACY_EXCEPTIONS=0
    -sSUPPORT_LONGJMP=wasm --use-port=zlib -sSTANDALONE_WASM=1
    -sWASMFS=1 --no-entry -sALLOW_MEMORY_GROWTH=1
@@ -305,6 +330,13 @@ no OpenUSD build, and they also run as the `python-quality` CI job.
   once automatically; if you still see it, check
   `.deps/openusd-install/src/oneTBB-*/include/oneapi/tbb/concurrent_queue.h`
   and compare with `patches/onetbb-2021.12.0-concurrent-queue.patch`.
+- **OpenUSD configure error mentioning X11 /
+  `MaterialXConfig.cmake`** — the downloaded MaterialX sources or
+  the installed package config weren't patched. The script retries
+  once automatically; if you still see it, check
+  `.deps/openusd-install/src/MaterialX-*/cmake/modules/MaterialXConfig.cmake.in`
+  and `.deps/openusd-install/lib/cmake/MaterialX/MaterialXConfig.cmake`
+  against `patches/materialx-1.39.5-config-x11-guard.patch`.
 - **Cold start takes ~16 s every run** — the `.cwasm` cache isn't
   being reused (different path, read-only location, or Wasmtime
   version changed). That's expected behaviour after a Wasmtime bump;
@@ -318,7 +350,7 @@ no OpenUSD build, and they also run as the `python-quality` CI job.
 ## What is / isn't verified
 
 Verified (baseline, Linux x64): the exact flag/patch sequence above
-produces a working 15.9 MB module; the demo passes cold and cached;
+produces a working 18.3 MB module; the demo passes cold and cached;
 coverage 181 classes, 8,850/9,335 methods (94.8%), 12,868 generated
 exports.
 

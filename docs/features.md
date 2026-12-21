@@ -32,7 +32,7 @@ README から移した各機能の詳細です。概要は [README](../README.md
   起動してください。
 - **配布形態**: ソースは GitHub リポジトリ
   [apras/UsdWasmSharp](https://github.com/apras/UsdWasmSharp)、
-  モジュール本体は GitHub Releases で配布します（Brotli 圧縮 約2.17MB + sha256）。
+  モジュール本体は GitHub Releases で配布します（Brotli 圧縮 約2.43MB + sha256）。
   モジュール本体は git 履歴に入れず、
   [`native/usd_fullapi.wasm.sha256`](../native/usd_fullapi.wasm.sha256)
   にハッシュを記録しています。取得は
@@ -137,6 +137,58 @@ using var size = prim.GetAttribute("size");               // fallback 値も解�
 
 検証はテストスイート（`tests/Suite`）の custom-schema エリアで
 行っています（ネイティブ pxr の ground truth と一致を確認）。
+
+## MaterialX
+
+コアモジュールは MaterialX に対応しています。usdMtlx ファイル
+形式プラグインと MaterialX 標準ライブラリ一式をモジュールに
+同梱しているため、`.mtlx` ファイルをそのまま開けるほか、
+USDA 等から `.mtlx` を参照するアセットも解決できます
+（MaterialX の無いモジュールでは「Cannot determine file
+format」で開けませんでした）。対応はファイル形式レベルで、
+型付きの UsdMtlx クラスは生成対象外です。
+
+独自ライブラリ（カスタム nodedef を定義した `.mtlx`）を
+アプリ側から追加するには、ライブラリファイルを入れた
+ディレクトリをデータディレクトリ内に置き、初期化時に
+`MaterialXLibraryPaths` で渡します。
+
+```csharp
+using UsdWasmSharp;
+
+Usd.Initialize(new UsdOptions
+{
+    DataDirectory = "data",
+    MaterialXLibraryPaths = new[] { "userlib" }, // data/userlib 直下の *.mtlx が対象
+});
+```
+
+使うときの注意:
+
+- 各要素は **`.mtlx` ファイルを直下に含むディレクトリ
+  そのもの**を指してください。サブディレクトリは走査され
+  ません。ディレクトリの存在と `.mtlx` の有無は初期化時に
+  検証されます。
+- 内部的には usdMtlx の検索パス環境変数
+  `PXR_MTLX_PLUGIN_SEARCH_PATHS`（ゲストパス、コロン区切り）
+  に設定されます。同変数を `EnvironmentVariables` で直接
+  指定することもでき、両方指定した場合は
+  `MaterialXLibraryPaths` の分が先に並ぶ形でマージされます。
+  usdMtlx はこの変数をゲストごとに一度だけ読むため、
+  初期化時の設定がそのまま効きます。
+- アセットに同梱する形なら、`.mtlx` 文書側で
+  `<xi:include href="..."/>` と書いてライブラリを取り込む
+  方法もあります。オプション不要で、その文書の中でだけ
+  有効です。実装 nodegraph まで文書に取り込まれる点が、
+  検索パス経由（nodedef の解決のみ）と異なります。
+- ライブラリが見つからないカスタムノードは、エラーではなく
+  「nodedef が見つからない」警告とともに id を持たない
+  Shader prim になり、出力が接続されません（マテリアルが
+  静かに劣化します）。ネイティブ usdMtlx と同じ挙動です。
+
+検証はテストスイート（`tests/Suite`）の materialx-* エリアで
+行っています（ライブラリ有無の両挙動、xi:include、USDA からの
+`.mtlx` 参照、マージ順序、オプションの検証エラー）。
 
 ## Imaging（オプション）: レンダリング向けデータ抽出
 
@@ -448,9 +500,9 @@ opens are unchanged. Re-measure with the opt-in
 
 | 項目 | ネイティブ C++ OpenUSD | UsdWasmSharp |
 |---|---|---|
-| API カバレッジ | 全 API（imaging/Hydra・ツール含む） | コア生成 94.8%（imaging/Hydra・MaterialX 無し） |
+| API カバレッジ | 全 API（imaging/Hydra・ツール含む） | コア生成 94.8%（imaging/Hydra 無し。.mtlx ファイル形式は対応） |
 | スレッド | TBB 並列合成・並列処理可 | 1ランタイムは単一スレッド（直列化）。独立作業は UsdRuntimePool でマルチインスタンス並列可 |
-| 配布 | プラットフォーム別ネイティブライブラリ＋プラグインツリー（実測 lib 約79MB / .so 65個） | 単一 .wasm 15.9MB（Brotli 約2.17MB）＋ Wasmtime NuGet |
+| 配布 | プラットフォーム別ネイティブライブラリ＋プラグインツリー（実測 lib 約79MB / .so 65個） | 単一 .wasm 18.3MB（Brotli 約2.43MB）＋ Wasmtime NuGet |
 | サンドボックス | プロセス内実行、フルファイルアクセス | WASM 内実行、アクセスは WASI プリオープンとバッファのみ |
 | 起動 | 即時 | キャッシュなしの初回約8.7秒 → 2回目以降（キャッシュあり）約90ms |
 | メモリ | ベンチ peak RSS 約62MiB | after_init RSS 約112MiB、open_big 約118MiB、チェス bulk 後 約160MiB（予約上限既定32MiB/予約） |

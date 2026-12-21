@@ -116,6 +116,18 @@ OpenSubdiv. OpenSubdiv is licensed under the Modified Apache 2.0
 License. See licenses/OpenSubdiv-LICENSE.txt.
 
 ========================================================================
+MaterialX (core module)
+========================================================================
+
+The core module (usd_fullapi.wasm) contains MaterialX 1.39.5,
+statically linked (the Core and Format libraries), as part of
+OpenUSD's usdMtlx file-format support, together with the MaterialX
+standard library data files.
+
+MaterialX is licensed under the Apache License, Version 2.0. See
+licenses/MaterialX-LICENSE.txt.
+
+========================================================================
 Runtime dependency (not bundled)
 ========================================================================
 

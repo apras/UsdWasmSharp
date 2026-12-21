@@ -3,7 +3,7 @@
 #
 # Distribution design (decided 2026-12-19): sources live in the GitHub
 # repo; the module binary is NOT in git history. Each release attaches
-# a brotli-compressed module (usd_fullapi.wasm.br, ~2.17 MB) plus its
+# a brotli-compressed module (usd_fullapi.wasm.br, ~2.43 MB) plus its
 # sha256. This script downloads, decompresses, and verifies the
 # sha256 against native/usd_fullapi.wasm.sha256 in this repo before
 # installing it to native/usd_fullapi.wasm. The library itself never

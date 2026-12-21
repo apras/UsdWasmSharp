@@ -68,7 +68,7 @@ pxr との差分テスト・実 OSS アセットを含むテストスイート�
 ## 導入とモジュール取得
 
 - ソースは本リポジトリ、モジュール本体（`usd_fullapi.wasm`、
-  約15.9MB（15,909,019 bytes）、Brotli 圧縮で約2.17MB）は GitHub Releases で
+  約18.3MB（18,338,011 bytes）、Brotli 圧縮で約2.43MB）は GitHub Releases で
   配布します。モジュール本体は git 履歴に入れず、ハッシュを
   [`native/usd_fullapi.wasm.sha256`](native/usd_fullapi.wasm.sha256)
   に記録しています。取得は `bash scripts/fetch-module.sh`
@@ -172,6 +172,29 @@ belong to the instance that created them.
 初期化時に登録します（一般のゲスト環境変数は
 `UsdOptions.EnvironmentVariables` で渡せます）。
 
+### MaterialX
+
+コアモジュールは MaterialX に対応しています（usdMtlx ファイル
+形式プラグイン＋標準ライブラリ一式を同梱）。`.mtlx` ファイルを
+直接開けるほか、USDA 等から `.mtlx` を参照するアセットも
+解決できます。対応はファイル形式レベルで、型付きの UsdMtlx
+クラスは生成対象外です。
+
+独自の MaterialX ライブラリ（カスタム nodedef）を追加する
+方法は2つあります。
+
+- **アプリ全体に効かせる**: ライブラリの `.mtlx` ファイルを
+  入れたディレクトリをデータディレクトリ内に置き、
+  `UsdOptions.MaterialXLibraryPaths` で初期化時に渡します
+  （内部的には usdMtlx の `PXR_MTLX_PLUGIN_SEARCH_PATHS` に
+  ゲストパスとして設定されます。同変数を
+  `UsdOptions.EnvironmentVariables` で直接指定してもよく、
+  両方ある場合はマージされます）。
+- **アセットに同梱する**: `.mtlx` 文書から `xi:include` で
+  ライブラリを取り込みます。その文書の中でだけ有効です。
+
+詳細は docs/features.md の「MaterialX」を参照してください。
+
 ### Imaging（オプション）: レンダリング向けデータ抽出
 
 コアとは別に、任意の imaging モジュール
@@ -272,8 +295,8 @@ Wasmtime コンパイル済みコード等のホスト側です。代償（起�
 - **外部ファイル参照**: dataDir 外を指す reference / payload 等は
   解決できません。多ファイルアセットは flatten するか、アセット
   一式を dataDir 配下に置いてください。MaterialX（.mtlx）
-  プラグインは無く、参照するアセットは開けません
-  （pxr wheel も同様）。
+  ファイルは usdMtlx で開けるため、.mtlx を参照するアセットも
+  dataDir 配下に置けば解決できます。
 - 型不一致の属性 `Set` は `false` を返しますが、OpenUSD 側の
   Coding Error が stderr に出ることがあります。USDA export で
   スキーマ外属性の `custom` 接頭辞が落ちるという観測があり、
@@ -308,7 +331,7 @@ WASI プリオープンで明示したディレクトリと、ホストから渡
 > Wasmtime 51.0.2 は Godot サンプルの Android 経路でも必要な版です
 > （条件の詳細は `samples-godot/README.md` を参照）。
 
-基準モジュール:  約15.9MB（15,909,019 bytes）
+基準モジュール:  約18.3MB（18,338,011 bytes）
 （OpenUSD 本体 -O3 + shim -Oz リンク）、
 SHA-256 は [`native/usd_fullapi.wasm.sha256`](native/usd_fullapi.wasm.sha256)
 を参照。

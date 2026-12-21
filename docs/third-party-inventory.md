@@ -8,6 +8,14 @@ shim -Oz 再リンク版 15,841,297 bytes、
 sha256 `306528add40eaabdcf3780134e5157b3d121f60c7be318c718bbb8da6a9b7386` で、
 リンク入力・第三者コンポーネントは不変のため本棚卸しはそのまま有効、
 開発機、2026-12-19 20:48 ビルド）。
+追記（2026-12-21）: コアモジュールは MaterialX 対応で再ビルド
+され、第三者コンポーネントに MaterialX 1.39.5 が加わった
+（18,338,011 bytes、sha256
+`45d19bd00e71a9a0d026fb9ff42e2bfb8b5835661dc6483237ce8dac06a79049`）。
+本書の MaterialX に関する記述（結論サマリ、OpenUSD ビルド設定、
+(d) 節の行）は 2026-12-19 棚卸し時点の旧モジュールについての
+記録であり、現行の同梱状態は末尾の「追記: MaterialX の同梱
+（2026-12-21）」節を正とする。
 調査日: 2026-12-19。方法は推測ではなく、リンク入力・ビルド設定・
 アーカイブメンバー・依存ファイル（.d）・埋め込みリソース一覧・
 モジュール内文字列の照合による。
@@ -31,7 +39,9 @@ sha256 `306528add40eaabdcf3780134e5157b3d121f60c7be318c718bbb8da6a9b7386` で、
 
 OpenSubdiv / MaterialX / Alembic / Imath / OpenEXR（ライブラリ）/
 Draco / Boost / stb / pugixml / CLI11 / LibAvif 等は入っていない
-（根拠は「(d) 含まれていないもの」節）。zlib はリンク指定
+（根拠は「(d) 含まれていないもの」節）。
+ただし MaterialX は 2026-12-21 の再ビルドで同梱に変わっている
+（追記節参照）。zlib はリンク指定
 （`--use-port=zlib`）はあるが、参照シンボルが無く、実コードは
 入っていないと判断した（根拠と残存リスクは同節）。
 
@@ -268,7 +278,7 @@ A1 の帰属で扱う。
 | 候補 | 除外根拠 |
 |---|---|
 | OpenSubdiv | imaging OFF、libosdCPU.a 実ファイル無し、.d に0件。文字列は schema.usda 説明文由来 |
-| MaterialX | `PXR_ENABLE_MATERIALX_SUPPORT=OFF`、usdMtlx TU 0件、.d に0件、文字列0件 |
+| MaterialX | `PXR_ENABLE_MATERIALX_SUPPORT=OFF`、usdMtlx TU 0件、.d に0件、文字列0件（2026-12-19 棚卸し時点。2026-12-21 の再ビルドで同梱に変更 — 追記節参照） |
 | Alembic | plugin OFF、usdAbc TU 0件、.d に0件。文字列1件は schema.usda のコメント由来 |
 | Imath / OpenEXR（ライブラリ） | .d に0件。Half のみ A2 として実在。文字列は schema.usda 由来 |
 | Draco | plugin OFF、usdDraco TU 0件、文字列0件 |
@@ -355,3 +365,38 @@ imaging 統合後もコアモジュールの内容は変わっていない。
 | LLVM-llvm-libc-LICENSE.txt | `~/emsdk/upstream/emscripten/system/lib/llvm-libc/LICENSE.TXT` |
 | zlib-LICENSE.txt | `~/emsdk/upstream/emscripten/cache/ports/zlib/zlib-1.4/LICENSE`（予防的保持） |
 | dlmalloc-public-domain-excerpt.txt | `~/emsdk/upstream/emscripten/system/lib/dlmalloc.c` 45–70行の抜粋 |
+
+---
+
+## 追記: MaterialX の同梱（2026-12-21）
+
+2026-12-21 の再ビルドで、コアモジュールは MaterialX 対応に
+なった（モジュール 18,338,011 bytes、sha256
+`45d19bd00e71a9a0d026fb9ff42e2bfb8b5835661dc6483237ce8dac06a79049`）。
+本節が MaterialX に関する現行の棚卸しであり、上記の旧記述
+（結論サマリ、OpenUSD ビルド設定の「MaterialX OFF」、(d) 節の
+MaterialX 行）は棚卸し時点の旧モジュールについての記録として
+残す。
+
+- ビルド設定: `PXR_ENABLE_MATERIALX_SUPPORT=ON`
+  （`build_usd.py --materialx`）。上流の wasm ブロックを外す等の
+  変更は `patches/openusd-v26.11.1-wasm.patch`、MaterialX 本体の
+  X11 依存の修正は
+  `patches/materialx-1.39.5-config-x11-guard.patch` を参照。
+- MaterialX 1.39.5 を静的ビルド
+  （`MATERIALX_BUILD_SHARED_LIBS=OFF`、
+  `MATERIALX_BUILD_RENDER=OFF`）。最終リンクに取り込まれるのは
+  usdMtlx が参照する MaterialXCore / MaterialXFormat のみ
+  （GenShader 等の他ライブラリはビルドされるが未参照）。
+- usdMtlx は `libusd_m.a` の一部として含まれ、`.mtlx` の
+  ファイル形式プラグインとして働く。埋め込みリソースは
+  395ファイル / 2,587,719 bytes に増え、usdMtlx の plugInfo と
+  MaterialX 標準ライブラリ一式
+  （`lib/usd/usdMtlx/resources/libraries/` 配下、stdlib /
+  pbrlib / nprlib / cmlib / bxdf / lights / mdl / targets）
+  を含む。
+- ライセンス: MaterialX は Apache License 2.0
+  （`licenses/MaterialX-LICENSE.txt`、NOTICE に項目あり）。
+- 機能の証拠: テストスイートの materialx-* エリアで、`.mtlx`
+  の直接オープン、USDA からの `.mtlx` 参照、カスタム
+  ライブラリの解決を確認している。

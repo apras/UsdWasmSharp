@@ -49,7 +49,7 @@ Sources of truth:
 | 1 | `src/UsdWasmSharp/UsdWasmSharp.csproj` | Wasmtime pin (source of truth), `<Version>`, `<TargetFrameworks>` |
 | 2 | `src/UsdWasmSharp.Imaging/UsdWasmSharp.Imaging.csproj` | Wasmtime pin (must equal #1) |
 | 3 | `.github/workflows/ci.yml` | `WASMTIME_VERSION` env + header comment |
-| 4 | `README.md` | バージョン対応 table (Wasmtime, .NET); 基準モジュール size; Imaging section size + brotli; brotli approximations (約2.17MB / ~2.17 MB) |
+| 4 | `README.md` | バージョン対応 table (Wasmtime, .NET); 基準モジュール size; Imaging section size + brotli; brotli approximations (約2.43MB / ~2.43 MB) |
 | 5 | `BUILDING.md` | Intro line + pinned-versions table (Wasmtime); Imaging module section (size + brotli); intro brotli approximation |
 | 6 | `docs/RELEASING.md` | Version correspondence table (all five columns) |
 | 7 | `docs/third-party-inventory.md` | Wasmtime mentions (3 places, incl. the csproj path reference) |
