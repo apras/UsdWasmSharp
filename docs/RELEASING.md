@@ -151,7 +151,12 @@ Notes on the automated flow:
   as a workflow artifact instead of creating a Release. Use it to
   validate the flow (or a future tag's notes) before a real
   release. A manual run with `dry_run = false` creates the
-  Release for an existing tag.
+  Release for an existing tag. The optional `ref` input
+  (dry run only) builds that ref's tree instead of the tag's,
+  to exercise pipeline fixes landed on `main` after the tag
+  (an old tag's own build scripts predate them); it is refused
+  when `dry_run = false`, so a real Release always builds
+  exactly the tagged tree.
 - After publishing, **smoke-test the fetch path** against the
   published release: `bash scripts/fetch-module.sh vX.Y.Z`
   (defaults to `apras/UsdWasmSharp`; `USD_WASM_SHARP_REPO`

@@ -13,6 +13,13 @@
 # workflow artifact for inspection. A real Release is created only
 # by a tag push, or by a manual run with dry_run = false.
 #
+# A dry run may set the optional ref input (e.g. main) to build a
+# newer tree than the tag: without it, a dry run against an old tag
+# checks out that tag's build scripts, so pipeline fixes landed on
+# main after the tag are never exercised. The ref override is
+# refused when dry_run is false, so a real Release always builds
+# exactly the tagged tree.
+#
 # If a Release for the tag already exists, the create step fails
 # loudly; this workflow never overwrites a published Release.
 #
@@ -37,6 +44,11 @@ name: Release
         required: false
         type: boolean
         default: true
+      ref:
+        description: "Dry run only: ref to build instead of the tag (e.g. main, to exercise pipeline fixes landed after the tag)"
+        required: false
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -62,9 +74,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          CHECKOUT_REF=""
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             TAG="${{ inputs.tag }}"
             DRY_RUN="${{ inputs.dry_run }}"
+            CHECKOUT_REF="${{ inputs.ref }}"
           else
             TAG="${{ github.ref_name }}"
             DRY_RUN="false"
@@ -73,14 +87,22 @@ jobs:
             echo "error: tag '$TAG' is not a version tag (expected vX.Y.Z)" >&2
             exit 1
           fi
+          if [ -n "$CHECKOUT_REF" ] && [ "$DRY_RUN" != "true" ]; then
+            echo "error: ref override is dry-run only; a real Release builds the tagged tree" >&2
+            exit 1
+          fi
+          if [ -z "$CHECKOUT_REF" ]; then
+            CHECKOUT_REF="$TAG"
+          fi
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
           echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
           echo "dry_run=$DRY_RUN" >> "$GITHUB_OUTPUT"
-          echo "Releasing $TAG (dry_run=$DRY_RUN)"
+          echo "checkout_ref=$CHECKOUT_REF" >> "$GITHUB_OUTPUT"
+          echo "Releasing $TAG (dry_run=$DRY_RUN, checkout_ref=$CHECKOUT_REF)"
 
       - uses: actions/checkout@v4
         with:
-          ref: ${{ steps.params.outputs.tag }}
+          ref: ${{ steps.params.outputs.checkout_ref }}
 
       # The tag must agree with the library version in the csproj;
       # a mismatch means the version stamps were not updated before
