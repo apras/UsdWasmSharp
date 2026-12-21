@@ -325,13 +325,13 @@ C# バインディングと C++ shim を生成します。解析フロントエ�
 
 ## 開発体制 / Development
 
-本プロジェクトは、Kanehira の指示・判断のもとで、LLM である
+本プロジェクトは、メンテナの指示・判断のもとで、LLM である
 **Muse（Meta のパーソナル AI エージェント、モデルは Muse Wonder）**
 が実装しました。本プロジェクトは Meta の公式プロジェクトではなく、
 Meta からの承認・後援もありません。層ごとに区別すると次のとおりです。
 
 - **設計と手書きコード**（生成器 `tools/gen_fullapi.py`、C# ランタイム、
-  C++ shim、ビルドスクリプト、ドキュメント）: Muse が Kanehira の
+  C++ shim、ビルドスクリプト、ドキュメント）: Muse がメンテナの
   指示を受けて書いたものです。人間が1行ずつレビューしたものでは
   ありません。
 - **生成物**（`Generated.cs`、`shim_generated.cpp`）: 上記生成器が
@@ -348,9 +348,9 @@ Meta からの承認・後援もありません。層ごとに区別すると次
 不具合報告は歓迎しますが、LLM 実装であることを踏まえて
 再現手順付きでお願いします。
 
-**English:** This project was directed by Kanehira and implemented by
+**English:** This project was directed by the maintainer and implemented by
 Muse, an LLM (Meta's personal AI agent, powered by the Muse Wonder
-model), under his direction. This project is not affiliated with or
+model), under the maintainer's direction. This project is not affiliated with or
 endorsed by Meta. The
 generator, runtime, shim, build scripts, and docs are LLM-written and
 were not reviewed line by line by a human. `Generated.cs` and
