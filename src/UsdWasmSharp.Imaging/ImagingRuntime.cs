@@ -364,16 +364,24 @@ internal sealed class ImagingInstance : IDisposable
 
     public void Dispose() => _store.Dispose();
 
+    /// <summary>Span over guest memory at a wasm32 address. Guest
+    /// addresses are int bit patterns of wasm32 addresses (the
+    /// imaging module is also linked for up to 4 GiB of linear
+    /// memory), so zero-extend via uint before Wasmtime widens the
+    /// address to Int64 — same rule as UsdRuntime.MemSpan.</summary>
+    private Span<byte> MemSpan(int address, int length) =>
+        _memory.GetSpan((uint)address, length);
+
     internal ExtractedScene Extract(byte[] stageBytes, string extension)
     {
         int dataPtr = 0, extPtr = 0;
         try
         {
             dataPtr = _malloc.Invoke(stageBytes.Length);
-            stageBytes.CopyTo(_memory.GetSpan(dataPtr, stageBytes.Length));
+            stageBytes.CopyTo(MemSpan(dataPtr, stageBytes.Length));
             byte[] extBytes = Encoding.ASCII.GetBytes(extension + "\0");
             extPtr = _malloc.Invoke(extBytes.Length);
-            extBytes.CopyTo(_memory.GetSpan(extPtr, extBytes.Length));
+            extBytes.CopyTo(MemSpan(extPtr, extBytes.Length));
             if (_openBuffer.Invoke(dataPtr, stageBytes.Length, extPtr) != 1)
                 throw new ImagingException(
                     $"stage open failed: {LastError()}");
@@ -399,7 +407,7 @@ internal sealed class ImagingInstance : IDisposable
         try
         {
             _lastError.Invoke(ptr, n);
-            return Encoding.UTF8.GetString(_memory.GetSpan(ptr, n));
+            return Encoding.UTF8.GetString(MemSpan(ptr, n));
         }
         finally { _free.Invoke(ptr); }
     }
@@ -412,7 +420,7 @@ internal sealed class ImagingInstance : IDisposable
         try
         {
             fn.Invoke(ptr, n);
-            return Encoding.UTF8.GetString(_memory.GetSpan(ptr, n));
+            return Encoding.UTF8.GetString(MemSpan(ptr, n));
         }
         finally { _free.Invoke(ptr); }
     }
@@ -432,7 +440,7 @@ internal sealed class ImagingInstance : IDisposable
         try
         {
             fn.Invoke(meshIndex, ptr, n);
-            var span = _memory.GetSpan(ptr, n * sizeof(float));
+            var span = MemSpan(ptr, n * sizeof(float));
             var floats = new float[n];
             System.Runtime.InteropServices.MemoryMarshal
                 .Cast<byte, float>(span).CopyTo(floats.AsSpan());
@@ -460,7 +468,7 @@ internal sealed class ImagingInstance : IDisposable
         try
         {
             fn.Invoke(meshIndex, ptr, n);
-            var span = _memory.GetSpan(ptr, n * sizeof(int));
+            var span = MemSpan(ptr, n * sizeof(int));
             var outp = new int[n];
             System.Runtime.InteropServices.MemoryMarshal
                 .Cast<byte, int>(span).CopyTo(outp.AsSpan());

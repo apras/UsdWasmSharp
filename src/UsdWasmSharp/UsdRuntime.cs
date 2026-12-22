@@ -1390,6 +1390,12 @@ internal sealed class RuntimeInstance
     // low-memory 256 KiB / 64 KiB.
     private readonly int _scratchShrinkThreshold;
     private readonly int _scratchSmallUse;
+    // Guest addresses (_inPtr/_outPtr and every pointer returned by
+    // _malloc or a shim export) are int BIT PATTERNS of wasm32
+    // addresses, not signed quantities: with the module linked for
+    // up to 4 GiB of linear memory an address may have the top bit
+    // set. Handles and lengths are plain ints. The two meet only in
+    // MemSpan, which zero-extends the bit pattern for Wasmtime.
     private int _inPtr, _inCap, _outPtr, _outCap;
     private int _inLastUsed, _outLastUsed;
 
@@ -1594,7 +1600,7 @@ internal sealed class RuntimeInstance
         int ptr = Guard(() => _malloc.Invoke(bytes.Length));
         try
         {
-            bytes.CopyTo(_memory!.GetSpan(ptr, bytes.Length));
+            bytes.CopyTo(MemSpan(ptr, bytes.Length));
             int rc = Guard(() => export.Invoke(ptr));
             if (rc < 0) throw new UsdException(LastError());
             return rc;
@@ -1688,7 +1694,7 @@ internal sealed class RuntimeInstance
         try
         {
             int len = Math.Min(Guard(() => _lastError.Invoke(ptr, cap)), cap);
-            return Encoding.UTF8.GetString(_memory!.GetSpan(ptr, len));
+            return Encoding.UTF8.GetString(MemSpan(ptr, len));
         }
         finally { FreeQuiet(ptr); }
     }
@@ -1804,6 +1810,16 @@ internal sealed class RuntimeInstance
         HostAllocator.TryTrim();
     }
 
+    /// <summary>Span over guest memory at a wasm32 address.
+    /// Wasmtime's Memory.GetSpan takes an Int64 address, so the int
+    /// bit pattern must be zero-extended via uint: a plain (long)
+    /// conversion sign-extends, and every address at or above 2 GiB
+    /// would go negative and throw ArgumentOutOfRangeException.
+    /// All guest-memory reads/writes in this class go through here.
+    /// </summary>
+    private Span<byte> MemSpan(int address, int length) =>
+        _memory!.GetSpan((uint)address, length);
+
     private unsafe byte* SpanPtr(Span<byte> span) =>
         (byte*)Unsafe.AsPointer(ref MemoryMarshal.GetReference(span));
 
@@ -1863,7 +1879,7 @@ internal sealed class RuntimeInstance
         EnsureScratch(ref _inPtr, ref _inCap, Math.Max(1, args.Length),
                       _inLastUsed);
         EnsureScratch(ref _outPtr, ref _outCap, ScratchFloor, _outLastUsed);
-        args.CopyTo(_memory!.GetSpan(_inPtr, args.Length));
+        args.CopyTo(MemSpan(_inPtr, args.Length));
         _inLastUsed = args.Length;
         int argsLen = args.Length;
         var pendingPtr = ResolvePendingPtr();
@@ -1885,7 +1901,7 @@ internal sealed class RuntimeInstance
                 {
                     return new RawResult
                     {
-                        Ptr = SpanPtr(_memory!.GetSpan(ptr, rc)),
+                        Ptr = SpanPtr(MemSpan(ptr, rc)),
                         Len = rc,
                         Pending = true,
                     };
@@ -1902,7 +1918,7 @@ internal sealed class RuntimeInstance
         {
             return new RawResult
             {
-                Ptr = SpanPtr(_memory!.GetSpan(_outPtr, Math.Max(1, rc))),
+                Ptr = SpanPtr(MemSpan(_outPtr, Math.Max(1, rc))),
                 Len = rc,
                 Pending = false,
             };
@@ -1941,7 +1957,7 @@ internal sealed class RuntimeInstance
         if (rc != 1)
             throw new UsdException($"{name} returned unexpected status {rc}");
         _outLastUsed = 8;
-        scalar = _memory!.GetSpan(_outPtr, 8);
+        scalar = MemSpan(_outPtr, 8);
         return UsdRuntime.FastStatus.Value;
     }
 
@@ -2149,8 +2165,8 @@ internal sealed class RuntimeInstance
             int extPtr = Guard(() => _malloc.Invoke(extBytes.Length));
             try
             {
-                data.CopyTo(_memory!.GetSpan(dataPtr, data.Length));
-                extBytes.CopyTo(_memory!.GetSpan(extPtr, extBytes.Length));
+                data.CopyTo(MemSpan(dataPtr, data.Length));
+                extBytes.CopyTo(MemSpan(extPtr, extBytes.Length));
                 int h = Guard(() => _stageOpenBuffer.Invoke(dataPtr, data.Length, extPtr));
                 if (h == 0) throw new UsdException(LastError());
                 return h;
@@ -2173,7 +2189,7 @@ internal sealed class RuntimeInstance
             int ptr = Guard(() => _malloc.Invoke(bytes.Length));
             try
             {
-                bytes.CopyTo(_memory!.GetSpan(ptr, bytes.Length));
+                bytes.CopyTo(MemSpan(ptr, bytes.Length));
                 int h = Guard(() => _valueTypeNameFromToken.Invoke(ptr));
                 if (h == 0) throw new UsdException(LastError());
                 return h;
@@ -2192,7 +2208,7 @@ internal sealed class RuntimeInstance
             int ptr = Guard(() => _malloc.Invoke(bytes.Length));
             try
             {
-                bytes.CopyTo(_memory!.GetSpan(ptr, bytes.Length));
+                bytes.CopyTo(MemSpan(ptr, bytes.Length));
                 int h = Guard(() => _stageOpenWasi.Invoke(ptr));
                 if (h == 0) throw new UsdException(LastError());
                 return h;
@@ -2225,7 +2241,7 @@ internal sealed class RuntimeInstance
             int ptr = Guard(() => _malloc.Invoke(bytes.Length));
             try
             {
-                bytes.CopyTo(_memory!.GetSpan(ptr, bytes.Length));
+                bytes.CopyTo(MemSpan(ptr, bytes.Length));
                 int h = Guard(() => _stageCacheOpen.Invoke(
                     cacheHandle, ptr, loadSet));
                 if (h == 0) throw new UsdException(LastError());
@@ -2252,7 +2268,7 @@ internal sealed class RuntimeInstance
             int ptr = Guard(() => _malloc.Invoke(bytes.Length));
             try
             {
-                bytes.CopyTo(_memory!.GetSpan(ptr, bytes.Length));
+                bytes.CopyTo(MemSpan(ptr, bytes.Length));
                 int h = Guard(() => _stageCacheOpenWasi.Invoke(
                     cacheHandle, ptr, loadSet));
                 if (h == 0) throw new UsdException(LastError());
@@ -2281,8 +2297,8 @@ internal sealed class RuntimeInstance
             int extPtr = Guard(() => _malloc.Invoke(extBytes.Length));
             try
             {
-                data.CopyTo(_memory!.GetSpan(dataPtr, data.Length));
-                extBytes.CopyTo(_memory!.GetSpan(
+                data.CopyTo(MemSpan(dataPtr, data.Length));
+                extBytes.CopyTo(MemSpan(
                     extPtr, extBytes.Length));
                 int h = Guard(() => _stageCacheOpenBuffer.Invoke(
                     cacheHandle, dataPtr, data.Length, extPtr,
