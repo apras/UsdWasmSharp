@@ -132,6 +132,13 @@ internal static class Program
         // Initialize cycle against a staged ~2.5 GiB tree whose
         // mirror alone exceeds the old 2 GiB ceiling. Direct
         // assertions only.
+        // Host file access (Route C): own Initialize cycle against
+        // a staged tree served through the HostFs backend — no
+        // mirror, on-demand reads, write-through. Direct
+        // assertions only.
+        Area("host-file-access",
+             () => HostFileAccess.RunPhase(wasm, cache));
+
         Area("large-memory",
              () => LargeMemory.RunPhase(wasm, cache));
 

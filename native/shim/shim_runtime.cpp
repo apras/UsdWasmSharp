@@ -29,6 +29,7 @@ RAW_WASI("fd_filestat_get") __wasi_errno_t raw_fd_filestat_get(__wasi_fd_t, __wa
 }
 
 #include "shim_common.h"
+#include "hostfs_backend.h"
 #include "pxr/base/gf/timeCode.h"
 #include "pxr/base/plug/registry.h"
 #include "pxr/base/tf/errorMark.h"
@@ -429,6 +430,11 @@ bool decodeValue(Reader& r, VtValue& out) {
 // files on usd_sync_data(). Manifest maps relative path -> size.
 static std::map<std::string, uint64_t> g_dataManifest;
 static bool g_dataMirrored = false;
+// Route C (opt-in): /data is served directly from the preopen by
+// the HostFs WASMFS backend (hostfs_backend.cpp); nothing is
+// mirrored, and g_dataMirrored stays false, which also makes
+// usd_sync_data a no-op (writes already reached the host).
+static bool g_hostFs = false;
 static int g_syncSeen = 0;
 static int g_syncErrno = 0;
 
@@ -763,6 +769,9 @@ extern "C" int usd_mirror_file(const char* relPath) {
                           (relPath ? relPath : "(null)");
             return -1;
         }
+        // HostFs mode: every preopen file is already visible under
+        // /data; a "copy-in" would copy each host file onto itself.
+        if (g_hostFs) return 0;
         std::string rel = relPath;
         size_t slash = rel.find_last_of('/');
         std::string dir =
@@ -805,6 +814,8 @@ extern "C" int usd_mirror_dir(const char* relPath) {
             g_lastError = "usd_mirror_dir: invalid path " + rel;
             return -1;
         }
+        // HostFs mode: see usd_mirror_file (nothing to copy in).
+        if (g_hostFs) return 0;
         __wasi_fd_t fd = 0;
         if (!openPreopenDir(rel, fd)) {
             g_lastError = "usd_mirror_dir: cannot open preopen dir " + rel;
@@ -850,7 +861,16 @@ extern "C" int usd_init() {
     }
     PlugRegistry::GetInstance().RegisterPlugins("/usd/lib/usd");
     PlugRegistry::GetInstance().RegisterPlugins("/usd/share/usd");
-    mirrorPreopen();
+    // Route C (opt-in, USD_WASM_SHARP_HOSTFS=1 from
+    // UsdOptions.HostFileAccess): mount the HostFs backend at /data
+    // instead of mirroring the preopen into guest memory. When the
+    // mount does not happen (no preopen configured), fall back to
+    // the mirror, which no-ops in that case as well.
+    const char* hostfsEnv = getenv("USD_WASM_SHARP_HOSTFS");
+    if (hostfsEnv && hostfsEnv[0] == '1' && usd_hostfs_mount_data())
+        g_hostFs = true;
+    else
+        mirrorPreopen();
     return 0;
 }
 
@@ -1064,7 +1084,12 @@ static bool readWasiFileBytes(const char* relPath,
 
 extern "C" int usd_stage_open_wasi(const char* relPath) {
     try {
-        if (g_dataMirrored) {
+        // In place when /data has the file: mirrored at init, or
+        // served directly by the HostFs backend (Route C). The
+        // /tmp-copy fallback below would break the file's relative
+        // references/payloads, so it is only for files that are
+        // not under /data at all.
+        if (g_dataMirrored || g_hostFs) {
             std::string guest = std::string("/data/") + relPath;
             struct stat st;
             if (stat(guest.c_str(), &st) == 0 && S_ISREG(st.st_mode)) {
@@ -1159,10 +1184,11 @@ extern "C" int usd_stage_cache_open_wasi(int cacheH,
             return fail("usd_stage_cache_open_wasi: null path"), 0;
         auto cache = getStageCache(cacheH);
         if (!cache) return 0;
-        // Same resolution as usd_stage_open_wasi: the /data mirror
-        // when it has the file, otherwise read the bytes via raw
-        // WASI and open the content-addressed /tmp copy.
-        if (g_dataMirrored) {
+        // Same resolution as usd_stage_open_wasi: the /data tree
+        // when it has the file (mirrored, or served in place by
+        // HostFs), otherwise read the bytes via raw WASI and open
+        // the content-addressed /tmp copy.
+        if (g_dataMirrored || g_hostFs) {
             std::string guest = std::string("/data/") + relPath;
             struct stat st;
             if (stat(guest.c_str(), &st) == 0 && S_ISREG(st.st_mode))

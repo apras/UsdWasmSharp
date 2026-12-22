@@ -68,7 +68,7 @@ pxr との差分テスト・実 OSS アセットを含むテストスイート�
 ## 導入とモジュール取得
 
 - ソースは本リポジトリ、モジュール本体（`usd_fullapi.wasm`、
-  約18.3MB（18,338,011 bytes）、Brotli 圧縮で約2.43MB）は GitHub Releases で
+  約18.3MB（18,351,529 bytes）、Brotli 圧縮で約2.43MB）は GitHub Releases で
   配布します。モジュール本体は git 履歴に入れず、ローカルビルドの
   ハッシュを
   [`native/usd_fullapi.wasm.sha256`](native/usd_fullapi.wasm.sha256)
@@ -168,6 +168,27 @@ belong to the instance that created them.
 開き、必要なペイロードだけを選択的にロードできることを
 実測で確認済みです。指定が無ければ従来どおり全量ミラーで、
 既存の使い方の挙動は変わりません。
+
+### ホストファイル直接アクセス（実験的）
+
+`UsdOptions.HostFileAccess = true`（プールは
+`UsdRuntimePoolOptions.HostFileAccess`）で、dataDir をゲストへ
+ミラーせず、モジュール内の WASMFS カスタムバックエンド経由で
+WASI プリオープンを直接読み書きするモードです。開いたファイルの
+内容だけがオンデマンドでゲストメモリに入り、書き込みは即ホストへ
+届くため、`SyncDataDir` / `SyncFile` / `SyncDirectory` は
+no-op（0 を返す）になります。既定は従来どおり全量ミラーで、
+既存の使い方の挙動は変わりません。
+
+実測（Moana Island Scene フル島、総量 3,277,024,210 bytes、
+同一モジュールでの対照測定）: 全量ミラーの open + 走査
+9,458ms / ピーク RSS 約3.77GiB に対し、本モードは 10,830ms /
+約0.71GiB で、prim 数（135,034）とチェックサムはネイティブ
+pxr と一致しました。時間は約1割増しですが、ミラー分のメモリ
+（約3.05GiB）が丸ごと作業メモリに回ります。代償として、
+ゲストから見えるファイルのメタデータ（権限ビット・
+タイムスタンプ）は実ホストのものではなく合成値です。
+詳細は docs/features.md を参照してください。
 
 ### カスタムスキーマ（コードレス）
 
@@ -289,7 +310,9 @@ Wasmtime コンパイル済みコード等のホスト側です。代償（起�
   （135,034 prim）は全量ミラーで open + 走査でき、ネイティブ
   pxr と prim 数・チェックサム一致を確認済みです（2026-12-22、
   ピーク RSS 約3.7GiB）。遅延ミラーで初期集合を絞れば上限は
-  「実際にミラーした分 + 作業メモリ」に移ります。上限を超える
+  「実際にミラーした分 + 作業メモリ」に移ります。HostFileAccess
+  （実験的）ではミラー自体が無くなり、上限は「実際に開いた分の
+  作業メモリ」に移ります（同条件でピーク RSS 約0.71GiB）。上限を超える
   と初期化や open が UsdTrapException で失敗することが
   あります。プールで複数インスタンスを使う場合は、
   インスタンスごとに最大4GiB 級の見積もりが要ります。
@@ -347,7 +370,7 @@ WASI プリオープンで明示したディレクトリと、ホストから渡
 > Wasmtime 51.0.2 は Godot サンプルの Android 経路でも必要な版です
 > （条件の詳細は `samples-godot/README.md` を参照）。
 
-基準モジュール:  約18.3MB（18,338,011 bytes）
+基準モジュール:  約18.3MB（18,351,529 bytes）
 （OpenUSD 本体 -O3 + shim -Oz リンク）、
 SHA-256 は [`native/usd_fullapi.wasm.sha256`](native/usd_fullapi.wasm.sha256)
 を参照。これはローカルビルドの基準値で、Release 資産は CI で

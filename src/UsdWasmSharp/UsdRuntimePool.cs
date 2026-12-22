@@ -40,6 +40,17 @@ public sealed class UsdRuntimePoolOptions
     /// exactly the previous behavior.</summary>
     public IReadOnlyList<string>? InitialMirrorFiles { get; set; }
 
+    /// <summary>Serve every pool instance's
+    /// <see cref="DataDirectory"/> directly from the host instead
+    /// of mirroring it per instance (Route C; experimental).
+    /// Same semantics as UsdOptions.HostFileAccess — note that
+    /// this also removes the mirror's write isolation: guest
+    /// writes from any instance land in the shared host directory
+    /// immediately. Null-valued combination rules match
+    /// UsdOptions (requires a DataDirectory, conflicts with
+    /// InitialMirrorFiles).</summary>
+    public bool HostFileAccess { get; set; }
+
     /// <summary>Virtual-memory reserve cap applied to every pool
     /// instance at creation (see
     /// UsdRuntime.SetVirtualMemoryReserveCap). Null = shim default
@@ -130,7 +141,7 @@ public sealed class UsdRuntimePool : IDisposable
             count, options.DataDirectory,
             options.VirtualMemoryReserveCapBytes, options.LowMemory,
             options.PluginPaths, options.EnvironmentVariables,
-            options.InitialMirrorFiles);
+            options.InitialMirrorFiles, options.HostFileAccess);
         return new UsdRuntimePool(instances, startup);
     }
 

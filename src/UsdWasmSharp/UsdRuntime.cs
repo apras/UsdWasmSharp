@@ -130,6 +130,31 @@ public sealed class UsdOptions
     /// Requires a DataDirectory.</summary>
     public IReadOnlyList<string>? InitialMirrorFiles { get; set; }
 
+    /// <summary>Serve the <see cref="DataDirectory"/> directly
+    /// from the host instead of mirroring it into the guest at
+    /// Initialize (Route C; experimental; default false). By
+    /// default the whole data directory is copied into the guest
+    /// "/data" tree at Initialize, so resident guest memory grows
+    /// with the tree's TOTAL size before any stage opens. With
+    /// host file access, the guest "/data" is backed by the WASI
+    /// preopen itself (a WASMFS custom backend in the module):
+    /// file content is read and written on demand through the
+    /// preopen, so only what a stage actually opens occupies
+    /// guest memory, and guest writes (layer edits, Export) land
+    /// in the host directory immediately —
+    /// <see cref="UsdRuntime.SyncDataDir"/> and the SyncFile /
+    /// SyncDirectory copy-ins become no-ops returning 0.
+    /// Requires a DataDirectory, and cannot be combined with
+    /// <see cref="InitialMirrorFiles"/> (there is no mirror to
+    /// restrict). Two honest caveats: guest-visible metadata is
+    /// the backend's (permission bits are synthesized, timestamps
+    /// are not the host files'), and the mode is per-Initialize —
+    /// it applies to the default runtime and, via
+    /// UsdRuntimePoolOptions.HostFileAccess, to pool instances.
+    /// Default false = the mirror, exactly the previous
+    /// behavior.</summary>
+    public bool HostFileAccess { get; set; }
+
     /// <summary>Explicit file for the serialized (precompiled) module
     /// cache. When set it wins over <see cref="CacheDirectory"/> and
     /// <see cref="EnableModuleCache"/>. When null and caching is
@@ -440,7 +465,7 @@ public static class UsdRuntime
                 dataDir, options.PluginPaths,
                 options.EnvironmentVariables,
                 options.InitialMirrorFiles, nameof(UsdOptions),
-                options.MaterialXLibraryPaths);
+                options.MaterialXLibraryPaths, options.HostFileAccess);
 
             string moduleHash;
             using (var fs = File.OpenRead(wasmPath))
@@ -524,7 +549,9 @@ public static class UsdRuntime
     /// same way and joined into PXR_MTLX_PLUGIN_SEARCH_PATHS (same
     /// merge order), and InitialMirrorFiles entries are validated and
     /// joined into USD_WASM_SHARP_MIRROR_INIT (the shim's init-mirror
-    /// manifest). Returns null when there is nothing to set, so
+    /// manifest), and HostFileAccess becomes USD_WASM_SHARP_HOSTFS=1
+    /// (the shim mounts the HostFs backend at "/data" instead of
+    /// mirroring). Returns null when there is nothing to set, so
     /// instances created without these options get exactly the
     /// previous environment. Throws on unresolvable plugin paths
     /// (see UsdOptions.PluginPaths for the accepted forms) and on
@@ -535,7 +562,8 @@ public static class UsdRuntime
             IReadOnlyDictionary<string, string>? environment,
             IReadOnlyList<string>? initialMirrorFiles,
             string optionsName,
-            IReadOnlyList<string>? materialXLibraryPaths)
+            IReadOnlyList<string>? materialXLibraryPaths,
+            bool hostFileAccess = false)
     {
         Dictionary<string, string>? env = null;
         if (environment != null)
@@ -600,6 +628,23 @@ public static class UsdRuntime
             (env ??= new Dictionary<string, string>())
                 ["USD_WASM_SHARP_MIRROR_INIT"] =
                 string.Join("\n", entries);
+        }
+
+        if (hostFileAccess)
+        {
+            if (dataDir == null)
+                throw new InvalidOperationException(
+                    $"{optionsName}.HostFileAccess requires a " +
+                    "DataDirectory: host file access serves the " +
+                    "preopened data directory.");
+            if (initialMirrorFiles != null)
+                throw new InvalidOperationException(
+                    $"{optionsName}.HostFileAccess cannot be combined " +
+                    "with InitialMirrorFiles: host file access does " +
+                    "not mirror the data directory, so there is no " +
+                    "init mirror to restrict.");
+            (env ??= new Dictionary<string, string>())
+                ["USD_WASM_SHARP_HOSTFS"] = "1";
         }
         return env;
     }
@@ -749,7 +794,8 @@ public static class UsdRuntime
                             IReadOnlyDictionary<string, string>? environment
                                 = null,
                             IReadOnlyList<string>? initialMirrorFiles
-                                = null)
+                                = null,
+                            bool hostFileAccess = false)
     {
         lock (InitGate)
         {
@@ -763,7 +809,8 @@ public static class UsdRuntime
             var guestEnvironment = ComposeGuestEnvironment(
                 dataDir, pluginPaths, environment,
                 initialMirrorFiles, nameof(UsdRuntimePoolOptions),
-                materialXLibraryPaths: null);
+                materialXLibraryPaths: null,
+                hostFileAccess: hostFileAccess);
             var instances = new RuntimeInstance[count];
             var startup = new long[count];
             int made = 0;
@@ -1533,7 +1580,9 @@ internal sealed class RuntimeInstance
     /// (e.g. UsdStage.Export("/data/...")) to the host data directory.
     /// The preopen tree is mirrored into the WASM filesystem at init
     /// because WASMFS cannot see the WASI preopen directly; exports land
-    /// in the mirror until synced. Returns files written.</summary>
+    /// in the mirror until synced. Returns files written. With
+    /// HostFileAccess there is no mirror and writes already reached
+    /// the host, so this returns 0.</summary>
     public int SyncDataDir()
     {
         lock (Gate)
