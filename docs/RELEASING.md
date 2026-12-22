@@ -109,7 +109,12 @@ Before tagging:
    "Version stamp set" above updated (`<Version>` in the csproj
    must equal the tag being created, without the `v`), and
    `bash scripts/check-version-stamps.sh` passing.
-2. Make sure CI is green on `main` at that commit.
+2. Review `.github/release-notes-template.md` in full against
+   the current README limits and features — every number, limit,
+   verification description, and version reference in the
+   template must match the release being prepared; fix any
+   staleness before tagging.
+3. Make sure CI is green on `main` at that commit.
 
 Then tag and push:
 
@@ -170,6 +175,10 @@ Notes on the automated flow:
   published release: `bash scripts/fetch-module.sh vX.Y.Z`
   (defaults to `apras/UsdWasmSharp`; `USD_WASM_SHARP_REPO`
   overrides) in a clean clone, then `bash scripts/verify.sh`.
+- After the Release is published, read the published release
+  notes once and report any staleness found; fix the template on
+  `main` for the next release (and correct the published notes
+  where possible).
 
 ### Manual fallback
 
