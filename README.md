@@ -72,7 +72,67 @@ UsdRuntime.Shutdown();
 pxr との差分テスト・実 OSS アセットを含むテストスイートは
 [`tests/Suite/`](tests/Suite/) です。
 
+## 強み
+
+- **最新の OpenUSD を全面カバー**: OpenUSD 26.11.1 を対象に、
+  型付き C# API 181 クラス・8,850 メソッド（C++ API の 94.8%）を
+  生成器で生成しています。MaterialX はコアと Imaging の
+  両モジュールに含まれます。
+- **サンドボックス実行**: USD のパースと合成は WebAssembly /
+  Wasmtime の中で実行されます。壊れたファイルや想定外の入力は
+  `UsdTrapException` として捕捉でき、ホストプロセス自体は
+  落ちません。
+- **大規模シーンでのメモリ**: ホストファイル直接アクセス
+  （HostFileAccess）を使うと、Moana アイランド全体の open で
+  ピーク RSS は約 0.71–0.75 GiB でした。2026-12-22 に行った
+  ネイティブ C# バインディング 2 種との比較計測では、相手方は
+  約 1.5–1.6 GiB でした（同一シーン・同一マシンでの計測結果
+  であり、あらゆるケースで成り立つ主張ではありません）。
+- **単一のポータブルなモジュール**: OS ごとにビルドし直す
+  必要がなく、Windows / Linux / macOS で同じモジュールが
+  同じ動作をします。再配布するネイティブバイナリは
+  ありません（Wasmtime は NuGet 依存として解決されます）。
+- **並列スループット**: `UsdRuntimePool` で複数の
+  ランタイムインスタンスを保持でき、独立したファイルや
+  ステージを並列に処理できます。
+
 ## 導入とモジュール取得
+
+### NuGet パッケージ（nuget.org への公開は 0.3.0 リリース時）
+
+- パッケージ ID は `UsdWasmSharp`（コア）と `UsdWasmSharp.Imaging`
+  （任意の Imaging 追加分）で、モジュールの分割（コア／Imaging、
+  取得スクリプトの分割）に対応した2パッケージ構成です。
+  Imaging はコアに依存しない独立パッケージです。
+  ```sh
+  dotnet add package UsdWasmSharp
+  dotnet add package UsdWasmSharp.Imaging   # 任意
+  ```
+- 各パッケージにはモジュールが Brotli 圧縮形
+  （`runtimes/any/native/usd_fullapi.wasm.br`、約2.43MB）で同梱され、
+  アプリの出力へコピーされます。`Usd.Initialize()` はパス指定なしで
+  同梱モジュールを自動探索し、初回だけユーザーキャッシュへ展開して
+  同梱の `.wasm.sha256` と照合します（モジュール版数ハンドシェイクも
+  従来どおり適用されます）。明示指定の `UsdOptions.WasmPath` や
+  環境変数も従来どおり使えます（`.wasm.br` のパスも指定できます）。
+  ローカルでのパッケージ作成は `bash scripts/pack-nuget.sh`、
+  ローカルフィードだけを使った消費者証明は
+  `bash tests/NugetConsumer/run_consumer_proof.sh` です。
+
+NuGet で入れる利点:
+
+- **導入が1コマンド**: モジュールのダウンロード・展開・配置を
+  手作業でやる必要がなく、`dotnet add package` だけで
+  ライブラリとモジュールがそろいます。
+- **バージョンがプロジェクトに固定される**: 利用する版は
+  `.csproj` に記録され、チーム全員・CI が同じ版で再現できます。
+  アップグレードも版番号を上げるだけです。
+- **パス設定ゼロ**: 同梱モジュールは自動探索されるため、
+  実行環境ごとにモジュール置き場を決めて配る運用が不要です。
+- **依存解決は NuGet 任せ**: Wasmtime など依存パッケージも
+  一緒に解決され、手元のネイティブ資産管理から解放されます。
+
+### ソースから（従来の取得スクリプト）
 
 - ソースは本リポジトリ、モジュール本体（`usd_fullapi.wasm`、
   約18.3MB（18,351,529 bytes）、Brotli 圧縮で約2.43MB）は GitHub Releases で
@@ -89,8 +149,7 @@ pxr との差分テスト・実 OSS アセットを含むテストスイート�
   記載のサイズはローカルビルド（基準モジュール）の値です。展開には `brotli` コマンドか
   Python の `brotli` モジュールが必要で、無い環境ではスクリプトが
   導入方法を表示します。ライブラリが勝手に
-  ダウンロードすることはありません。NuGet 配布は反応を見てから
-  検討します。
+  ダウンロードすることはありません。
 - `Usd.Initialize()` はモジュールを自動探索します。明示指定は
   `UsdRuntime.Initialize(new UsdOptions { WasmPath = ...,`
   `DataDirectory = ..., ModuleCachePath = ... })` で可能です。

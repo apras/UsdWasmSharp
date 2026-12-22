@@ -15,6 +15,10 @@
     <Description>Experimental generated typed C# bindings for OpenUSD 26.11.1 compiled to WebAssembly and hosted via Wasmtime. Not an official Pixar or AOUSD project.</Description>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageLicenseFile>LICENSE</PackageLicenseFile>
+    <PackageProjectUrl>https://github.com/apras/UsdWasmSharp</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/apras/UsdWasmSharp</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageTags>openusd;usd;webassembly;wasmtime;scene-description</PackageTags>
     <GeneratePackageOnBuild>false</GeneratePackageOnBuild>
   </PropertyGroup>
 
@@ -29,9 +33,16 @@
     <None Include="../../LICENSE" Pack="true" PackagePath="/" />
     <None Include="../../NOTICE" Pack="true" PackagePath="/" />
     <None Include="../../licenses/**" Pack="true" PackagePath="licenses/" />
-    <None Include="../../native/usd_fullapi.wasm" Pack="true"
+    <!-- The module ships brotli-compressed (usd_fullapi.wasm.br,
+         the same form as the GitHub Release assets, ~2.4 MB instead
+         of ~18 MB raw). It is generated from native/usd_fullapi.wasm
+         by scripts/pack-nuget.sh; the runtime decompresses it on
+         first Initialize (see UsdRuntime.MaterializeBrotliModule)
+         and verifies it against the .wasm.sha256 packed beside it.
+         The raw .wasm is never packed. -->
+    <None Include="../../native/usd_fullapi.wasm.br" Pack="true"
           PackagePath="runtimes/any/native/"
-          Condition="Exists('../../native/usd_fullapi.wasm')" />
+          Condition="Exists('../../native/usd_fullapi.wasm.br')" />
     <None Include="../../native/usd_fullapi.wasm.sha256" Pack="true"
           PackagePath="runtimes/any/native/" />
   </ItemGroup>
@@ -55,5 +66,12 @@
     <AdditionalFiles Include="PublicAPI.Shipped.txt" />
     <AdditionalFiles Include="PublicAPI.Unshipped.txt" />
   </ItemGroup>
+  <!-- Refuse to pack a module-less package: without the brotli
+       module the package would install fine but fail at Initialize.
+       scripts/pack-nuget.sh produces the .br from the raw module. -->
+  <Target Name="ValidateNugetModule" BeforeTargets="GenerateNuspec">
+    <Error Condition="!Exists('../../native/usd_fullapi.wasm.br')"
+           Text="native/usd_fullapi.wasm.br is missing: run scripts/pack-nuget.sh (it compresses native/usd_fullapi.wasm and packs) instead of a bare 'dotnet pack'." />
+  </Target>
 </Project>
 

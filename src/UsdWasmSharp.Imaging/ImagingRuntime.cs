@@ -10,6 +10,7 @@
 // calls are serialized on one gate and ImagingStage instances are
 // extracted one at a time. This mirrors the spike ABI deliberately:
 // extraction is a batch operation, not a live binding.
+using System.IO.Compression;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -84,7 +85,8 @@ public static class ImagingRuntime
                     "UsdWasmSharp.Imaging is already initialized; call " +
                     "ImagingRuntime.Shutdown() before initializing again.");
             }
-            string wasmPath = ResolveModulePath(options);
+            string wasmPath = MaterializeBrotliModule(
+                ResolveModulePath(options), options);
             string hash;
             using (var fs = File.OpenRead(wasmPath))
                 hash = Convert.ToHexString(SHA256.HashData(fs))
@@ -163,11 +165,17 @@ public static class ImagingRuntime
         candidates.Add(Path.Combine(baseDir, "usd_imaging.wasm"));
         candidates.Add(Path.Combine(baseDir, "runtimes", "any", "native",
                                     "usd_imaging.wasm"));
+        // Brotli form bundled in the UsdWasmSharp.Imaging NuGet
+        // package; decompressed by MaterializeBrotliModule below.
+        candidates.Add(Path.Combine(baseDir, "usd_imaging.wasm.br"));
+        candidates.Add(Path.Combine(baseDir, "runtimes", "any", "native",
+                                    "usd_imaging.wasm.br"));
         // 開発ツリー: 実行ディレクトリから上方向に native/ を探す。
         string? dir = Directory.GetCurrentDirectory();
         for (int i = 0; i < 6 && dir != null; i++)
         {
             candidates.Add(Path.Combine(dir, "native", "usd_imaging.wasm"));
+            candidates.Add(Path.Combine(dir, "native", "usd_imaging.wasm.br"));
             dir = Path.GetDirectoryName(dir);
         }
         foreach (string c in candidates)
@@ -177,6 +185,67 @@ public static class ImagingRuntime
             "scripts/build-imaging-module.sh, fetch it with " +
             "scripts/fetch-imaging-module.sh, pass ImagingOptions.WasmPath, " +
             $"or set {WasmPathEnvironmentVariable}.");
+    }
+
+    // Core ランタイムと同じ方式: .wasm.br (NuGet 同梱形式) は
+    // ユーザーキャッシュへ展開し、隣に .wasm.sha256 があれば照合する。
+    private static string MaterializeBrotliModule(string resolvedPath,
+                                                  ImagingOptions options)
+    {
+        if (!resolvedPath.EndsWith(".br", StringComparison.OrdinalIgnoreCase))
+            return resolvedPath;
+        string brHash;
+        using (var fs = File.OpenRead(resolvedPath))
+            brHash = Convert.ToHexString(SHA256.HashData(fs))
+                .ToLowerInvariant();
+        string cacheRoot = !string.IsNullOrEmpty(options.CacheDirectory)
+            ? Path.GetFullPath(options.CacheDirectory)
+            : Environment.GetEnvironmentVariable(CacheDirectoryEnvironmentVariable)
+                  is { Length: > 0 } envDir
+                ? Path.GetFullPath(envDir)
+                : DefaultCacheDirectory();
+        string dir = Path.Combine(cacheRoot, "brotli-modules");
+        Directory.CreateDirectory(dir);
+        string moduleName = Path.GetFileNameWithoutExtension(resolvedPath);
+        string outPath = Path.Combine(dir, $"{moduleName}-{brHash[..32]}.wasm");
+        string? expectedHash = null;
+        string shaPath = resolvedPath[..^3] + ".sha256";
+        if (File.Exists(shaPath))
+            expectedHash = File.ReadAllText(shaPath)
+                .Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)
+                .FirstOrDefault()?.ToLowerInvariant();
+        if (File.Exists(outPath) && expectedHash != null)
+        {
+            using var fs = File.OpenRead(outPath);
+            if (Convert.ToHexString(SHA256.HashData(fs)).ToLowerInvariant()
+                != expectedHash)
+                File.Delete(outPath);
+        }
+        if (!File.Exists(outPath))
+        {
+            string tmpPath = outPath + $".tmp-{Environment.ProcessId}";
+            using (var input = File.OpenRead(resolvedPath))
+            using (var brotli = new BrotliStream(input, CompressionMode.Decompress))
+            using (var output = File.Create(tmpPath))
+                brotli.CopyTo(output);
+            if (expectedHash != null)
+            {
+                using var fs = File.OpenRead(tmpPath);
+                if (Convert.ToHexString(SHA256.HashData(fs)).ToLowerInvariant()
+                    != expectedHash)
+                {
+                    File.Delete(tmpPath);
+                    throw new ImagingException(
+                        $"Brotli module {resolvedPath} failed its " +
+                        $"SHA-256 check against {shaPath}; reinstall " +
+                        "the package or re-fetch the module.");
+                }
+            }
+            try { File.Move(tmpPath, outPath); }
+            catch (IOException) when (File.Exists(outPath))
+            { File.Delete(tmpPath); }
+        }
+        return outPath;
     }
 
     private static string? ResolveCachePath(ImagingOptions options, string hash)

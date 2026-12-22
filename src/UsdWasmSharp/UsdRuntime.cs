@@ -4,6 +4,7 @@
 // UsdRuntime.Initialize(...).
 using System.Buffers.Binary;
 using System.Diagnostics;
+using System.IO.Compression;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
@@ -508,7 +509,8 @@ public static class UsdRuntime
                     "UsdWasmSharp is already initialized; call " +
                     "Usd.Shutdown() before initializing with different options.");
             }
-            string wasmPath = ResolveModulePath(options);
+            string wasmPath = MaterializeBrotliModule(
+                ResolveModulePath(options), options);
             string? dataDir = options.DataDirectory;
             if (dataDir != null && !Directory.Exists(dataDir))
                 throw new DirectoryNotFoundException(
@@ -1320,8 +1322,91 @@ public static class UsdRuntime
                 searched.Add(candidate);
                 if (File.Exists(candidate)) return candidate;
             }
+            // Brotli-compressed form, as shipped in the NuGet package
+            // (and in GitHub Release assets): decompressed on demand
+            // by MaterializeBrotliModule. Raw files win when both
+            // are present.
+            foreach (string name in ModuleFileNames)
+            {
+                string candidate = Path.Combine(candidateDir, name + ".br");
+                searched.Add(candidate);
+                if (File.Exists(candidate)) return candidate;
+            }
         }
         return null;
+    }
+
+    /// <summary>Return a loadable .wasm path for a resolved module
+    /// path. A raw .wasm is returned unchanged. A brotli-compressed
+    /// module (path ending in .wasm.br, the form bundled in the
+    /// NuGet packages) is decompressed once into the per-user cache
+    /// directory, keyed by the compressed file's SHA-256, and the
+    /// decompressed path is returned. When a sibling .wasm.sha256
+    /// file sits next to the .br (the package layout), the
+    /// decompressed bytes are verified against it and a mismatch is
+    /// an error, never a silent load. The module-version handshake
+    /// in RuntimeInstance still applies to the decompressed module,
+    /// exactly as for a raw module.</summary>
+    private static string MaterializeBrotliModule(string resolvedPath,
+                                                  UsdOptions options)
+    {
+        if (!resolvedPath.EndsWith(".br", StringComparison.OrdinalIgnoreCase))
+            return resolvedPath;
+
+        string brHash;
+        using (var fs = File.OpenRead(resolvedPath))
+            brHash = Convert.ToHexString(SHA256.HashData(fs))
+                .ToLowerInvariant();
+        string cacheRoot = !string.IsNullOrEmpty(options.CacheDirectory)
+            ? Path.GetFullPath(options.CacheDirectory)
+            : Environment.GetEnvironmentVariable(CacheDirectoryEnvironmentVariable)
+                  is { Length: > 0 } envDir
+                ? Path.GetFullPath(envDir)
+                : DefaultCacheDirectory();
+        string dir = Path.Combine(cacheRoot, "brotli-modules");
+        Directory.CreateDirectory(dir);
+        string moduleName = Path.GetFileNameWithoutExtension(resolvedPath);
+        string outPath = Path.Combine(dir, $"{moduleName}-{brHash[..32]}.wasm");
+
+        // Optional integrity record shipped next to the .br:
+        // "<sha256>  <basename>" for the decompressed module.
+        string? expectedHash = null;
+        string shaPath = resolvedPath[..^3] + ".sha256";
+        if (File.Exists(shaPath))
+            expectedHash = File.ReadAllText(shaPath)
+                .Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)
+                .FirstOrDefault()?.ToLowerInvariant();
+
+        if (File.Exists(outPath) && expectedHash != null &&
+            HashFile(outPath) != expectedHash)
+            File.Delete(outPath); // stale/corrupt cache entry: rebuild below
+        if (!File.Exists(outPath))
+        {
+            string tmpPath = outPath + $".tmp-{Environment.ProcessId}";
+            using (var input = File.OpenRead(resolvedPath))
+            using (var brotli = new BrotliStream(input, CompressionMode.Decompress))
+            using (var output = File.Create(tmpPath))
+                brotli.CopyTo(output);
+            if (expectedHash != null && HashFile(tmpPath) != expectedHash)
+            {
+                File.Delete(tmpPath);
+                throw new UsdException(
+                    $"Brotli module {resolvedPath} decompressed but its " +
+                    $"SHA-256 does not match {shaPath}; the package or " +
+                    "download is corrupt. Reinstall the package or " +
+                    "re-fetch the module.");
+            }
+            try { File.Move(tmpPath, outPath); }
+            catch (IOException) when (File.Exists(outPath))
+            { File.Delete(tmpPath); } // a concurrent Initialize won
+        }
+        return outPath;
+    }
+
+    private static string HashFile(string path)
+    {
+        using var fs = File.OpenRead(path);
+        return Convert.ToHexString(SHA256.HashData(fs)).ToLowerInvariant();
     }
 
     // --------------------------------------------------- module cache

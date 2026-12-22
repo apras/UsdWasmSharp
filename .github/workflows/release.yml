@@ -23,6 +23,14 @@
 # If a Release for the tag already exists, the create step fails
 # loudly; this workflow never overwrites a published Release.
 #
+# The same run also packs the NuGet packages (UsdWasmSharp and
+# UsdWasmSharp.Imaging, via scripts/pack-nuget.sh) and attaches the
+# .nupkg files to the Release (or to the dry-run artifact). On a
+# real Release it then pushes the packages to nuget.org, but only
+# when the NUGET_API_KEY secret is set; without the secret the push
+# step logs a skip and succeeds, so releases keep working before a
+# nuget.org account exists.
+#
 # The build steps mirror .github/workflows/ci.yml (setup-emsdk +
 # scripts/build-module.sh, same OpenUSD install-prefix cache key).
 # The imaging module (scripts/build-imaging-module.sh) is built in
@@ -257,6 +265,18 @@ jobs:
             echo "imaging_sha256=$(cut -d' ' -f1 dist/usd_imaging.wasm.sha256)"
           } >> "$GITHUB_OUTPUT"
 
+      # Pack the NuGet packages from the modules built above.
+      # pack-nuget.sh compresses native/*.wasm to .wasm.br
+      # (brotli q11, python3-brotli is installed earlier) and runs
+      # dotnet pack for both projects; the csproj guard refuses to
+      # pack if a .br is missing.
+      - name: Pack NuGet packages
+        shell: bash
+        run: |
+          set -o pipefail
+          bash scripts/pack-nuget.sh dist/nuget 2>&1 | tee pack-nuget.log
+          ls -l dist/nuget
+
       - name: Compose release notes
         shell: bash
         env:
@@ -318,6 +338,7 @@ jobs:
             dist/usd_fullapi.wasm.sha256
             dist/usd_imaging.wasm.br
             dist/usd_imaging.wasm.sha256
+            dist/nuget/*.nupkg
             release-notes.md
           if-no-files-found: error
           retention-days: 14
@@ -341,4 +362,26 @@ jobs:
             dist/usd_fullapi.wasm.br \
             dist/usd_fullapi.wasm.sha256 \
             dist/usd_imaging.wasm.br \
-            dist/usd_imaging.wasm.sha256
+            dist/usd_imaging.wasm.sha256 \
+            dist/nuget/UsdWasmSharp.${{ steps.params.outputs.version }}.nupkg \
+            dist/nuget/UsdWasmSharp.Imaging.${{ steps.params.outputs.version }}.nupkg
+
+      # Push to nuget.org only on a real Release and only when the
+      # NUGET_API_KEY secret exists; a missing secret is a clean
+      # skip (exit 0), never a failed release.
+      - name: Push NuGet packages to nuget.org (skipped without NUGET_API_KEY)
+        if: steps.params.outputs.dry_run != 'true'
+        shell: bash
+        env:
+          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "${NUGET_API_KEY:-}" ]; then
+            echo "NUGET_API_KEY secret is not set; skipping the nuget.org push."
+            echo "The .nupkg files are attached to the GitHub Release instead."
+            exit 0
+          fi
+          dotnet nuget push "dist/nuget/*.nupkg" \
+            --api-key "$NUGET_API_KEY" \
+            --source https://api.nuget.org/v3/index.json \
+            --skip-duplicate
