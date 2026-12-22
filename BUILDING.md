@@ -76,7 +76,9 @@ with MaterialX support (`PXR_ENABLE_MATERIALX_SUPPORT=ON`, full
 standard library embedded; see the patch notes in step 2/3 above).
 Current module: **18,338,011 bytes** (brotli-11: 2,426,076 bytes),
 sha256
-`45d19bd00e71a9a0d026fb9ff42e2bfb8b5835661dc6483237ce8dac06a79049`.
+`d9e5691e5c2a7c70fa71aeaaa2a758432e6da4613827706ec8bb6d29dfe328c8`
+(relinked 2026-12-22 with -sMAXIMUM_MEMORY=4294967296 for the
+4 GiB linear-memory ceiling; size and brotli size unchanged).
 The growth over the MaterialX-less module is about +2.43 MB raw
 (+15.3%) and +0.25 MB brotli (+11.5%) by A/B measurement the
 same day, about three quarters of it embedded standard-library
@@ -158,7 +160,8 @@ That single command, in order:
    `-Oz -msimd128 -fwasm-exceptions -sWASM_LEGACY_EXCEPTIONS=0
    -sSUPPORT_LONGJMP=wasm --use-port=zlib -sSTANDALONE_WASM=1
    -sWASMFS=1 --no-entry -sALLOW_MEMORY_GROWTH=1
-   -sSTACK_SIZE=8388608`, the hand-written export list, and
+   -sMAXIMUM_MEMORY=4294967296 -sSTACK_SIZE=8388608`, the
+   hand-written export list, and
    `-Wl,--wrap,mmap -Wl,--wrap,munmap -Wl,--wrap,mprotect`.
    The wrap flags are **required**: they interpose the large
    `PROT_NONE` virtual-memory reservations of the SdfPath node pools
@@ -173,7 +176,7 @@ That single command, in order:
    PXR_WORK_THREAD_LIMIT=1 (single-threaded TBB) and
    USDC_USE_PREAD=1 (crate files are read with pread instead of
    mmap -- WASMFS emulates mmap as a full copy into linear memory,
-   which would waste one file-size of the 2 GiB address space per
+   which would waste one file-size of the 4 GiB address space per
    opened crate). The imaging shim hdx_init sets the same two
    switches.
 6. Prints the module size, its sha256 (also written to
@@ -242,7 +245,7 @@ coverage is mentioned.
 ## Imaging module (optional)
 
 `scripts/build-imaging-module.sh` builds the separate imaging module
-`native/usd_imaging.wasm` (16,762,832 bytes; brotli-11: 2,614,563 bytes). The core module and its
+`native/usd_imaging.wasm` (16,762,832 bytes; brotli-11: 2,614,059 bytes). The core module and its
 build are untouched. Differences from the core build:
 
 - `build_usd.py` refuses imaging for the wasm target, so the script
