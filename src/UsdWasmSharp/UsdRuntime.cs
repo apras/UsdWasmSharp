@@ -126,9 +126,37 @@ public sealed class UsdOptions
     /// list mirrors nothing at init. The same set can also be
     /// declared data-side, without code, as a "_mirror_init.txt"
     /// file in the data directory root (one relative path per
-    /// line, '#' comments); this option wins over that file.
+    /// line, '#' comments), but only when
+    /// <see cref="UseDataDirectoryMirrorManifest"/> is set; this
+    /// option wins over that file either way.
     /// Requires a DataDirectory.</summary>
     public IReadOnlyList<string>? InitialMirrorFiles { get; set; }
+
+    /// <summary>Honor a "_mirror_init.txt" init-mirror manifest
+    /// placed in the <see cref="DataDirectory"/> root (one
+    /// '/'-separated relative path per line, '#' comments): when
+    /// true, Initialize restricts the init mirror to the files
+    /// the manifest lists, exactly like listing them in
+    /// <see cref="InitialMirrorFiles"/>. Default false: a manifest
+    /// file found in the data directory is IGNORED and the whole
+    /// tree is mirrored. This is a deliberate behavior change:
+    /// earlier versions applied a found manifest automatically,
+    /// with no signal to the caller, so opening a prepared tree
+    /// the ordinary way could silently under-resolve payload
+    /// trees whose files the manifest had not listed (the missing
+    /// files are only discovered inside composition, and a failed
+    /// payload composes nothing without throwing). Opt in only
+    /// for trees whose manifest you control. An explicit
+    /// <see cref="InitialMirrorFiles"/> (or a
+    /// USD_WASM_SHARP_MIRROR_INIT value supplied through
+    /// <see cref="EnvironmentVariables"/>) takes precedence over
+    /// the file in both modes. Whether the manifest was applied,
+    /// and how many files the init mirror copied, is reported by
+    /// <see cref="UsdRuntime.InitialMirrorManifestApplied"/> and
+    /// <see cref="UsdRuntime.InitialMirrorFileCount"/>. Requires
+    /// a DataDirectory; meaningless with
+    /// <see cref="HostFileAccess"/> (there is no mirror).</summary>
+    public bool UseDataDirectoryMirrorManifest { get; set; }
 
     /// <summary>Serve the <see cref="DataDirectory"/> directly
     /// from the host instead of mirroring it into the guest at
@@ -250,6 +278,13 @@ public static class Usd
     /// <see cref="UsdRuntime.SyncDirectory"/>.</summary>
     public static int SyncDirectory(string relativePath) =>
         UsdRuntime.SyncDirectory(relativePath);
+
+    /// <summary>Mirror the transitive file-dependency closure of
+    /// a root layer into guest "/data" (lazy mirroring). See
+    /// <see cref="UsdRuntime.SyncDependencies"/>.</summary>
+    public static IReadOnlyList<string> SyncDependencies(
+        string rootRelativePath) =>
+        UsdRuntime.SyncDependencies(rootRelativePath);
 
     /// <summary>Release retained result/scratch buffers on the
     /// ambient runtime and trim the host allocator. See
@@ -410,6 +445,23 @@ public static class UsdRuntime
     /// <summary>Module-cache file in effect after Initialize (whether
     /// it was read, written, or both); null when caching is disabled.</summary>
     public static string? ModuleCacheFilePath { get; private set; }
+
+    /// <summary>True when the default runtime's Initialize-time
+    /// mirror was gated by a "_mirror_init.txt" manifest found in
+    /// the data directory (only possible with
+    /// UsdOptions.UseDataDirectoryMirrorManifest set). False when
+    /// the init mirror was unrestricted, gated by
+    /// UsdOptions.InitialMirrorFiles or a caller-supplied
+    /// USD_WASM_SHARP_MIRROR_INIT environment value, or there was
+    /// no mirror (no DataDirectory, or HostFileAccess).</summary>
+    public static bool InitialMirrorManifestApplied { get; private set; }
+
+    /// <summary>Number of files the default runtime's
+    /// Initialize-time mirror copied into the guest "/data",
+    /// computed host-side from the same inputs the shim's gate
+    /// sees (the shim does not surface its own count). 0 when
+    /// there was no mirror. Reset by Shutdown.</summary>
+    public static int InitialMirrorFileCount { get; private set; }
     /// <summary>True after a successful Initialize, until Shutdown.</summary>
     public static bool IsInitialized
     {
@@ -465,7 +517,12 @@ public static class UsdRuntime
                 dataDir, options.PluginPaths,
                 options.EnvironmentVariables,
                 options.InitialMirrorFiles, nameof(UsdOptions),
-                options.MaterialXLibraryPaths, options.HostFileAccess);
+                options.MaterialXLibraryPaths, options.HostFileAccess,
+                options.UseDataDirectoryMirrorManifest);
+            var initMirror = AnalyzeInitMirror(
+                dataDir, options.InitialMirrorFiles,
+                options.UseDataDirectoryMirrorManifest,
+                options.EnvironmentVariables, options.HostFileAccess);
 
             string moduleHash;
             using (var fs = File.OpenRead(wasmPath))
@@ -485,8 +542,11 @@ public static class UsdRuntime
                 _default = new RuntimeInstance(
                     _engine, _module, dataDir, id: 0, name: "default",
                     lowMemory: options.LowMemory,
-                    environment: guestEnvironment);
+                    environment: guestEnvironment,
+                    hostFileAccess: options.HostFileAccess);
                 _defaultGate = _default.Gate;
+                InitialMirrorManifestApplied = initMirror.ManifestApplied;
+                InitialMirrorFileCount = initMirror.FileCount;
                 _initialized = true;
                 // Deserialize/compile leaves free arena memory
                 // retained by glibc (~18 MiB cache-hit, ~600 MiB
@@ -537,6 +597,8 @@ public static class UsdRuntime
             ModuleCacheFilePath = null;
             UsedModuleCache = false;
             ModuleLoadMs = 0;
+            InitialMirrorManifestApplied = false;
+            InitialMirrorFileCount = 0;
         }
     }
 
@@ -549,7 +611,13 @@ public static class UsdRuntime
     /// same way and joined into PXR_MTLX_PLUGIN_SEARCH_PATHS (same
     /// merge order), and InitialMirrorFiles entries are validated and
     /// joined into USD_WASM_SHARP_MIRROR_INIT (the shim's init-mirror
-    /// manifest), and HostFileAccess becomes USD_WASM_SHARP_HOSTFS=1
+    /// manifest); when the caller did not opt into a data-side
+    /// "_mirror_init.txt" (useDataDirectoryMirrorManifest) but one
+    /// is present in the data directory, the full file list of the
+    /// tree is joined into USD_WASM_SHARP_MIRROR_INIT instead,
+    /// which the shim prioritizes over the file, so the gate
+    /// admits everything (a full mirror); and HostFileAccess
+    /// becomes USD_WASM_SHARP_HOSTFS=1
     /// (the shim mounts the HostFs backend at "/data" instead of
     /// mirroring). Returns null when there is nothing to set, so
     /// instances created without these options get exactly the
@@ -563,7 +631,8 @@ public static class UsdRuntime
             IReadOnlyList<string>? initialMirrorFiles,
             string optionsName,
             IReadOnlyList<string>? materialXLibraryPaths,
-            bool hostFileAccess = false)
+            bool hostFileAccess = false,
+            bool useDataDirectoryMirrorManifest = false)
     {
         Dictionary<string, string>? env = null;
         if (environment != null)
@@ -630,6 +699,26 @@ public static class UsdRuntime
                 string.Join("\n", entries);
         }
 
+        if (initialMirrorFiles == null
+            && !useDataDirectoryMirrorManifest
+            && !hostFileAccess
+            && dataDir != null
+            && !(environment?.ContainsKey(
+                     "USD_WASM_SHARP_MIRROR_INIT") ?? false)
+            && File.Exists(Path.Combine(
+                   dataDir, MirrorManifestFileName)))
+        {
+            // A data-side "_mirror_init.txt" the caller did not
+            // opt into (UsdOptions.UseDataDirectoryMirrorManifest):
+            // the shim gives USD_WASM_SHARP_MIRROR_INIT priority
+            // over the file, so hand it the tree's full file list;
+            // the gate then admits everything, i.e. exactly the
+            // full mirror the caller gets by not opting in.
+            (env ??= new Dictionary<string, string>())
+                ["USD_WASM_SHARP_MIRROR_INIT"] =
+                string.Join("\n", EnumerateDataFiles(dataDir));
+        }
+
         if (hostFileAccess)
         {
             if (dataDir == null)
@@ -647,6 +736,103 @@ public static class UsdRuntime
                 ["USD_WASM_SHARP_HOSTFS"] = "1";
         }
         return env;
+    }
+
+    /// <summary>Name of the data-side init-mirror manifest file
+    /// in the data directory root.</summary>
+    internal const string MirrorManifestFileName = "_mirror_init.txt";
+
+    /// <summary>Every file under <paramref name="dataDir"/> as a
+    /// '/'-separated path relative to it, in ordinal order. Used
+    /// to defeat an unrequested "_mirror_init.txt" (see
+    /// ComposeGuestEnvironment) and to count unrestricted
+    /// mirrors.</summary>
+    internal static List<string> EnumerateDataFiles(string dataDir)
+    {
+        var files = new List<string>();
+        var opts = new EnumerationOptions
+        {
+            RecurseSubdirectories = true,
+            IgnoreInaccessible = true,
+            AttributesToSkip = 0,
+        };
+        foreach (string f in Directory.EnumerateFiles(
+                     dataDir, "*", opts))
+            files.Add(Path.GetRelativePath(dataDir, f)
+                          .Replace('\\', '/'));
+        files.Sort(StringComparer.Ordinal);
+        return files;
+    }
+
+    /// <summary>Parse a mirror list (a "_mirror_init.txt" body or
+    /// a USD_WASM_SHARP_MIRROR_INIT value) with the shim's rules:
+    /// one relative path per line, trailing CR / spaces / tabs
+    /// trimmed, empty lines and '#' comments skipped.</summary>
+    internal static List<string> ParseMirrorList(string text)
+    {
+        var entries = new List<string>();
+        foreach (string raw in text.Split('\n'))
+        {
+            string line = raw.TrimEnd('\r', ' ', '\t');
+            if (line.Length == 0 || line[0] == '#') continue;
+            entries.Add(line);
+        }
+        return entries;
+    }
+
+    private static int CountExistingFiles(
+        string dataDir, IEnumerable<string> entries)
+    {
+        int n = 0;
+        foreach (string e in entries)
+            if (File.Exists(Path.Combine(
+                    dataDir,
+                    e.Replace('/', Path.DirectorySeparatorChar))))
+                n++;
+        return n;
+    }
+
+    /// <summary>What the Initialize-time mirror will do, computed
+    /// host-side so Initialize can report it (the shim does not
+    /// surface whether it applied a manifest, nor its copy count):
+    /// whether the gate comes from a data-side "_mirror_init.txt",
+    /// and how many files the init mirror copies. Follows the
+    /// decision logic of ComposeGuestEnvironment exactly:
+    /// InitialMirrorFiles wins, then a caller-supplied
+    /// USD_WASM_SHARP_MIRROR_INIT environment value, then (only
+    /// when opted in) the manifest file; with no gate at all the
+    /// whole tree is copied.</summary>
+    internal static (bool ManifestApplied, int FileCount)
+        AnalyzeInitMirror(
+            string? dataDir,
+            IReadOnlyList<string>? initialMirrorFiles,
+            bool useDataDirectoryMirrorManifest,
+            IReadOnlyDictionary<string, string>? environment,
+            bool hostFileAccess)
+    {
+        if (dataDir == null || hostFileAccess) return (false, 0);
+        if (initialMirrorFiles != null)
+            return (false, CountExistingFiles(
+                dataDir, initialMirrorFiles));
+        if (environment != null
+            && environment.TryGetValue(
+                   "USD_WASM_SHARP_MIRROR_INIT",
+                   out string? userList))
+            return (false, CountExistingFiles(
+                dataDir, ParseMirrorList(userList)));
+        string manifestPath = Path.Combine(
+            dataDir, MirrorManifestFileName);
+        if (File.Exists(manifestPath))
+        {
+            if (useDataDirectoryMirrorManifest)
+                return (true, CountExistingFiles(
+                    dataDir, ParseMirrorList(
+                        File.ReadAllText(manifestPath))));
+            // Not opted in: ComposeGuestEnvironment defeats the
+            // manifest with the full file list.
+            return (false, EnumerateDataFiles(dataDir).Count);
+        }
+        return (false, EnumerateDataFiles(dataDir).Count);
     }
 
     /// <summary>Validate one lazy-mirror path (an InitialMirrorFiles
@@ -795,7 +981,8 @@ public static class UsdRuntime
                                 = null,
                             IReadOnlyList<string>? initialMirrorFiles
                                 = null,
-                            bool hostFileAccess = false)
+                            bool hostFileAccess = false,
+                            bool useDataDirectoryMirrorManifest = false)
     {
         lock (InitGate)
         {
@@ -810,7 +997,9 @@ public static class UsdRuntime
                 dataDir, pluginPaths, environment,
                 initialMirrorFiles, nameof(UsdRuntimePoolOptions),
                 materialXLibraryPaths: null,
-                hostFileAccess: hostFileAccess);
+                hostFileAccess: hostFileAccess,
+                useDataDirectoryMirrorManifest:
+                    useDataDirectoryMirrorManifest);
             var instances = new RuntimeInstance[count];
             var startup = new long[count];
             int made = 0;
@@ -823,7 +1012,8 @@ public static class UsdRuntime
                     instances[i] = new RuntimeInstance(
                         _engine, _module, dataDir, id, $"pool-{id}",
                         lowMemory: lowMemory,
-                        environment: guestEnvironment);
+                        environment: guestEnvironment,
+                        hostFileAccess: hostFileAccess);
                     if (reserveCapBytes is { } cap)
                         instances[i].SetVirtualMemoryReserveCap(cap);
                     startup[i] = sw.ElapsedMilliseconds;
@@ -979,6 +1169,39 @@ public static class UsdRuntime
     /// semantics.</summary>
     public static int SyncDirectory(string relativePath) =>
         Current.SyncDirectory(relativePath);
+
+    /// <summary>Mirror the transitive file-dependency closure of
+    /// a root layer into the ambient runtime's guest "/data", so a
+    /// plain stage Open afterwards resolves the whole tree even
+    /// when the Initialize-time mirror was gated
+    /// (UsdOptions.InitialMirrorFiles, or a manifest opted into
+    /// via UsdOptions.UseDataDirectoryMirrorManifest). Starting
+    /// from <paramref name="rootRelativePath"/> ('/'-separated,
+    /// relative to the data directory), each layer is mirrored
+    /// with <see cref="SyncFile"/> and read back in the guest
+    /// (SdfLayer.GetExternalReferences): sublayers, references and
+    /// payloads — including payloads inside variant sets, which
+    /// are collected for ALL variants, not just the selected one
+    /// (variant selection happens at composition, after the files
+    /// must already be present) — are resolved against the
+    /// referencing layer's directory and followed to the fixpoint.
+    /// Referenced files that do not exist in the data directory
+    /// are skipped (composition reports them as usual); referenced
+    /// files that are not openable layers (textures, packages'
+    /// internals) are mirrored but not followed further. Returns
+    /// the closure: the files mirrored by this call, root first,
+    /// in discovery order. Call BEFORE opening the stage: a stage
+    /// that already failed to compose a payload caches that miss
+    /// in its prim index, and mirroring the file afterwards does
+    /// not heal it (close and reopen the stage, or use
+    /// UsdStage.LoadOnDemand per prim). With
+    /// UsdOptions.HostFileAccess there is no mirror, so this
+    /// returns an empty list. Throws
+    /// <see cref="FileNotFoundException"/> when the root layer
+    /// itself is not in the data directory.</summary>
+    public static IReadOnlyList<string> SyncDependencies(
+        string rootRelativePath) =>
+        Current.SyncDependencies(rootRelativePath);
 
     /// <summary>Explicitly release retained buffers on the
     /// ambient runtime: the shim pending result buffer (any
@@ -1281,6 +1504,8 @@ internal sealed class RuntimeInstance
     internal readonly object Gate = new();
     internal int Id { get; }
     internal string Name { get; }
+    private readonly string? _dataDir;
+    private readonly bool _hostFileAccess;
     private Store? _store;
     private Instance? _instance;
     private Memory? _memory;
@@ -1451,10 +1676,13 @@ internal sealed class RuntimeInstance
                              string? dataDir, int id, string name,
                              bool lowMemory = false,
                              IReadOnlyDictionary<string, string>? environment
-                                 = null)
+                                 = null,
+                             bool hostFileAccess = false)
     {
         Id = id;
         Name = name;
+        _dataDir = dataDir;
+        _hostFileAccess = hostFileAccess;
         _pendingClearThreshold = lowMemory
             ? PendingThreshold : 1024 * 1024;
         BatchHintCapBytes = lowMemory
@@ -1637,6 +1865,120 @@ internal sealed class RuntimeInstance
                     "(rebuild shim)");
             return InvokeMirrorExport(_mirrorDir, rel);
         }
+    }
+
+    /// <summary>Mirror the transitive file-dependency closure of
+    /// a root layer into this instance's guest "/data". See
+    /// <see cref="UsdRuntime.SyncDependencies"/> for the
+    /// semantics.</summary>
+    public IReadOnlyList<string> SyncDependencies(
+        string rootRelativePath)
+    {
+        string root = UsdRuntime.ValidateMirrorPath(
+            rootRelativePath, nameof(rootRelativePath));
+        if (_dataDir == null)
+            throw new InvalidOperationException(
+                "SyncDependencies requires a DataDirectory: the " +
+                "dependency closure is discovered in the host " +
+                "data directory.");
+        if (!File.Exists(HostPath(root)))
+            throw new FileNotFoundException(
+                "SyncDependencies root layer not found in the " +
+                $"data directory: {root}", HostPath(root));
+        if (_hostFileAccess)
+            return Array.Empty<string>();
+
+        var mirrored = new List<string>();
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        var queue = new Queue<string>();
+        queue.Enqueue(root);
+        while (queue.Count > 0)
+        {
+            string rel = queue.Dequeue();
+            if (!seen.Add(rel)) continue;
+            // A referenced file that does not exist host-side
+            // cannot be mirrored; composition reports it at
+            // stage open, exactly as without this call.
+            if (!File.Exists(HostPath(rel))) continue;
+            SyncFile(rel);
+            mirrored.Add(rel);
+            foreach (string dep in ReadLayerDependencies(rel))
+            {
+                string? target = ResolveDependencyPath(rel, dep);
+                if (target != null && !seen.Contains(target))
+                    queue.Enqueue(target);
+            }
+        }
+        return mirrored;
+    }
+
+    private string HostPath(string rel) => Path.Combine(
+        _dataDir!,
+        rel.Replace('/', Path.DirectorySeparatorChar));
+
+    // External asset references of one mirrored layer, read in
+    // the guest via SdfLayer (sublayers, references, payloads —
+    // payloads inside variant sets are reported for every
+    // variant). A file that is not an openable layer (a texture,
+    // a package-internal path, an unreadable file) is a leaf:
+    // genuinely broken layers are still reported by USD's own
+    // composition when the stage opens.
+    private IReadOnlyList<string> ReadLayerDependencies(string rel)
+    {
+        if (!IsLayerFileName(rel)) return Array.Empty<string>();
+        try
+        {
+            using var layer = SdfLayer.FindOrOpen("/data/" + rel);
+            if (layer == null) return Array.Empty<string>();
+            return layer.GetExternalReferences();
+        }
+        catch (UsdException)
+        {
+            return Array.Empty<string>();
+        }
+    }
+
+    private static bool IsLayerFileName(string rel) =>
+        rel.EndsWith(".usd", StringComparison.OrdinalIgnoreCase)
+        || rel.EndsWith(".usda", StringComparison.OrdinalIgnoreCase)
+        || rel.EndsWith(".usdc", StringComparison.OrdinalIgnoreCase)
+        || rel.EndsWith(".usdz", StringComparison.OrdinalIgnoreCase);
+
+    // Resolve one asset path from a layer's external references
+    // to a '/'-separated path relative to the data directory, or
+    // null when it cannot name a file inside the data directory
+    // (empty, or escaping the root via ".."). Relative paths
+    // resolve against the referencing layer's directory (the USD
+    // asset-resolution rule for layer-relative paths); a leading
+    // '/' is anchored at the data directory root.
+    private static string? ResolveDependencyPath(
+        string layerRel, string assetPath)
+    {
+        if (string.IsNullOrWhiteSpace(assetPath)) return null;
+        string p = assetPath.Trim().Replace('\\', '/');
+        string combined;
+        if (p.StartsWith('/'))
+        {
+            combined = p.TrimStart('/');
+        }
+        else
+        {
+            int slash = layerRel.LastIndexOf('/');
+            string dir = slash >= 0 ? layerRel[..slash] : "";
+            combined = dir.Length == 0 ? p : dir + "/" + p;
+        }
+        var parts = new List<string>();
+        foreach (string seg in combined.Split('/'))
+        {
+            if (seg.Length == 0 || seg == ".") continue;
+            if (seg == "..")
+            {
+                if (parts.Count == 0) return null;
+                parts.RemoveAt(parts.Count - 1);
+            }
+            else parts.Add(seg);
+        }
+        return parts.Count == 0 ? null : string.Join("/", parts);
     }
 
     // Marshal a relative path into guest memory and invoke a

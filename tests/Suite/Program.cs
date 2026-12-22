@@ -86,6 +86,10 @@ internal static class Program
         // assertions only; no differential observations.
         Area("lazy-mirror-manifest",
              () => LazyMirror.RunManifestPhase(wasm, cache));
+        Area("lazy-mirror-manifest-ignored",
+             () => LazyMirror.RunManifestIgnoredPhase(wasm, cache));
+        Area("lazy-mirror-closure",
+             () => LazyMirror.RunClosurePhase(wasm, cache));
         Area("lazy-mirror-options",
              () => LazyMirror.RunOptionsPhase(wasm, cache));
         Area("lazy-mirror-default",

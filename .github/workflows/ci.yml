@@ -32,9 +32,10 @@ name: CI
 
 "on":
   push:
-    # The experiment branch is listed so the Route C work gets CI
-    # before any merge decision (branch-first workflow, 2026-12-22).
-    branches: [main, experiment/route-c-mirror-elimination]
+    # The fix branch is listed so the lazy-mirror payload work
+    # gets CI before any merge decision (branch-first workflow,
+    # 2026-12-22).
+    branches: [main, fix/lazy-mirror-payload]
     paths:
       - "scripts/**"
       - "patches/**"

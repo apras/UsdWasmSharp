@@ -331,6 +331,21 @@ Wasmtime コンパイル済みコード等のホスト側です。代償（起�
   open + 走査 + 一括読みをネイティブ pxr とチェックサム一致で
   確認済みです。単一バッファで開く `UsdStage.OpenBuffer` は
   .NET の配列上限のため単一ファイル 2GiB 未満までです。
+- **遅延ミラーの静かな欠落**: 初期ミラーを絞った状態
+  （`InitialMirrorFiles`、または opt-in した
+  `_mirror_init.txt`）で、不足ファイルをコピーインせずに
+  素の Open をすると、ペイロードツリーは例外なく静かに
+  欠けます（不足はコンポジションの中で初めて分かり、
+  `IsLoaded()` でも検出できません）。開く前に
+  `UsdRuntime.SyncDependencies` で依存閉包を揃えるか、
+  大規模シーンではミラーの無い `HostFileAccess` を
+  推奨します。`_mirror_init.txt` は
+  `UsdOptions.UseDataDirectoryMirrorManifest` を明示した
+  ときだけ適用されます（2026-12-22 に挙動変更。以前は
+  ファイルがあるだけで自動適用されていました）。適用の
+  有無と初期ミラーのファイル数は
+  `UsdRuntime.InitialMirrorManifestApplied` /
+  `InitialMirrorFileCount` で確認できます。
 - **span の寿命**: `TryGetArraySpan<T>` の span は次の API
   呼び出しで失効します。保持した span を失効後に読むのは
   未定義動作です（保持用は `TryGetArrayPooled<T>` / `Get`）。

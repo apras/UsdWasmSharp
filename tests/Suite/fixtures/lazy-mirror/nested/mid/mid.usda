@@ -1,0 +1,41 @@
+#usda 1.0
+(
+    defaultPrim = "Mid"
+)
+
+def Xform "Mid" (
+    variants = {
+        string look = "red"
+    }
+    add variantSets = "look"
+)
+{
+    custom double midVal = 2.5
+
+    def Xform "LeafHolder" (
+        references = @./leaf/leaf.usda@</Leaf>
+    )
+    {
+    }
+
+    def Xform "VariantContent"
+    {
+    }
+
+    variantSet "look" = {
+        "red" {
+            over "VariantContent" (
+                payload = @./variants/red.usda@</VariantPayload>
+            )
+            {
+            }
+        }
+        "blue" {
+            over "VariantContent" (
+                payload = @./variants/blue.usda@</VariantPayload>
+            )
+            {
+            }
+        }
+    }
+}

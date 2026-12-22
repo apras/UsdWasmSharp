@@ -1,0 +1,14 @@
+#usda 1.0
+(
+    defaultPrim = "Refd"
+)
+
+def Xform "Refd"
+{
+    custom double refVal = 9.75
+
+    def Cube "RefCube"
+    {
+        double size = 3.0
+    }
+}
