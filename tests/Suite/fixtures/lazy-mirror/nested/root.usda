@@ -1,0 +1,22 @@
+#usda 1.0
+(
+    defaultPrim = "Root"
+    subLayers = [
+        @./base.usda@
+    ]
+)
+
+def Xform "Root"
+{
+    def Xform "ViaPayload" (
+        payload = @./mid/mid.usda@</Mid>
+    )
+    {
+    }
+
+    def Xform "ViaRef" (
+        references = @./refd/refd.usda@</Refd>
+    )
+    {
+    }
+}

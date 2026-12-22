@@ -1,0 +1,14 @@
+#usda 1.0
+(
+    defaultPrim = "VariantPayload"
+)
+
+def Xform "VariantPayload"
+{
+    custom double variantVal = 22.0
+
+    def Sphere "VariantBall"
+    {
+        double radius = 0.75
+    }
+}

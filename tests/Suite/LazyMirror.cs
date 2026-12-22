@@ -20,6 +20,18 @@
 // gate every other phase's init mirror) and runs its own
 // Initialize/Shutdown cycle, like CustomSchema.
 //
+// The manifest phases also pin the 2026-12-22 behavior change:
+// a data-side _mirror_init.txt is honored ONLY with
+// UsdOptions.UseDataDirectoryMirrorManifest (before, a found
+// manifest gated the init mirror silently — the configuration
+// that under-resolved the Moana payload trees in the three-way
+// C# benchmark), and Initialize reports the outcome via
+// UsdRuntime.InitialMirrorManifestApplied /
+// InitialMirrorFileCount. The closure phase pins
+// UsdRuntime.SyncDependencies against the nested fixture
+// (fixtures/lazy-mirror/nested/: sublayer + payload + reference
+// + variant payloads, depth 3).
+//
 // Behaviors pinned here (all first proven in the LAZY-MIRROR-SPIKE
 // against the real Moana island tree, 3.1 GB total):
 //  - a Load whose payload file is not mirrored yet does NOT throw:
@@ -57,11 +69,21 @@ internal static class LazyMirror
         const string area = "lazy-mirror-manifest";
         string dataDir = StageTree("lazymirror-manifest", true);
         UsdRuntime.Initialize(new UsdOptions
-            { WasmPath = wasm, DataDirectory = dataDir, ModuleCachePath = cache });
+        {
+            WasmPath = wasm, DataDirectory = dataDir,
+            ModuleCachePath = cache,
+            UseDataDirectoryMirrorManifest = true,
+        });
         try
         {
             void Check(bool cond, string label, string detail = "") =>
                 Program.Check(area, label, cond, detail);
+
+            Check(UsdRuntime.InitialMirrorManifestApplied,
+                  "opted-in manifest is reported as applied");
+            Check(UsdRuntime.InitialMirrorFileCount == 1,
+                  "init mirror count matches the manifest (root only)",
+                  $"count={UsdRuntime.InitialMirrorFileCount}");
 
             // Gate-scope regression pin: "alt" is NOT in the init
             // manifest, yet copy-in must fetch it. If the manifest
@@ -287,6 +309,151 @@ internal static class LazyMirror
         }
     }
 
+    /// <summary>The previously untested configuration, inverted:
+    /// a _mirror_init.txt sits in the data directory but the
+    /// caller did NOT opt in — since 2026-12-22 the manifest is
+    /// ignored, the whole tree is mirrored, and a plain Open
+    /// resolves everything. (Before the change this silently
+    /// gated the init mirror to root.usda.)</summary>
+    internal static void RunManifestIgnoredPhase(
+        string wasm, string? cache)
+    {
+        const string area = "lazy-mirror-manifest-ignored";
+        string dataDir = StageTree("lazymirror-manifest-ignored", true);
+        UsdRuntime.Initialize(new UsdOptions
+            { WasmPath = wasm, DataDirectory = dataDir, ModuleCachePath = cache });
+        try
+        {
+            void Check(bool cond, string label, string detail = "") =>
+                Program.Check(area, label, cond, detail);
+
+            Check(!UsdRuntime.InitialMirrorManifestApplied,
+                  "unrequested manifest is reported as NOT applied");
+            // The staged tree holds root.usda, sub/payload.usda,
+            // alt/alt.usda and the _mirror_init.txt itself: a full
+            // mirror copies all four.
+            Check(UsdRuntime.InitialMirrorFileCount == 4,
+                  "init mirror count is the whole tree",
+                  $"count={UsdRuntime.InitialMirrorFileCount}");
+
+            using (var stage = UsdStage.Open(
+                       "/data/root.usda", UsdStageInitialLoadSet.LoadAll))
+            {
+                using var thing = stage.GetPrimAtPath("/Root/Thing");
+                Check(thing.IsValid() &&
+                      ReadDouble(stage, "/Root/Thing", "myVal") == 3.5,
+                      "plain Open resolves the payload with no Sync calls");
+                Check(PrimPaths(stage).Contains("/Root/Other/AltCube"),
+                      "second payload content present");
+            }
+
+            CheckNoLeaks(area);
+        }
+        finally
+        {
+            UsdRuntime.Shutdown();
+        }
+    }
+
+    /// <summary>Dependency-closure mirroring
+    /// (UsdRuntime.SyncDependencies) against the nested fixture:
+    /// root.usda -sublayer-> base.usda, -payload-> mid/mid.usda
+    /// -reference-> mid/leaf/leaf.usda, -variant payloads->
+    /// mid/variants/{red,blue}.usda, and root -reference->
+    /// refd/refd.usda (depth 3, arcs mixed). The init mirror is
+    /// gated to the root layer only, so a plain Open under-resolves
+    /// (the trap); after SyncDependencies the same plain Open
+    /// resolves the whole tree.</summary>
+    internal static void RunClosurePhase(string wasm, string? cache)
+    {
+        const string area = "lazy-mirror-closure";
+        string dataDir = StageNestedTree("lazymirror-closure");
+        Usd.Initialize(new UsdOptions
+        {
+            WasmPath = wasm,
+            DataDirectory = dataDir,
+            ModuleCachePath = cache,
+            InitialMirrorFiles = new[] { "root.usda" },
+        });
+        try
+        {
+            void Check(bool cond, string label, string detail = "") =>
+                Program.Check(area, label, cond, detail);
+
+            Check(!UsdRuntime.InitialMirrorManifestApplied &&
+                  UsdRuntime.InitialMirrorFileCount == 1,
+                  "options-gated init mirror reported (1 file, no manifest)",
+                  $"count={UsdRuntime.InitialMirrorFileCount}");
+
+            // The trap, in the gated configuration: a plain Open
+            // composes only what the init mirror brought in.
+            using (var stage = UsdStage.Open(
+                       "/data/root.usda", UsdStageInitialLoadSet.LoadAll))
+            {
+                var paths = PrimPaths(stage);
+                Check(!paths.Contains("/BaseThing"),
+                      "gated plain Open: sublayer content missing");
+                Check(!paths.Contains("/Root/ViaPayload/LeafHolder"),
+                      "gated plain Open: nested payload content missing");
+                Check(ReadDouble(stage, "/Root/ViaRef", "refVal") == null,
+                      "gated plain Open: reference content missing");
+            }
+
+            var expected = new HashSet<string>
+            {
+                "root.usda", "base.usda", "mid/mid.usda",
+                "mid/leaf/leaf.usda", "mid/variants/red.usda",
+                "mid/variants/blue.usda", "refd/refd.usda",
+            };
+            var closure = UsdRuntime.SyncDependencies("root.usda");
+            Check(new HashSet<string>(closure).SetEquals(expected),
+                  "SyncDependencies returns the full transitive closure",
+                  $"got [{string.Join(", ", closure)}]");
+            Check(closure.Count > 0 && closure[0] == "root.usda",
+                  "closure starts at the root layer");
+
+            // The same plain Open now resolves everything,
+            // including the selected variant's payload.
+            using (var stage = UsdStage.Open(
+                       "/data/root.usda", UsdStageInitialLoadSet.LoadAll))
+            {
+                var paths = PrimPaths(stage);
+                Check(paths.Contains("/BaseThing") &&
+                      ReadDouble(stage, "/BaseThing", "baseVal") == 1.25,
+                      "sublayer content resolves after closure sync");
+                Check(ReadDouble(stage, "/Root/ViaPayload", "midVal") == 2.5,
+                      "payload layer composes after closure sync");
+                Check(paths.Contains("/Root/ViaPayload/LeafHolder/LeafCube") &&
+                      ReadDouble(stage, "/Root/ViaPayload/LeafHolder",
+                                 "leafVal") == 5.5,
+                      "depth-3 reference content resolves");
+                Check(paths.Contains(
+                          "/Root/ViaPayload/VariantContent/VariantBall") &&
+                      ReadDouble(stage, "/Root/ViaPayload/VariantContent",
+                                 "variantVal") == 11.0,
+                      "selected variant's payload resolves");
+                Check(paths.Contains("/Root/ViaRef/RefCube") &&
+                      ReadDouble(stage, "/Root/ViaRef", "refVal") == 9.75,
+                      "root reference content resolves");
+            }
+
+            // Idempotent: a second call re-discovers the same set.
+            var again = UsdRuntime.SyncDependencies("root.usda");
+            Check(new HashSet<string>(again).SetEquals(expected),
+                  "SyncDependencies is idempotent");
+
+            Program.CheckThrows<FileNotFoundException>(area,
+                "SyncDependencies on a missing root throws",
+                () => UsdRuntime.SyncDependencies("no/such.usda"));
+
+            CheckNoLeaks(area);
+        }
+        finally
+        {
+            UsdRuntime.Shutdown();
+        }
+    }
+
     // ------------------------------------------------------------ helpers
 
     /// <summary>Copy the fixture tree into a private preopen dir
@@ -300,6 +467,19 @@ internal static class LazyMirror
         if (withManifest)
             File.Copy(FixtureManifest,
                       Path.Combine(dest, "_mirror_init.txt"));
+        return dest;
+    }
+
+    private const string NestedTree = "fixtures/lazy-mirror/nested";
+
+    /// <summary>Copy the nested-composition fixture tree into a
+    /// private preopen dir for one phase and return the host
+    /// path.</summary>
+    private static string StageNestedTree(string phaseDir)
+    {
+        string dest = Path.Combine(Program.WorkDir, phaseDir);
+        if (Directory.Exists(dest)) Directory.Delete(dest, true);
+        CopyDir(NestedTree, dest);
         return dest;
     }
 
