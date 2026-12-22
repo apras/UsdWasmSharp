@@ -25,6 +25,22 @@ WebAssembly and hosted in-process via Wasmtime. No Python required.
 181 classes, 8,850 of 9,335 methods generated (94.8%). Not an official
 Pixar or AOUSD project.
 
+## 目次
+
+- [公式プロジェクトではありません / Not official](#公式プロジェクトではありません--not-official)
+- [特徴](#特徴)
+- [クイックスタート](#クイックスタート)
+- [導入とモジュール取得](#導入とモジュール取得)
+- [機能](#機能)
+- [性能サマリ](#性能サマリ)
+- [制限事項](#制限事項)
+- [セキュリティ上の利点](#セキュリティ上の利点)
+- [バージョン対応](#バージョン対応)
+- [ビルド](#ビルド)
+- [開発体制 / Development](#開発体制--development)
+- [ライセンス](#ライセンス)
+- [コントリビュート](#コントリビュート)
+
 ## 公式プロジェクトではありません / Not official
 
 本プロジェクトは Pixar Animation Studios および Alliance for OpenUSD
@@ -39,6 +55,14 @@ NuGet にある無関係の "OpenUsd" .NET スタック
 This is not an official Pixar or AOUSD project and is not endorsed by
 either. OpenUSD is a trademark of Pixar. UsdWasmSharp is unrelated to
 the "OpenUsd" .NET stack on NuGet (marcschier/openusd-dotnet).
+
+## 特徴
+
+- **最新の OpenUSD を全面カバー**: 26.11.1 の型付き C# API（181 クラス・8,850 メソッド = 94.8%）を生成し、MaterialX を両モジュールに同梱。
+- **サンドボックス実行**: パースと合成は WASM 内で実行され、不正な入力は `UsdTrapException` で捕捉でき、ホストプロセスは落ちません。
+- **大規模シーンで低メモリ**: HostFileAccess 使用時の Moana フル島 open のピーク RSS は約0.71–0.75GiB（同一条件の比較計測で、ネイティブ C# 2種は約1.5–1.6GiB）。
+- **単一のポータブルなモジュール**: OS ごとのネイティブバイナリが不要で、Windows / Linux / macOS で同じモジュールが同じ動作をします。
+- **並列スループット**: `UsdRuntimePool` で複数インスタンスを持ち、独立したファイルやステージを並列に処理できます。
 
 ## クイックスタート
 
@@ -64,108 +88,44 @@ if (sizeAttr.Get(out object? size))
 UsdRuntime.Shutdown();
 ```
 
-最小サンプルは [`sample/`](sample/)、テーマ別サンプル集（読み取り /
-作成 / コンポジション / タイムサンプル / マテリアル・ライト /
-リレーションシップ・メタデータ / エラー処理、各自己検証付き）は
-[`samples/`](samples/) にあります（`bash samples/run_samples.sh`）。
-検証プログラムは [`tests/Verification/`](tests/Verification/)、
-pxr との差分テスト・実 OSS アセットを含むテストスイートは
-[`tests/Suite/`](tests/Suite/) です。
-
-## 強み
-
-- **最新の OpenUSD を全面カバー**: OpenUSD 26.11.1 を対象に、
-  型付き C# API 181 クラス・8,850 メソッド（C++ API の 94.8%）を
-  生成器で生成しています。MaterialX はコアと Imaging の
-  両モジュールに含まれます。
-- **サンドボックス実行**: USD のパースと合成は WebAssembly /
-  Wasmtime の中で実行されます。壊れたファイルや想定外の入力は
-  `UsdTrapException` として捕捉でき、ホストプロセス自体は
-  落ちません。
-- **大規模シーンでのメモリ**: ホストファイル直接アクセス
-  （HostFileAccess）を使うと、Moana アイランド全体の open で
-  ピーク RSS は約 0.71–0.75 GiB でした。2026-12-22 に行った
-  ネイティブ C# バインディング 2 種との比較計測では、相手方は
-  約 1.5–1.6 GiB でした（同一シーン・同一マシンでの計測結果
-  であり、あらゆるケースで成り立つ主張ではありません）。
-- **単一のポータブルなモジュール**: OS ごとにビルドし直す
-  必要がなく、Windows / Linux / macOS で同じモジュールが
-  同じ動作をします。再配布するネイティブバイナリは
-  ありません（Wasmtime は NuGet 依存として解決されます）。
-- **並列スループット**: `UsdRuntimePool` で複数の
-  ランタイムインスタンスを保持でき、独立したファイルや
-  ステージを並列に処理できます。
+最小サンプルは [`sample/`](sample/)、テーマ別サンプル集は
+[`samples/`](samples/)（`bash samples/run_samples.sh`）、検証プログラムは
+[`tests/Verification/`](tests/Verification/)、pxr 差分テストを含む
+テストスイートは [`tests/Suite/`](tests/Suite/) です。
 
 ## 導入とモジュール取得
 
 ### NuGet パッケージ（nuget.org への公開は 0.3.0 リリース時）
 
-- パッケージ ID は `UsdWasmSharp`（コア）と `UsdWasmSharp.Imaging`
-  （任意の Imaging 追加分）で、モジュールの分割（コア／Imaging、
-  取得スクリプトの分割）に対応した2パッケージ構成です。
-  Imaging はコアに依存しない独立パッケージです。
-  ```sh
-  dotnet add package UsdWasmSharp
-  dotnet add package UsdWasmSharp.Imaging   # 任意
-  ```
-- 各パッケージにはモジュールが Brotli 圧縮形
-  （`runtimes/any/native/usd_fullapi.wasm.br`、約2.43MB）で同梱され、
-  アプリの出力へコピーされます。`Usd.Initialize()` はパス指定なしで
-  同梱モジュールを自動探索し、初回だけユーザーキャッシュへ展開して
-  同梱の `.wasm.sha256` と照合します（モジュール版数ハンドシェイクも
-  従来どおり適用されます）。明示指定の `UsdOptions.WasmPath` や
-  環境変数も従来どおり使えます（`.wasm.br` のパスも指定できます）。
-  ローカルでのパッケージ作成は `bash scripts/pack-nuget.sh`、
-  ローカルフィードだけを使った消費者証明は
-  `bash tests/NugetConsumer/run_consumer_proof.sh` です。
+パッケージ ID は `UsdWasmSharp`（コア）と `UsdWasmSharp.Imaging`
+（任意の Imaging 追加分）の2パッケージ構成です。
 
-NuGet で入れる利点:
+```sh
+dotnet add package UsdWasmSharp
+dotnet add package UsdWasmSharp.Imaging   # 任意
+```
 
-- **導入が1コマンド**: モジュールのダウンロード・展開・配置を
-  手作業でやる必要がなく、`dotnet add package` だけで
-  ライブラリとモジュールがそろいます。
-- **バージョンがプロジェクトに固定される**: 利用する版は
-  `.csproj` に記録され、チーム全員・CI が同じ版で再現できます。
-  アップグレードも版番号を上げるだけです。
-- **パス設定ゼロ**: 同梱モジュールは自動探索されるため、
-  実行環境ごとにモジュール置き場を決めて配る運用が不要です。
-- **依存解決は NuGet 任せ**: Wasmtime など依存パッケージも
-  一緒に解決され、手元のネイティブ資産管理から解放されます。
+モジュールは Brotli 圧縮形で同梱され、`Usd.Initialize()` が
+パス指定なしで自動探索し、初回だけ展開して同梱ハッシュと照合します。
+
+- 導入が1コマンドで完了します。
+- 版が `.csproj` に固定され、チーム・CI で再現できます。
+- モジュールのパス設定が不要です。
+- Wasmtime など依存パッケージも NuGet が解決します。
+
+同梱形式・検証・明示指定（`UsdOptions.WasmPath` 等）の詳細は
+[docs/features.md](docs/features.md) の「初期化の詳細」を参照してください。
 
 ### ソースから（従来の取得スクリプト）
 
-- ソースは本リポジトリ、モジュール本体（`usd_fullapi.wasm`、
-  約18.3MB（18,351,529 bytes）、Brotli 圧縮で約2.43MB）は GitHub Releases で
-  配布します。モジュール本体は git 履歴に入れず、ローカルビルドの
-  ハッシュを
-  [`native/usd_fullapi.wasm.sha256`](native/usd_fullapi.wasm.sha256)
-  に記録しています。取得は `bash scripts/fetch-module.sh`
-  （Windows は `scripts/fetch-module.ps1`）で、ダウンロード後に
-  sha256 を検証してから配置します。検証は Release に同梱された
-  `.sha256` 資産に対して行います（コミット済みのハッシュに対して
-  ではありません）。Release 資産はタグのツリーから CI で再ビルド
-  されるため、再ビルドはローカルビルドとバイト同一になるとは
-  限らず、サイズが数 KB 程度異なることがあります。本ページに
-  記載のサイズはローカルビルド（基準モジュール）の値です。展開には `brotli` コマンドか
-  Python の `brotli` モジュールが必要で、無い環境ではスクリプトが
-  導入方法を表示します。ライブラリが勝手に
-  ダウンロードすることはありません。
-- `Usd.Initialize()` はモジュールを自動探索します。明示指定は
-  `UsdRuntime.Initialize(new UsdOptions { WasmPath = ...,`
-  `DataDirectory = ..., ModuleCachePath = ... })` で可能です。
-  `DataDirectory` は WASI プリオープン（ゲスト `/data`）として
-  `UsdStage.OpenWasi(relativePath)` から使えます。
-- **キャッシュ**: 初回実行時にモジュールをコンパイル
-  （初回コンパイル〔キャッシュなし〕約8.7秒）してシリアライズ済みキャッシュをユーザー
-  キャッシュに保存し、2回目以降の初期化は約90ms です。
-  キャッシュはモジュール内容ハッシュ + Wasmtime 版 +
-  アーキテクチャでキー付けされ、壊れている・互換性がない場合は
-  自動で再コンパイルにフォールバックします。
-- モジュールは [BUILDING.md](BUILDING.md) の手順で再ビルドも
-  できます。リリース手順は [docs/RELEASING.md](docs/RELEASING.md)
-  参照。探索順・キャッシュ方針の詳細は
-  [docs/features.md](docs/features.md) の「初期化の詳細」を
-  参照してください。
+モジュール本体（`usd_fullapi.wasm`、約18.3MB、Brotli 圧縮で
+約2.43MB）は GitHub Releases で配布します。取得は
+`bash scripts/fetch-module.sh`（Windows は `scripts/fetch-module.ps1`）で、
+ダウンロード後に sha256 を検証してから配置します。
+ライブラリが勝手にダウンロードすることはありません。
+探索順・キャッシュ方針の詳細は [docs/features.md](docs/features.md) の
+「初期化の詳細」、再ビルドは [BUILDING.md](BUILDING.md)、
+リリース手順は [docs/RELEASING.md](docs/RELEASING.md) を参照してください。
 
 ## 機能
 
@@ -173,40 +133,23 @@ NuGet で入れる利点:
 
 ### 生成 API とカバレッジ
 
-| 項目 | 数 |
-|---|---:|
-| 対象クラス | 181 |
-| 生成メソッド | 8,850 / 9,335（94.8%） |
-| 生成コンストラクタ | 284 / 321 |
-| 生成 export | 12,869（総 export 12,905） |
-
-除外 485 メソッドの主因は、コピー不可の戻り値型、`TfType`、
-proxy / view / iterator / callback 系などです。内訳は
-[`docs/coverage.json`](docs/coverage.json) を参照してください。
+181 クラス・8,850 / 9,335 メソッド（94.8%）を生成しています。
+カバレッジ表と除外の内訳は [docs/features.md](docs/features.md) の
+「生成 API とカバレッジ」と [`docs/coverage.json`](docs/coverage.json) を参照してください。
 
 ### 高速 API（バッチ読み / スカラ高速経路）
 
-生成 API に加えて手書きの高速経路があります。サブツリー全体を
-1回の呼び出しでまとめて読む `ReadBatch` / `ReadBatchStruct`、
-完全一致型のみ変換なしで読み書きする `TryGetDouble` /
-`SetDouble` 等のスカラ経路、配列のゼロコピー span
-`TryGetArraySpan<T>`、一括 authoring 用の `WriteBatch`
-（原子性なし）などです。使い分けと意味論（span の寿命規則、
-バッチ書きの項目別ステータス等）は docs/features.md を
-参照してください。
+生成 API に加えて、バッチ読み（`ReadBatch` 等）、型完全一致の
+スカラ経路、ゼロコピー span、一括 authoring 用 `WriteBatch` などの
+手書き高速経路があります。使い分けと意味論は
+[docs/features.md](docs/features.md) を参照してください。
 
 ### 並列処理（マルチインスタンスプール）
 
-WASM モジュール自体は単一スレッドで、1ランタイムへの呼び出しは
-内部ロックで直列化されます。独立した作業（ファイルごと・
-ステージごと）の並列化には `UsdRuntimePool` を使います。
-コンパイル済みモジュールを共有する独立インスタンスを複数持ち、
-リースしたインスタンス上で通常の API がそのまま動きます。
-実測（固定総作業量、チェックサム全一致）では、大きなシーンの
-open + バッチ読み24件が 2 / 4 / 8 インスタンスで
-1.82 / 2.82 / 3.41 倍、authoring 16件が 4.93 倍（8インスタンス）でした。
-単一ステージ内の処理は速くなりません。ハンドルは作成した
-インスタンス専用です。
+モジュール自体は単一スレッドのため、並列化は `UsdRuntimePool` で
+複数インスタンスを使います（実測: open + バッチ読み24件が
+8インスタンスで 3.41 倍）。詳細は
+[docs/features.md](docs/features.md) を参照してください。
 
 **English:** The module is single-threaded; `UsdRuntimePool` runs
 N independent WASM instances sharing the one compiled module for
@@ -215,94 +158,44 @@ belong to the instance that created them.
 
 ### ステージキャッシュ（同じファイルの繰り返しオープン）
 
-`UsdStageCache` に手書きの `Open` / `OpenWasi` / `OpenBuffer`
-を追加し、同じファイルの繰り返しオープンでは合成済みステージが
-そのまま返ります（編集・ロード状態も共有。OpenUSD 本来の
-マッチング規則で、`InitialLoadSet` は一致条件に含まれません）。
-実測では museum 722 ms → 5.8 ms（約125倍）、Moana coral
-2,355 ms → 93 ms（約25倍）でした。キャッシュはインスタンス
-ごと・プロセス内のみです。
+`UsdStageCache` で、同じファイルの繰り返しオープンでは合成済み
+ステージがそのまま返ります（実測: Moana coral で約25倍）。
+詳細は [docs/features.md](docs/features.md) を参照してください。
 
 ### 大きなツリーの遅延ミラー
 
-既定では Initialize は dataDir 全体をゲストへミラーしますが、
-初期ミラー集合を「開くのに必要なファイルだけ」に絞り、
-ペイロードの実体は必要になった時点で `SyncFile` /
-`SyncDirectory` でコピーインできます（合成ヘルパー
-`stage.LoadOnDemand(...)` が Sync → Unload → Load をまとめます）。
-総量約3.1GB の Moana Island Scene でも、初期ミラー 22 ファイルで
-開き、必要なペイロードだけを選択的にロードできることを
-実測で確認済みです。指定が無ければ従来どおり全量ミラーで、
-既存の使い方の挙動は変わりません。
+初期ミラー集合を必要分だけに絞り、ペイロードの実体は
+`SyncFile` / `SyncDependencies` で必要になった時点でコピーイン
+できます（総量約3.1GB の Moana でも初期ミラー 22 ファイルで
+open 可能）。詳細は [docs/features.md](docs/features.md) を参照してください。
 
 ### ホストファイル直接アクセス（実験的）
 
-`UsdOptions.HostFileAccess = true`（プールは
-`UsdRuntimePoolOptions.HostFileAccess`）で、dataDir をゲストへ
-ミラーせず、モジュール内の WASMFS カスタムバックエンド経由で
-WASI プリオープンを直接読み書きするモードです。開いたファイルの
-内容だけがオンデマンドでゲストメモリに入り、書き込みは即ホストへ
-届くため、`SyncDataDir` / `SyncFile` / `SyncDirectory` は
-no-op（0 を返す）になります。既定は従来どおり全量ミラーで、
-既存の使い方の挙動は変わりません。
-
-実測（Moana Island Scene フル島、総量 3,277,024,210 bytes、
-同一モジュールでの対照測定）: 全量ミラーの open + 走査
-9,458ms / ピーク RSS 約3.77GiB に対し、本モードは 10,830ms /
-約0.71GiB で、prim 数（135,034）とチェックサムはネイティブ
-pxr と一致しました。時間は約1割増しですが、ミラー分のメモリ
-（約3.05GiB）が丸ごと作業メモリに回ります。代償として、
-ゲストから見えるファイルのメタデータ（権限ビット・
-タイムスタンプ）は実ホストのものではなく合成値です。
-詳細は docs/features.md を参照してください。
+`UsdOptions.HostFileAccess = true` で、dataDir をミラーせず
+ホストファイルを直接読み書きします（実測: Moana フル島の
+ピーク RSS 約0.71GiB、全量ミラー時は約3.77GiB）。詳細は
+[docs/features.md](docs/features.md) を参照してください。
 
 ### カスタムスキーマ（コードレス）
 
 独自スキーマを C++ クラスとして書かず、スキーマ定義レイヤー
-（`plugInfo.json` + `generatedSchema.usda`）だけで追加する
-コードレススキーマに対応しています。プラグインディレクトリを
-データディレクトリ内に置き、`UsdOptions.PluginPaths` で
-初期化時に登録します（一般のゲスト環境変数は
-`UsdOptions.EnvironmentVariables` で渡せます）。
+だけで追加できます（登録は `UsdOptions.PluginPaths`）。詳細は
+[docs/features.md](docs/features.md) を参照してください。
 
 ### MaterialX
 
-コアモジュールと imaging モジュールは MaterialX に対応して
-います（usdMtlx ファイル形式プラグイン＋標準ライブラリ一式を
-同梱）。`.mtlx` ファイルを直接開けるほか、USDA 等から
-`.mtlx` を参照するアセットも解決できます。対応はファイル
-形式レベルで、型付きの UsdMtlx クラスは生成対象外です。
-imaging 経由でも `.mtlx` 参照は解決できますが、キャプチャ
-デリゲートは MaterialX マテリアルを抽出対象にしていません。
-
-独自の MaterialX ライブラリ（カスタム nodedef）を追加する
-方法は2つあります。
-
-- **アプリ全体に効かせる**: ライブラリの `.mtlx` ファイルを
-  入れたディレクトリをデータディレクトリ内に置き、
-  `UsdOptions.MaterialXLibraryPaths` で初期化時に渡します
-  （内部的には usdMtlx の `PXR_MTLX_PLUGIN_SEARCH_PATHS` に
-  ゲストパスとして設定されます。同変数を
-  `UsdOptions.EnvironmentVariables` で直接指定してもよく、
-  両方ある場合はマージされます）。
-- **アセットに同梱する**: `.mtlx` 文書から `xi:include` で
-  ライブラリを取り込みます。その文書の中でだけ有効です。
-
-詳細は docs/features.md の「MaterialX」を参照してください。
+コア・Imaging の両モジュールが MaterialX に対応し（usdMtlx
+プラグイン＋標準ライブラリ同梱）、`.mtlx` を直接開けるほか、
+参照するアセットも解決できます。詳細は
+[docs/features.md](docs/features.md) を参照してください。
 
 ### Imaging（オプション）: レンダリング向けデータ抽出
 
-コアとは別に、任意の imaging モジュール
-（`native/usd_imaging.wasm`、約16.8MB（16,762,832 bytes）、Brotli 圧縮で約2.61MB（2,614,059 bytes））と
-`UsdWasmSharp.Imaging` パッケージがあります。UsdImaging + Hydra を
-WASM 内で動かし、キャプチャデリゲートでメッシュ・primvar・
-インスタンシング基礎・UsdPreviewSurface マテリアル・カメラ・
-ライトを抽出します。**これはレンダラではありません**
-（WASM 内に GL が無く HdStorm は動きません。「Hydra が抽出し、
-ホストが描く」方針です）。対応外のジオメトリ等は黙って落とさず
-`ExtractedScene.Unsupported` に理由付きで報告されます。
-取得は `bash scripts/fetch-imaging-module.sh`、詳細は
-docs/features.md と [BUILDING.md](BUILDING.md) を参照してください。
+UsdImaging + Hydra を WASM 内で動かし、描画向けデータを抽出する
+別モジュールです。**これはレンダラではありません**（WASM 内に
+GL が無く HdStorm は動きません。「Hydra が抽出し、ホストが描く」
+方針です）。対応外は `ExtractedScene.Unsupported` に理由付きで
+報告されます。詳細は [docs/features.md](docs/features.md) を参照してください。
 
 **English:** Optional imaging module + `UsdWasmSharp.Imaging`:
 UsdImaging/Hydra runs inside WASM and a hand-written capture
@@ -316,8 +209,7 @@ silently dropped.
 
 開発機 / .NET 8 で、同一 OpenUSD v26.11.1 のネイティブ C++
 ビルドと同条件比較した中央値です（全ワークロードで
-チェックサム一致。.NET 10 では大半が同等〜数%高速で、
-配列読みは span 経路が推奨です）。詳細と計測条件は
+チェックサム一致）。詳細と計測条件は
 [`docs/benchmarks.md`](docs/benchmarks.md) を参照してください。
 
 | ワークロード | ネイティブ C++ | UsdWasmSharp |
@@ -332,9 +224,7 @@ silently dropped.
 
 読み方: ネイティブが勝つのは、C#側とWasmモジュール側の間を頻繁に行き来する細粒度アクセス
 （traverse、prim 取得、大配列の往復）で、接近するのは OpenUSD
-本体の処理が支配的な操作（open、authoring）です。メモリは
-after_init RSS 約112MiB（ネイティブ約62MiB）で、残差は主に
-Wasmtime コンパイル済みコード等のホスト側です。代償（起動
+本体の処理が支配的な操作（open、authoring）です。代償（起動
 コスト・細粒度アクセスの遅さ・下記の制約）と引き換えに得るのは、
 単一ファイル配布、サンドボックス安全性、型付き C# API です。
 
@@ -462,14 +352,11 @@ SHA-256 は [`native/usd_fullapi.wasm.sha256`](native/usd_fullapi.wasm.sha256)
 ## ビルド
 
 再現ビルド手順は [BUILDING.md](BUILDING.md) を参照してください。
-生成器（`tools/gen_fullapi.py`）は OpenUSD の C++ ヘッダから
-C# バインディングと C++ shim を生成します。解析フロントエンドは
-既定で ClangSharp ベースの抽出器（`tools/extractor/`、JSON モデル経由）
-で、再生成時には traits の g++ オラクル照合
-（`tools/oracle_check.py`）が回帰チェックとして走ります。OpenUSD の新版では
-再生成 + 再ビルドで追随する設計ですが、新しい型パターンで
-カバレッジが落ちる可能性と意味的変更の再検証が必要です
-（他バージョンでの実証は未実施）。
+生成器（`tools/gen_fullapi.py`）が OpenUSD の C++ ヘッダから
+C# バインディングと C++ shim を生成し、再生成時には g++ オラクル
+照合（`tools/oracle_check.py`）が回帰チェックとして走ります。
+OpenUSD の新版へは再生成 + 再ビルドで追随する設計ですが、
+意味的変更の再検証が必要です（他バージョンでの実証は未実施）。
 
 ## 開発体制 / Development
 
