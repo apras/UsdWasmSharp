@@ -18,7 +18,7 @@ In a clone of this repo, fetch and verify with:
     bash scripts/fetch-module.sh {{TAG}}
     bash scripts/fetch-imaging-module.sh {{TAG}}
 
-The scripts check the sha256 against the copy committed in `native/` before installing.
+The scripts verify the sha256 against the `.sha256` asset published in the same Release before installing.
 
 ### First run / module cache
 
@@ -35,7 +35,7 @@ The CI workflow verifies the hosting layer on Linux, Windows, and macOS for comm
 
 - Experimental. Generated API covers 8,850 / 9,335 methods (94.8%); method-level test coverage is representative, not exhaustive.
 - The guest is single-threaded; parallelism is multi-instance only (`UsdRuntimePool`). All calls into one runtime are serialized internally.
-- Mirrored data + working set must fit the 2 GiB WASM linear-memory limit; the lazy mirror and stage cache mitigate this for large trees (see README).
+- Mirrored data + working set must fit the 4 GiB WASM linear-memory ceiling; the lazy mirror narrows the bound to what is actually mirrored, and HostFileAccess (experimental) removes the mirror entirely (see README). `UsdStage.OpenBuffer` is separately bounded by the .NET array limit (a single buffer must be under 2 GiB).
 - The imaging module extracts scene data for host-side rendering; it is not a renderer.
 - Full list: README section "制限事項".
 
