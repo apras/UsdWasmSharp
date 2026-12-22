@@ -42,10 +42,39 @@ README から移した各機能の詳細です。概要は [README](../README.md
   資産に対して行います。Release 資産はタグのツリーから CI で
   再ビルドされるため、ローカルビルドとバイト同一になるとは限らず、
   サイズが数 KB 程度異なることがあります。ライブラリが勝手にダウンロードする
-  ことはありません。NuGet 配布は反応を見てから検討します。
-  モジュールは [BUILDING.md](../BUILDING.md) の手順で再ビルドも
+  ことはありません。モジュールは [BUILDING.md](../BUILDING.md) の手順で再ビルドも
   できます。リリース手順は
   [docs/RELEASING.md](RELEASING.md) 参照。
+
+- **NuGet 配布**: パッケージ `UsdWasmSharp`（コア）と
+  `UsdWasmSharp.Imaging`（任意の Imaging 追加分）の
+  2パッケージ構成で、モジュールの分割（コア／Imaging、
+  取得スクリプトの分割）に対応します。Imaging はコアに
+  依存しない独立パッケージです。各パッケージにはモジュールが
+  Brotli 圧縮形（`runtimes/any/native/usd_fullapi.wasm.br`、
+  約2.43MB）で同梱され、アプリの出力へコピーされます。
+  `Usd.Initialize()` はパス指定なしで同梱モジュールを
+  自動探索し、初回だけユーザーキャッシュへ展開して同梱の
+  `.wasm.sha256` と照合します（モジュール版数ハンドシェイクも
+  従来どおり適用されます）。明示指定の `UsdOptions.WasmPath` や
+  環境変数も従来どおり使えます（`.wasm.br` のパスも指定できます）。
+  ローカルでのパッケージ作成は `bash scripts/pack-nuget.sh`、
+  ローカルフィードだけを使った消費者証明は
+  `bash tests/NugetConsumer/run_consumer_proof.sh` です。
+  nuget.org への公開は 0.3.0 リリース時です。
+
+## 生成 API とカバレッジ
+
+| 項目 | 数 |
+|---|---:|
+| 対象クラス | 181 |
+| 生成メソッド | 8,850 / 9,335（94.8%） |
+| 生成コンストラクタ | 284 / 321 |
+| 生成 export | 12,869（総 export 12,905） |
+
+除外 485 メソッドの主因は、コピー不可の戻り値型、`TfType`、
+proxy / view / iterator / callback 系などです。内訳は
+[coverage.json](coverage.json) を参照してください。
 
 ## 大きなツリーの遅延ミラー（ペイロード単位のオンデマンド読み込み）
 
