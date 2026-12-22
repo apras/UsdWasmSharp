@@ -33,3 +33,7 @@ __pycache__/
 
 # ClangSharp extractor: provisioned builtin headers (tools/extractor/README.md)
 tools/extractor/clang-resource/
+
+# Brotli modules generated for NuGet packing (scripts/pack-nuget.sh)
+native/*.wasm.br
+artifacts/
