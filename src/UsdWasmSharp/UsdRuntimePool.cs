@@ -40,6 +40,14 @@ public sealed class UsdRuntimePoolOptions
     /// exactly the previous behavior.</summary>
     public IReadOnlyList<string>? InitialMirrorFiles { get; set; }
 
+    /// <summary>Honor a "_mirror_init.txt" init-mirror manifest
+    /// placed in the <see cref="DataDirectory"/> root for every
+    /// pool instance. Same semantics as
+    /// UsdOptions.UseDataDirectoryMirrorManifest: default false =
+    /// a found manifest is ignored and the whole tree is mirrored
+    /// into each instance.</summary>
+    public bool UseDataDirectoryMirrorManifest { get; set; }
+
     /// <summary>Serve every pool instance's
     /// <see cref="DataDirectory"/> directly from the host instead
     /// of mirroring it per instance (Route C; experimental).
@@ -141,7 +149,8 @@ public sealed class UsdRuntimePool : IDisposable
             count, options.DataDirectory,
             options.VirtualMemoryReserveCapBytes, options.LowMemory,
             options.PluginPaths, options.EnvironmentVariables,
-            options.InitialMirrorFiles, options.HostFileAccess);
+            options.InitialMirrorFiles, options.HostFileAccess,
+            options.UseDataDirectoryMirrorManifest);
         return new UsdRuntimePool(instances, startup);
     }
 
@@ -329,6 +338,14 @@ public sealed class UsdRuntimeLease : IDisposable
     /// Returns the number of files copied.</summary>
     public int SyncDirectory(string relativePath) =>
         _instance.SyncDirectory(relativePath);
+
+    /// <summary>Mirror the transitive file-dependency closure of
+    /// a root layer into this instance's guest "/data" (lazy
+    /// mirroring). See <see cref="UsdRuntime.SyncDependencies"/>
+    /// for the semantics.</summary>
+    public IReadOnlyList<string> SyncDependencies(
+        string rootRelativePath) =>
+        _instance.SyncDependencies(rootRelativePath);
 
     public void Dispose()
     {
