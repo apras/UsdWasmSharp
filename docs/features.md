@@ -56,23 +56,55 @@ USD 自身のペイロード／遅延ロードの発想を、ファイル配置�
 層にそのまま持ち込んだものです。
 
 - 初期集合の指定（どちらか一方。オプション指定が優先）:
-  - dataDir 直下に `_mirror_init.txt` を置く
-    （1行に1つの相対パス、`#` 始まりはコメント）。
+  - dataDir 直下に `_mirror_init.txt` を置き、かつ
+    `UsdOptions.UseDataDirectoryMirrorManifest = true` を
+    指定する（1行に1つの相対パス、`#` 始まりはコメント）。
   - `UsdOptions.InitialMirrorFiles` に相対パスのリストを渡す
     （空リスト = 何もミラーしない。`null` = 従来どおり全量）。
   どちらも無ければ従来どおり全量ミラーで、既存の使い方の
   挙動は変わりません。
+  - **挙動変更（2026-12-22）**: 以前は `_mirror_init.txt` が
+    dataDir にあるだけで自動で適用されました。呼び出し側に
+    何の通知もなく初期ミラーが制限され、マニフェストに無い
+    ペイロード先が静かに欠けたまま素の Open が通ってしまう
+    ため、現在は明示的な opt-in が必要です。opt-in しなければ
+    ファイルは無視され、全量ミラーになります。適用されたか
+    どうかと初期ミラーのファイル数は
+    `UsdRuntime.InitialMirrorManifestApplied` /
+    `UsdRuntime.InitialMirrorFileCount` で確認できます。
 - 開き方: `UsdStage.Open(path, loadPolicy: LoadNone)` で
   骨格だけ開きます。まだミラーされていないペイロードを
   Load すると、例外にはならず USD の警告が出て、その prim には
   ペイロードの中身が合成されないだけです（USD 標準の
   missing payload の意味論そのまま）。
+- **警告（静かな欠落）**: 初期集合を絞った状態で、不足
+  ファイルをコピーインせずに素の Open をすると、ペイロード
+  ツリーは**例外なく静かに欠けます**。不足はコンポジション
+  の中で初めて分かるため、ルートレイヤーしか初期集合に
+  入っていない入れ子ツリー（ペイロード先がさらに参照／
+  ペイロードを持つ）では、開けた prim 数が正解より大幅に
+  少なくなることがあります。`IsLoaded()` でも検出
+  できません。大規模シーンを確実に開きたい場合は、次項の
+  `SyncDependencies` で依存閉包を先に揃えるか、ミラー自体を
+  無くす `UsdOptions.HostFileAccess`（後述）を使って
+  ください。大規模シーンの推奨は HostFileAccess です。
 - コピーイン: `UsdRuntime.SyncFile("sub/payload.usda")`
   （成功で 0、失敗は例外）/ `UsdRuntime.SyncDirectory("elements/isCoral")`
   （コピーしたファイル数を返す）。コピーインしたファイルは
   初期ミラーと同じ扱いで登録されるため、編集後の
   `SyncDataDir()` 書き戻しも効きます。再 Sync はホスト側の
   編集を取り込みます（削除の伝播はありません）。
+- 依存閉包のコピーイン: `UsdRuntime.SyncDependencies("root.usda")`
+  は、ルートレイヤーから sublayer / reference / payload
+  （variant 内の payload は全 variant 分を保守的に）を
+  再帰的に辿り、到達可能なファイル全部を先にコピーイン
+  してから、その一覧を返します。その後の素の Open が
+  ツリー全体を解決します。依存の発見はゲスト側でレイヤーを
+  読みながら行うため、バイナリ crate でも辿れます。
+  「どのサブツリーを Sync すべきか分からない」場合の標準
+  経路はこれです。ステージを開く前に呼んでください
+  （開いてしまったステージのキャッシュ済みミスは回復
+  しません）。
 - ロード: コピーイン後に素の `Load` を再試行しても効きません
   （失敗したロードは prim index にキャッシュされ、ファイルが
   増えても再解決されない）。`Unload` を挟むのが正解で、
@@ -84,8 +116,9 @@ USD 自身のペイロード／遅延ロードの発想を、ファイル配置�
   合成の成否ではありません（開けなかったペイロードでも
   loaded と出ます）。中身（子 prim や属性値）があるかで
   判定してください。
-- プール: `UsdRuntimePoolOptions.InitialMirrorFiles` と
-  リースの `SyncFile` / `SyncDirectory` が同じ形で使えます。
+- プール: `UsdRuntimePoolOptions.InitialMirrorFiles` /
+  `UseDataDirectoryMirrorManifest` と、リースの `SyncFile` /
+  `SyncDirectory` / `SyncDependencies` が同じ形で使えます。
 
 実測（Moana Island Scene、総量 3,277,024,210 bytes のツリー）:
 初期ミラー 22 ファイル / 81,247 bytes で初期化し、LoadNone で

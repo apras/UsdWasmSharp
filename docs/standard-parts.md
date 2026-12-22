@@ -97,13 +97,21 @@ inherent special part.
    the project records); it is a proposal, not current work.
    The mirror also has a lazy form (same mechanism, not a separate
    part): the init copy can be gated to a manifest
-   (`_mirror_init.txt` in the preopen root, or the
+   (`_mirror_init.txt` in the preopen root — honored only when
+   `UsdOptions.UseDataDirectoryMirrorManifest` opts in, since an
+   automatically applied manifest silently under-resolved
+   payload trees; without the opt-in the C# side composes the
+   full file list into the env var instead, which the shim
+   prioritizes over the file — or the
    `USD_WASM_SHARP_MIRROR_INIT` guest env var composed from
    `UsdOptions.InitialMirrorFiles`), and files can be copied in
    mid-session through the `usd_mirror_file` / `usd_mirror_dir`
    exports, which reuse the init mirror's copy path (including
    ftruncate pre-sizing and manifest registration, so write-back
-   covers copied-in files too).
+   covers copied-in files too). The dependency-closure walk
+   behind `UsdRuntime.SyncDependencies` is likewise composed
+   from standard parts: `SyncFile` plus the generated
+   `SdfLayer.GetExternalReferences`, orchestrated host-side.
 9. **Virtual-memory reserve cap via `-Wl,--wrap,mmap/munmap/mprotect`**
    — `--wrap` is a standard GNU ld feature; the *policy* is
    project-specific: SdfPath node pools reserve hundreds of MiB of
