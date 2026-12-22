@@ -273,13 +273,19 @@ fi
 # becomes "mirrored total + stage working set <= 4 GiB". The C#
 # runtime zero-extends guest addresses (see UsdRuntime.MemSpan);
 # without that half, addresses at or above 2 GiB break host-side.
+# The HostFs backend (Route C) compiles against the WASMFS
+# internal headers, which live in the Emscripten source tree next
+# to emcc (they are not part of the installed sysroot headers).
+EMSCRIPTEN_DIR="$(cd "$(dirname "$(command -v emcc)")" && pwd)"
 log "linking $OUT"
 time em++ "$REPO_ROOT/native/shim/shim_runtime.cpp" \
+          "$REPO_ROOT/native/shim/hostfs_backend.cpp" \
           "$REPO_ROOT/native/shim_generated.cpp" \
   -Oz -std=c++17 -ferror-limit=0 \
   -msimd128 \
   -I "$REPO_ROOT/native/shim" -I "$REPO_ROOT/native" \
   -I "$INSTALL_DIR/include" \
+  -I "$EMSCRIPTEN_DIR/system/lib/wasmfs" \
   -fwasm-exceptions -sWASM_LEGACY_EXCEPTIONS=0 -sSUPPORT_LONGJMP=wasm \
   --use-port=zlib \
   -sSTANDALONE_WASM=1 -sWASMFS=1 --no-entry \
