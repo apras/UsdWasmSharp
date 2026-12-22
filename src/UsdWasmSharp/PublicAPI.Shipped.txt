@@ -9011,10 +9011,14 @@ UsdWasmSharp.UsdOptions.EnableModuleCache.get -> bool
 UsdWasmSharp.UsdOptions.EnableModuleCache.set -> void
 UsdWasmSharp.UsdOptions.EnvironmentVariables.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>?
 UsdWasmSharp.UsdOptions.EnvironmentVariables.set -> void
+UsdWasmSharp.UsdOptions.HostFileAccess.get -> bool
+UsdWasmSharp.UsdOptions.HostFileAccess.set -> void
 UsdWasmSharp.UsdOptions.InitialMirrorFiles.get -> System.Collections.Generic.IReadOnlyList<string!>?
 UsdWasmSharp.UsdOptions.InitialMirrorFiles.set -> void
 UsdWasmSharp.UsdOptions.LowMemory.get -> bool
 UsdWasmSharp.UsdOptions.LowMemory.set -> void
+UsdWasmSharp.UsdOptions.MaterialXLibraryPaths.get -> System.Collections.Generic.IReadOnlyList<string!>?
+UsdWasmSharp.UsdOptions.MaterialXLibraryPaths.set -> void
 UsdWasmSharp.UsdOptions.ModuleCachePath.get -> string?
 UsdWasmSharp.UsdOptions.ModuleCachePath.set -> void
 UsdWasmSharp.UsdOptions.PluginPaths.get -> System.Collections.Generic.IReadOnlyList<string!>?
@@ -9481,6 +9485,8 @@ UsdWasmSharp.UsdRuntimePoolOptions.DataDirectory.get -> string?
 UsdWasmSharp.UsdRuntimePoolOptions.DataDirectory.set -> void
 UsdWasmSharp.UsdRuntimePoolOptions.EnvironmentVariables.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>?
 UsdWasmSharp.UsdRuntimePoolOptions.EnvironmentVariables.set -> void
+UsdWasmSharp.UsdRuntimePoolOptions.HostFileAccess.get -> bool
+UsdWasmSharp.UsdRuntimePoolOptions.HostFileAccess.set -> void
 UsdWasmSharp.UsdRuntimePoolOptions.InitialMirrorFiles.get -> System.Collections.Generic.IReadOnlyList<string!>?
 UsdWasmSharp.UsdRuntimePoolOptions.InitialMirrorFiles.set -> void
 UsdWasmSharp.UsdRuntimePoolOptions.LowMemory.get -> bool

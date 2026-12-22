@@ -1,7 +1,1 @@
 #nullable enable
-UsdWasmSharp.UsdOptions.MaterialXLibraryPaths.get -> System.Collections.Generic.IReadOnlyList<string!>?
-UsdWasmSharp.UsdOptions.MaterialXLibraryPaths.set -> void
-UsdWasmSharp.UsdOptions.HostFileAccess.get -> bool
-UsdWasmSharp.UsdOptions.HostFileAccess.set -> void
-UsdWasmSharp.UsdRuntimePoolOptions.HostFileAccess.get -> bool
-UsdWasmSharp.UsdRuntimePoolOptions.HostFileAccess.set -> void
