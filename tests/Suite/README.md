@@ -68,6 +68,12 @@ job installs usd-core and runs this full suite, OSS assets included
   selective isCoral load 114,177 prims / 728,486 attrs, ~0.7 GiB
   peak) is an opt-in local check — the dataset is not in the repo;
   see the LAZY-MIRROR report in the project workspace.
+- **Large memory** (`LargeMemory.cs`): a staged ~2.5 GiB tree
+  (small scene + sparse ballast files) whose Initialize-time full
+  mirror alone exceeds the old 2 GiB linear-memory ceiling; the
+  scene must open and traverse under the 4 GiB ceiling
+  (-sMAXIMUM_MEMORY=4294967296 + zero-extended guest addresses).
+  Peak host RSS for the phase is ~3.7 GiB.
 - **Error paths**: stale/double dispose, missing prim/attribute,
   wrong-type Set, invalid paths/targets, C++ exception containment
   (clean `UsdException`, runtime survives), half/uchar degradation.

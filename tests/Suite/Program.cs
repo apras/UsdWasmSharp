@@ -128,6 +128,13 @@ internal static class Program
         Area("timecode",
              () => ApiContract.RunTimecodePhase(wasm, dataDir, cache));
 
+        // Large-memory checks (Route A, 4 GiB ceiling): own
+        // Initialize cycle against a staged ~2.5 GiB tree whose
+        // mirror alone exceeds the old 2 GiB ceiling. Direct
+        // assertions only.
+        Area("large-memory",
+             () => LargeMemory.RunPhase(wasm, cache));
+
         Console.WriteLine("---- summary ----");
         foreach (var (area, (pass, fail)) in Areas)
             Console.WriteLine($"{area}: PASS {pass} / FAIL {fail}");
