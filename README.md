@@ -1,5 +1,12 @@
 # UsdWasmSharp
 
+[![CI](https://github.com/apras/UsdWasmSharp/actions/workflows/ci.yml/badge.svg)](https://github.com/apras/UsdWasmSharp/actions)
+[![Release](https://img.shields.io/github/v/release/apras/UsdWasmSharp)](https://github.com/apras/UsdWasmSharp/releases)
+![License](https://img.shields.io/badge/License-Apache_2.0-brightgreen)
+![.NET](https://img.shields.io/badge/.NET-8.0_%7C_10.0-512BD4)
+![Platform](https://img.shields.io/badge/platform-win--x64_%7C_linux--x64-blue)
+![OpenUSD](https://img.shields.io/badge/OpenUSD-26.11.1-blue)
+
 **OpenUSD for C# / .NET, powered by WebAssembly**
 
 > **ステータス: 実験的（experimental）**。自前コードの
