@@ -74,11 +74,12 @@ pxr differential -- all passing).
 MaterialX (current build, since 2026-12-21): the module is built
 with MaterialX support (`PXR_ENABLE_MATERIALX_SUPPORT=ON`, full
 standard library embedded; see the patch notes in step 2/3 above).
-Current module: **18,338,011 bytes** (brotli-11: 2,426,076 bytes),
+Current module: **18,351,529 bytes** (brotli-11: 2,429,250 bytes),
 sha256
-`d9e5691e5c2a7c70fa71aeaaa2a758432e6da4613827706ec8bb6d29dfe328c8`
-(relinked 2026-12-22 with -sMAXIMUM_MEMORY=4294967296 for the
-4 GiB linear-memory ceiling; size and brotli size unchanged).
+`0551e6b13af0f189145d95794524710ce4cf5199abc68b00cfbc54aaaf9be9ea`
+(relinked 2026-12-22 with the HostFs WASMFS backend for the
+Route C experiment — see the HostFs section of docs/features.md;
+the imaging module is unchanged).
 The growth over the MaterialX-less module is about +2.43 MB raw
 (+15.3%) and +0.25 MB brotli (+11.5%) by A/B measurement the
 same day, about three quarters of it embedded standard-library
