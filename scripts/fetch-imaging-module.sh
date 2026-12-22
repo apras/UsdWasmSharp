@@ -32,7 +32,7 @@
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-VERSION="${1:-v0.2.0}"
+VERSION="${1:-v0.3.0}"
 OUT="${OUT:-$REPO_ROOT/native/usd_imaging.wasm}"
 
 REPO="${USD_WASM_SHARP_REPO:-apras/UsdWasmSharp}"
