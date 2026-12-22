@@ -213,7 +213,9 @@ python3 "$REPO_ROOT/tools/gen_resources.py" \
 
 # ----------------------------------------------------------------- link
 # Same recipe family as the core module (lib -O3 + shim -Oz, WASMFS,
-# whole-archive monolith). The imaging shim additionally links
+# whole-archive monolith), including -sMAXIMUM_MEMORY=4294967296
+# (the 4 GiB linear-memory ceiling; see build-module.sh). The
+# imaging shim additionally links
 # libusdShaders + libsdrGlslfx whole-archive: without them the Sdr
 # registry has no UsdPreviewSurface node definitions and material
 # networks come out empty (warnings only). hdx_mesh_* are the raw
@@ -227,7 +229,8 @@ time em++ "$REPO_ROOT/native/imaging/hdx_shim.cpp" \
   -fwasm-exceptions -sWASM_LEGACY_EXCEPTIONS=0 -sSUPPORT_LONGJMP=wasm \
   --use-port=zlib \
   -sSTANDALONE_WASM=1 -sWASMFS=1 --no-entry \
-  -sALLOW_MEMORY_GROWTH=1 -sSTACK_SIZE=8388608 \
+  -sALLOW_MEMORY_GROWTH=1 -sMAXIMUM_MEMORY=4294967296 \
+  -sSTACK_SIZE=8388608 \
   -sEXPORTED_FUNCTIONS=_hdx_init,_hdx_open_buffer,_hdx_extract,_hdx_summary_json,_hdx_mesh_points,_hdx_mesh_normals,_hdx_mesh_indices,_hdx_mesh_face_counts,_hdx_last_error,_malloc,_free \
   -Wl,--whole-archive "$INSTALL_DIR/lib/libusd_m.a" \
                       "$INSTALL_DIR/lib/libusdShaders.a" \

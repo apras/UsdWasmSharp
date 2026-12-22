@@ -267,6 +267,12 @@ fi
 # does nothing and RSS returns to ~710 MB. The generated exports
 # (usdgen_*) are kept alive via EMSCRIPTEN_KEEPALIVE in the shim; only
 # the hand-written runtime exports are listed here.
+# -sMAXIMUM_MEMORY=4294967296 (added 2026-12-22, "Route A") raises
+# the linear-memory ceiling from the wasm32 default of 2 GiB to the
+# full 4 GiB the 32-bit address space allows, so the binding limit
+# becomes "mirrored total + stage working set <= 4 GiB". The C#
+# runtime zero-extends guest addresses (see UsdRuntime.MemSpan);
+# without that half, addresses at or above 2 GiB break host-side.
 log "linking $OUT"
 time em++ "$REPO_ROOT/native/shim/shim_runtime.cpp" \
           "$REPO_ROOT/native/shim_generated.cpp" \
@@ -277,7 +283,8 @@ time em++ "$REPO_ROOT/native/shim/shim_runtime.cpp" \
   -fwasm-exceptions -sWASM_LEGACY_EXCEPTIONS=0 -sSUPPORT_LONGJMP=wasm \
   --use-port=zlib \
   -sSTANDALONE_WASM=1 -sWASMFS=1 --no-entry \
-  -sALLOW_MEMORY_GROWTH=1 -sSTACK_SIZE=8388608 \
+  -sALLOW_MEMORY_GROWTH=1 -sMAXIMUM_MEMORY=4294967296 \
+  -sSTACK_SIZE=8388608 \
   -sEXPORTED_FUNCTIONS=_usd_module_api_version,_usd_init,_usd_release,_usd_handle_count,_usd_last_error,_usd_fetch_pending,_usd_stage_open_buffer,_usd_stage_open_wasi,_usd_stage_cache_open,_usd_stage_cache_open_wasi,_usd_stage_cache_open_buffer,_usd_sdf_value_type_name_from_token,_usd_sync_data,_usd_mirror_file,_usd_mirror_dir,_malloc,_free,_usd_batch_read,_usd_batch_write,_usd_fast_attr_get_double,_usd_fast_attr_get_float,_usd_fast_attr_get_int32,_usd_fast_attr_get_int64,_usd_fast_attr_get_bool,_usd_fast_attr_set_double,_usd_fast_attr_set_float,_usd_fast_attr_set_int32,_usd_fast_attr_set_int64,_usd_fast_attr_set_bool,_usd_fast_stage_prim_info,_usd_pending_ptr,_usd_pending_size,_usd_pending_clear,_usd_mem_set_reserve_cap \
   -Wl,--wrap,mmap -Wl,--wrap,munmap -Wl,--wrap,mprotect \
   -Wl,--whole-archive "$INSTALL_DIR/lib/libusd_m.a" -Wl,--no-whole-archive \
