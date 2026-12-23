@@ -23,7 +23,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Wasmtime" Version="51.0.2" />
+    <PackageReference Include="Wasmtime" Version="52.0.1" />
   </ItemGroup>
 
   <!-- Package contents (used only when packing; module binary is not
