@@ -4,8 +4,10 @@ Distribution form (decided 2026-12-19): **GitHub public repo for
 sources + GitHub Releases for the module binary**. The `.wasm` is
 never committed to git history (`.gitignore` excludes
 `native/usd_fullapi.wasm`); each release attaches the
-brotli-compressed module with its sha256. NuGet packaging is
-deferred until after initial feedback. The first-run compile +
+brotli-compressed module with its sha256. The release workflow
+also packs the NuGet packages, attaches them to the Release,
+and pushes them to nuget.org via Trusted Publishing (see the
+NuGet push note under "Cutting a release"). The first-run compile +
 per-user cache is the confirmed default (see README).
 
 ## Repository description and topics (set at creation)
@@ -171,6 +173,16 @@ Notes on the automated flow:
   (an old tag's own build scripts predate them); it is refused
   when `dry_run = false`, so a real Release always builds
   exactly the tagged tree.
+- **NuGet push**: on a real Release the workflow also pushes
+  the two `.nupkg` packages to nuget.org via Trusted Publishing
+  (OIDC): the `NuGet/login` step exchanges the job's id-token
+  for a short-lived API key, so no long-lived key is stored
+  anywhere. One-time setup, on nuget.org: register a Trusted
+  Publisher policy for this repository and the `release.yml`
+  workflow (the login step names the nuget.org profile `apras`
+  directly). Until that policy is registered, the login step
+  fails soft — the push is skipped with a notice and the
+  Release itself still succeeds.
 - After publishing, **smoke-test the fetch path** against the
   published release: `bash scripts/fetch-module.sh vX.Y.Z`
   (defaults to `apras/UsdWasmSharp`; `USD_WASM_SHARP_REPO`
@@ -224,4 +236,6 @@ CI (`.github/workflows/ci.yml`) rebuilds the module from source
 and verifies on Linux/Windows/macOS; the release workflow above
 publishes Releases. No credentials live in this repo: the
 workflow uses the repository's built-in `GITHUB_TOKEN`, and the
-manual fallback uses the maintainer's own GitHub login.
+manual fallback uses the maintainer's own GitHub login. The
+nuget.org push likewise stores no key: each run obtains a
+short-lived key via Trusted Publishing.
