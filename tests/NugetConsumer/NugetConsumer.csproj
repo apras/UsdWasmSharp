@@ -6,7 +6,7 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="UsdWasmSharp" Version="0.3.0" />
-    <PackageReference Include="UsdWasmSharp.Imaging" Version="0.3.0" />
+    <PackageReference Include="UsdWasmSharp" Version="0.3.1" />
+    <PackageReference Include="UsdWasmSharp.Imaging" Version="0.3.1" />
   </ItemGroup>
 </Project>

@@ -161,7 +161,7 @@ Summary — the full list is the *Limitations* section of
 
 | Item | Version |
 |---|---|
-| UsdWasmSharp | 0.3.0 |
+| UsdWasmSharp | 0.3.1 |
 | OpenUSD | 26.11.1 |
 | Emscripten | 7.0.5 |
 | Wasmtime (.NET package) | 51.0.2 |

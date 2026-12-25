@@ -11,7 +11,7 @@
          WASM module (native/usd_imaging.wasm). The core
          UsdWasmSharp package and module are not affected. -->
     <PackageId>UsdWasmSharp.Imaging</PackageId>
-    <Version>0.3.0</Version>
+    <Version>0.3.1</Version>
     <Authors>UsdWasmSharp contributors</Authors>
     <Description>Optional Hydra scene extraction for UsdWasmSharp: meshes, materials, cameras and lights extracted from OpenUSD (WASM) for host-side rendering. Not an official Pixar or AOUSD project.</Description>
     <PackageReadmeFile>README.md</PackageReadmeFile>
