@@ -1,10 +1,1 @@
 #nullable enable
-static UsdWasmSharp.Usd.SyncDependencies(string! rootRelativePath) -> System.Collections.Generic.IReadOnlyList<string!>!
-static UsdWasmSharp.UsdRuntime.SyncDependencies(string! rootRelativePath) -> System.Collections.Generic.IReadOnlyList<string!>!
-UsdWasmSharp.UsdOptions.UseDataDirectoryMirrorManifest.get -> bool
-UsdWasmSharp.UsdOptions.UseDataDirectoryMirrorManifest.set -> void
-static UsdWasmSharp.UsdRuntime.InitialMirrorFileCount.get -> int
-static UsdWasmSharp.UsdRuntime.InitialMirrorManifestApplied.get -> bool
-UsdWasmSharp.UsdRuntimeLease.SyncDependencies(string! rootRelativePath) -> System.Collections.Generic.IReadOnlyList<string!>!
-UsdWasmSharp.UsdRuntimePoolOptions.UseDataDirectoryMirrorManifest.get -> bool
-UsdWasmSharp.UsdRuntimePoolOptions.UseDataDirectoryMirrorManifest.set -> void

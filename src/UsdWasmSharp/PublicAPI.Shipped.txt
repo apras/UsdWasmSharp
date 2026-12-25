@@ -9026,6 +9026,8 @@ UsdWasmSharp.UsdOptions.PluginPaths.set -> void
 UsdWasmSharp.UsdOptions.TrimHostAllocatorAfterInitialize.get -> bool
 UsdWasmSharp.UsdOptions.TrimHostAllocatorAfterInitialize.set -> void
 UsdWasmSharp.UsdOptions.UsdOptions() -> void
+UsdWasmSharp.UsdOptions.UseDataDirectoryMirrorManifest.get -> bool
+UsdWasmSharp.UsdOptions.UseDataDirectoryMirrorManifest.set -> void
 UsdWasmSharp.UsdOptions.WasmPath.get -> string?
 UsdWasmSharp.UsdOptions.WasmPath.set -> void
 UsdWasmSharp.UsdPayloads
@@ -9469,6 +9471,7 @@ UsdWasmSharp.UsdRuntimeLease.Dispose() -> void
 UsdWasmSharp.UsdRuntimeLease.InstanceId.get -> int
 UsdWasmSharp.UsdRuntimeLease.LiveHandleCount.get -> int
 UsdWasmSharp.UsdRuntimeLease.SyncDataDir() -> int
+UsdWasmSharp.UsdRuntimeLease.SyncDependencies(string! rootRelativePath) -> System.Collections.Generic.IReadOnlyList<string!>!
 UsdWasmSharp.UsdRuntimeLease.SyncDirectory(string! relativePath) -> int
 UsdWasmSharp.UsdRuntimeLease.SyncFile(string! relativePath) -> int
 UsdWasmSharp.UsdRuntimePool
@@ -9494,6 +9497,8 @@ UsdWasmSharp.UsdRuntimePoolOptions.LowMemory.set -> void
 UsdWasmSharp.UsdRuntimePoolOptions.PluginPaths.get -> System.Collections.Generic.IReadOnlyList<string!>?
 UsdWasmSharp.UsdRuntimePoolOptions.PluginPaths.set -> void
 UsdWasmSharp.UsdRuntimePoolOptions.UsdRuntimePoolOptions() -> void
+UsdWasmSharp.UsdRuntimePoolOptions.UseDataDirectoryMirrorManifest.get -> bool
+UsdWasmSharp.UsdRuntimePoolOptions.UseDataDirectoryMirrorManifest.set -> void
 UsdWasmSharp.UsdRuntimePoolOptions.VirtualMemoryReserveCapBytes.get -> int?
 UsdWasmSharp.UsdRuntimePoolOptions.VirtualMemoryReserveCapBytes.set -> void
 UsdWasmSharp.UsdSchemaBase
@@ -12715,6 +12720,7 @@ static UsdWasmSharp.Usd.Initialize() -> void
 static UsdWasmSharp.Usd.Initialize(UsdWasmSharp.UsdOptions! options) -> void
 static UsdWasmSharp.Usd.Shutdown() -> void
 static UsdWasmSharp.Usd.SyncDataDir() -> int
+static UsdWasmSharp.Usd.SyncDependencies(string! rootRelativePath) -> System.Collections.Generic.IReadOnlyList<string!>!
 static UsdWasmSharp.Usd.SyncDirectory(string! relativePath) -> int
 static UsdWasmSharp.Usd.SyncFile(string! relativePath) -> int
 static UsdWasmSharp.Usd.TrimBuffers() -> void
@@ -13363,6 +13369,8 @@ static UsdWasmSharp.UsdPrimRange.PreAndPostVisit(UsdWasmSharp.UsdPrim! start) ->
 static UsdWasmSharp.UsdPrimRange.Stage(UsdWasmSharp.UsdStage! stage) -> System.Collections.Generic.IReadOnlyList<UsdWasmSharp.UsdPrim!>!
 static UsdWasmSharp.UsdProperty.GetNamespaceDelimiter() -> char
 static UsdWasmSharp.UsdRelationship.GetNamespaceDelimiter() -> char
+static UsdWasmSharp.UsdRuntime.InitialMirrorFileCount.get -> int
+static UsdWasmSharp.UsdRuntime.InitialMirrorManifestApplied.get -> bool
 static UsdWasmSharp.UsdRuntime.Initialize() -> void
 static UsdWasmSharp.UsdRuntime.Initialize(UsdWasmSharp.UsdOptions! options) -> void
 static UsdWasmSharp.UsdRuntime.IsInitialized.get -> bool
@@ -13373,6 +13381,7 @@ static UsdWasmSharp.UsdRuntime.ResolvedModulePath.get -> string?
 static UsdWasmSharp.UsdRuntime.SetVirtualMemoryReserveCap(int bytes) -> int
 static UsdWasmSharp.UsdRuntime.Shutdown() -> void
 static UsdWasmSharp.UsdRuntime.SyncDataDir() -> int
+static UsdWasmSharp.UsdRuntime.SyncDependencies(string! rootRelativePath) -> System.Collections.Generic.IReadOnlyList<string!>!
 static UsdWasmSharp.UsdRuntime.SyncDirectory(string! relativePath) -> int
 static UsdWasmSharp.UsdRuntime.SyncFile(string! relativePath) -> int
 static UsdWasmSharp.UsdRuntime.TrimBuffers() -> void

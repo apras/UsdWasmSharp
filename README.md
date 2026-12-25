@@ -122,11 +122,11 @@ with the Release, then place the module where `Usd.Initialize()`
 finds it automatically. Search order and caching are described in
 [docs/features.md](docs/features.md).
 
-NuGet packages (`UsdWasmSharp` and `UsdWasmSharp.Imaging`, with the
-modules Brotli-bundled and hash-verified on first `Initialize()`)
-are **packaged but not yet published to nuget.org**; until they are,
-use the fetch scripts above. Packaging details are in
-[docs/features.md](docs/features.md).
+The packages are published on nuget.org — `dotnet add package
+UsdWasmSharp` (Imaging: `UsdWasmSharp.Imaging`). They bundle the
+modules in Brotli form and verify the hash on first `Initialize()`.
+The fetch scripts above remain available as an alternative.
+Packaging details are in [docs/features.md](docs/features.md).
 
 ## Limitations
 
