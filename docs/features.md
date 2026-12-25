@@ -61,7 +61,7 @@ README から移した各機能の詳細です。概要は [README](../README.md
   ローカルでのパッケージ作成は `bash scripts/pack-nuget.sh`、
   ローカルフィードだけを使った消費者証明は
   `bash tests/NugetConsumer/run_consumer_proof.sh` です。
-  nuget.org への公開は 0.3.0 リリース時です。
+  nuget.org への公開はまだ行っていません（パッケージ化とローカルフィードでの消費者証明まで完了しており、公開は 2027-01-21 以降の予定です）。それまでは、上記の取得スクリプト経由が正規の導入経路です。
 
 ## 生成 API とカバレッジ
 
@@ -645,3 +645,96 @@ opens are unchanged. Re-measure with the opt-in
 代償（起動コスト・細粒度アクセスの遅さ・多ファイル制約）と
 引き換えに得るのは、単一ファイル配布、サンドボックス安全性、
 型付き C# API です。
+
+## 制限事項
+
+- **実験的**です。検証は、pxr との差分テスト（差分 leaf 比較
+  1,654件全一致）、実 OSS アセット6件の差分確認、サンプル・
+  検証デモ、ベンチマークまで実施済みですが、全 API の網羅
+  テストではありません。静的推定のメソッドカバレッジは
+  195 / 8,247 unique (class, method) pairs = **2.36%**
+  （クラス 38/181）です。代表操作の意味論一致は強く保証
+  できますが、8,850メソッドの大半（特にスキーマ属性対）は
+  未実行です。
+- enum は対応する C# enum 型として生成されます（26種:
+  `UsdStageInitialLoadSet`、`SdfVariability`、`UsdListPosition`
+  など。ワイヤ形式は従来どおり整数のまま）。`TfToken` /
+  `SdfPath` の引数・戻り値は `string`（VtValue 内では
+  `UsdToken` / `SdfPath` struct）。callback / listener、
+  `TfType`、stream、span、proxy / view / iterator 系は
+  生成対象外です。
+- 生成 API のパス引数（`UsdStage.Open(string)` など）は
+  **ホストのファイルパスではなくゲスト内のパス**です。
+  ホストのファイルを開くには `UsdOptions.DataDirectory` 配下に
+  置き、`UsdStage.OpenWasi(...)` か `UsdStage.Open("/data/...")`
+  を使ってください。
+- オブジェクト同一性: 同じ実体でも経路が違えば別ハンドル /
+  別ラッパーになります。同一性は prim Path 等で判定して
+  ください。基底型引数に派生ラッパーのハンドルは一般に
+  渡せません。
+- 1ランタイムへの全呼び出しが内部ロックで直列化されます。
+  並列化は `UsdRuntimePool` のマルチインスタンス方式のみで、
+  単一ステージ内は並列化されません。バッチ応答の解析も
+  ロック保持中に行われるため、大きなバッチ読みの間は
+  他スレッドが待たされます。
+- **メモリと上限**: 線形メモリ上限（4GiB）に、ミラー済み総量 +
+  作業メモリが収まる必要があります。作業メモリはシーン依存の
+  ため総量の実効上限は一律ではありませんが、総量約3.1GB
+  （3,277,024,210 bytes）の Moana Island Scene フル島
+  （135,034 prim）は全量ミラーで open + 走査でき、ネイティブ
+  pxr と prim 数・チェックサム一致を確認済みです（2026-12-22、
+  ピーク RSS 約3.7GiB）。遅延ミラーで初期集合を絞れば上限は
+  「実際にミラーした分 + 作業メモリ」に移ります。HostFileAccess
+  （実験的）ではミラー自体が無くなり、上限は「実際に開いた分の
+  作業メモリ」に移ります（同条件でピーク RSS 約0.71GiB）。上限を超える
+  と初期化や open が UsdTrapException で失敗することが
+  あります。プールで複数インスタンスを使う場合は、
+  インスタンスごとに最大4GiB 級の見積もりが要ります。
+  仮想メモリ予約の上限（既定32MiB/予約）を小さくしても RSS は
+  下がらず、超過時は guest heap 破壊 → trap でインスタンス
+  再利用不可です。crate の読み取りは pread で行われ、開いた
+  crate が線形メモリへ mmap コピーされることはありません。
+  単一ファイル自体の上限は無く、683MB の実 USD ファイルの
+  open + 走査 + 一括読みをネイティブ pxr とチェックサム一致で
+  確認済みです。単一バッファで開く `UsdStage.OpenBuffer` は
+  .NET の配列上限のため単一ファイル 2GiB 未満までです。
+- **遅延ミラーの静かな欠落**: 初期ミラーを絞った状態
+  （`InitialMirrorFiles`、または opt-in した
+  `_mirror_init.txt`）で、不足ファイルをコピーインせずに
+  素の Open をすると、ペイロードツリーは例外なく静かに
+  欠けます（不足はコンポジションの中で初めて分かり、
+  `IsLoaded()` でも検出できません）。開く前に
+  `UsdRuntime.SyncDependencies` で依存閉包を揃えるか、
+  大規模シーンではミラーの無い `HostFileAccess` を
+  推奨します。`_mirror_init.txt` は
+  `UsdOptions.UseDataDirectoryMirrorManifest` を明示した
+  ときだけ適用されます（2026-12-22 に挙動変更。以前は
+  ファイルがあるだけで自動適用されていました）。適用の
+  有無と初期ミラーのファイル数は
+  `UsdRuntime.InitialMirrorManifestApplied` /
+  `InitialMirrorFileCount` で確認できます。
+- **span の寿命**: `TryGetArraySpan<T>` の span は次の API
+  呼び出しで失効します。保持した span を失効後に読むのは
+  未定義動作です（保持用は `TryGetArrayPooled<T>` / `Get`）。
+- **バッチ書きの原子性**: `WriteBatch` はロールバック
+  しません。部分失敗時は項目別ステータスで確認してください。
+  `UsdStage.OpenBuffer` の root layer identifier は内容
+  ハッシュ名になります。
+- **外部ファイル参照**: dataDir 外を指す reference / payload 等は
+  解決できません。多ファイルアセットは flatten するか、アセット
+  一式を dataDir 配下に置いてください。MaterialX（.mtlx）
+  ファイルは usdMtlx で開けるため、.mtlx を参照するアセットも
+  dataDir 配下に置けば解決できます。
+- 型不一致の属性 `Set` は `false` を返しますが、OpenUSD 側の
+  Coding Error が stderr に出ることがあります。USDA export で
+  スキーマ外属性の `custom` 接頭辞が落ちるという観測があり、
+  同一引数での確定確認が残っています。往復で custom フラグを
+  厳密に保ちたい場合は要検証です。
+- 現行の生成対象181クラスのメソッド署名に C++ `long` /
+  `unsigned long` を取るものは 0件 です（WASM の `long` は
+  32bit のため、将来の OpenUSD で追加された場合は切り捨てが
+  起こり得ます）。
+- 動作確認は Linux x64 で行っています。Windows / macOS は
+  CI でビルドと検証（verify・サンプル・テストスイート）を
+  実行しています。
+
