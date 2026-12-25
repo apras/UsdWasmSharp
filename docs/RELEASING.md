@@ -112,12 +112,15 @@ Before tagging:
    "Version stamp set" above updated (`<Version>` in the csproj
    must equal the tag being created, without the `v`), and
    `bash scripts/check-version-stamps.sh` passing.
-2. Review `.github/release-notes-template.md` in full against
+2. Add the new version's section to `CHANGELOG.md` (Keep a
+   Changelog format, newest first, with the release date),
+   describing what actually changed since the previous tag.
+3. Review `.github/release-notes-template.md` in full against
    the current README limits and features — every number, limit,
    verification description, and version reference in the
    template must match the release being prepared; fix any
    staleness before tagging.
-3. Make sure CI is green on `main` at that commit.
+4. Make sure CI is green on `main` at that commit.
 
 Then tag and push:
 
