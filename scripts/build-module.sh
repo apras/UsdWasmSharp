@@ -11,10 +11,9 @@
 #
 # Generated binding sources (src/UsdWasmSharp/Generated/Generated.cs,
 # native/shim_generated.cpp, native/umbrella.h) are CHECKED IN and
-# used as-is by default: regenerating them needs a native pxr Python
-# install plus libclang (see scripts/generate-bindings.sh), which would
-# make every module rebuild depend on a full native OpenUSD Python
-# build. Set REGENERATE=1 only when intentionally updating the bindings.
+# used as-is by default: regenerating them runs the C# generator
+# (see scripts/generate-bindings.sh). Set REGENERATE=1 only when
+# intentionally updating the bindings.
 #
 # Environment overrides:
 #   EMSDK_VERSION     Emscripten version to install/activate (default 7.0.5,
@@ -50,6 +49,14 @@ JOBS="${JOBS:-$(nproc 2>/dev/null || echo 4)}"
 PATCH_FILE="$REPO_ROOT/patches/openusd-${OPENUSD_VERSION}-wasm.patch"
 TBB_PATCH_FILE="$REPO_ROOT/patches/onetbb-2021.12.0-concurrent-queue.patch"
 MTLX_PATCH_FILE="$REPO_ROOT/patches/materialx-1.39.5-config-x11-guard.patch"
+# .NET 10 SDK for the file-based C# tools (tools/gen_resources.cs);
+# a bare `dotnet` on PATH may be an older distro SDK (e.g. .NET 8),
+# so prefer the per-user install when present.
+if [ -x "$HOME/.dotnet/dotnet" ]; then
+  DOTNET="$HOME/.dotnet/dotnet"
+else
+  DOTNET=dotnet
+fi
 
 log() { printf '\n=== %s ===\n' "$*"; }
 
@@ -244,7 +251,7 @@ ls -lh "$INSTALL_DIR/lib/libusd_m.a" "$INSTALL_DIR/lib/libtbb.a"
 # which would pull in a JS env.* import) and written to WASMFS by
 # usd_init. Output is a generated header; keep it out of git.
 log "generating native/shim/embedded_resources.h"
-python3 "$REPO_ROOT/tools/gen_resources.py" \
+"$DOTNET" run "$REPO_ROOT/tools/gen_resources.cs" \
   "$INSTALL_DIR" "$REPO_ROOT/native/shim/embedded_resources.h"
 
 # ------------------------------------------------------------- bindings

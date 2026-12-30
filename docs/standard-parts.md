@@ -83,7 +83,7 @@ inherent special part.
    upstream, so the imaging module drives the same CMake build
    directly. Inherent until upstream allows it.
 7. **Embedded plugInfo/schema resources as generated C arrays**
-   (`tools/gen_resources.py`): `--embed-file` relies on JS glue that a
+   (`tools/gen_resources.cs`): `--embed-file` relies on JS glue that a
    standalone WASM module does not have; baking the resources in as
    arrays keeps the module's imports WASI-only and self-contained.
 
@@ -159,7 +159,7 @@ inherent special part.
 ### Generator
 
 13. **Storage-policy derivation by header scan**
-    (`determine_storage()` in `tools/gen_fullapi.py`): whether a class
+    (`DetermineStorage()` in `tools/gen_fullapi.cs`): whether a class
     is stored as itself, `XxxHandle`, or `XxxRefPtr` is decided by
     scanning the headers for the `SDF_DECLARE_HANDLES` /
     `TF_DECLARE_REF_PTRS` macro declarations and related typedefs.

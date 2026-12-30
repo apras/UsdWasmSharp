@@ -126,7 +126,7 @@ inline namespace）、oneTBB のバージョン文字列
 
 ### 埋め込みリソース
 
-`wrapper/gen_resources.py` が `install/lib/usd` と `install/plugin`
+`tools/gen_resources.cs`（旧 `gen_resources.py`）が `install/lib/usd` と `install/plugin`
 配下の全ファイルを C 配列化し、`usd_init` が WASMFS に書き出す。
 実測77ファイル・合計810,366 bytes。内訳は各スキーマの
 `schema.usda` / `generatedSchema.usda` / `plugInfo.json`、
@@ -249,10 +249,9 @@ A1 の帰属で扱う。
 - emsdk インストーラ、Node.js（`~/emsdk/node/24.19.0_64bit`、
   ビルド時実行のみ）。
 - CMake / Make（OpenUSD・oneTBB のビルド駆動）。
-- Python＋libclang（`gen_fullapi.py` の生成器実行。生成物は A5）。
-  生成器が pxr Python モジュールを使うのはクラス発見のためで、
-  配布物には入らない。
-- .NET SDK（C# ビルド）。
+- .NET SDK（C# ビルドと、生成器 `tools/gen_fullapi.cs` の実行。
+  生成物は A5）。生成器の対象クラスは凍結済みマニフェスト
+  `tools/targets.txt`（pxr 発見の結果）で、配布物には入らない。
 - Wasmtime CLI v51.0.2（`~/usd-wasm-spike/wasmtime/`、spike 検証用。
   NuGet 51.0.2 とは別物）。
 - OpenUSD の usdGenSchema 等コード生成ツール（Python 無効のため
