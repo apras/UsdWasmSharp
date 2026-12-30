@@ -1,16 +1,7 @@
 # Traits oracle regression check
 
-Standing regression check for `gen_fullapi.py`'s traits judgements
+Standing regression check for `gen_fullapi.cs`'s traits judgements
 (abstract / default_ctor / copyable / movable).
-
-> **Status (2026-12-30): retired as a runnable gate.** The generator
-> is C# now (`tools/gen_fullapi.cs`); this check works by importing
-> and source-patching the Python generator, so with `gen_fullapi.py`
-> deleted it exits with "gen_fullapi.py not found" and cannot run
-> end-to-end. It is kept in the tree as reference for its comparison
-> logic (the allowlist / compare-traits helpers are still unit-tested
-> in `tools/tests/test_oracle_check.py`). `scripts/generate-bindings.sh`
-> no longer invokes it.
 
 Background: ORACLE-SWEEP.md
 found one real misjudgement (UsdStage copyable) that was masked by its
@@ -19,19 +10,29 @@ version bumps and generator changes.
 
 ## What it does
 
-1. Extracts the generator's traits for all target classes (same discovery
-   and `finalize_traits` as `main()`).
+1. Runs a temp patched copy of the generator that dumps the traits it
+   stored for every target class (post-`FinalizeTraits`, exactly as
+   `GenFullApi.Run` stores them in `Gen.Traits`).
 2. Builds a g++ oracle TU over the generator's umbrella headers and
    evaluates `std::is_abstract_v` / `is_default_constructible_v` /
    `is_copy_constructible_v` / `is_move_constructible_v` per class.
 3. Compares. Only allowlisted difference: `movable` generator=False /
-   oracle=True (definition difference — `is_move_constructible` includes
-   the copy-ctor fallback; the generator's `movable` is unused by the
-   emitters). Any other mismatch fails.
+   oracle=True (definition difference — `is_move_constructible`
+   includes the copy-ctor fallback; the generator's `movable` is
+   unused by the emitters). Any other mismatch fails.
 4. With `--regen-check <dir>`: regenerates with ALL traits replaced by
-   oracle values and requires Generated.cs / shim_generated.cpp /
-   coverage.json to be byte-identical to `<dir>` — proving remaining
-   mismatches have zero effect on generated output.
+   oracle values (a second patched temp copy, driven by
+   `ORACLE_TRAITS_JSON`) and requires Generated.cs /
+   shim_generated.cpp / coverage.json to be byte-identical to `<dir>`
+   — proving remaining mismatches have zero effect on generated
+   output.
+
+The generator itself is never modified: both patches apply to temp
+copies of `gen_fullapi.cs`, anchored on the traits-storage statement
+in `GenFullApi.Run` (the check fails loudly if that line changes).
+No Python and no pxr are involved; the parse front-end is the
+generator's own ClangSharp extractor. The comparison helpers are
+unit-tested in `tools/GenTests` (OracleCheckTests).
 
 ## Run
 
@@ -40,9 +41,10 @@ version bumps and generator changes.
 ./run_oracle_check.sh --regen-check ../generated   # + byte-identity
 ```
 
-Env: see the header of `run_oracle_check.sh` (USD_INC / TBB_INC /
-CLANG_INC / GEN_PYTHON). Runtime is dominated by the TU parse and the
-g++ oracle build (order of a minute).
+Env: USD_INC / TBB_INC (defaults as in scripts/generate-bindings.sh:
+the repo's `.deps` OpenUSD install). Runtime is dominated by the
+extractor parse and the g++ oracle build (order of a minute).
 
 In the publish repo this lives in `tools/` and is invoked from
-`scripts/generate-bindings.sh` on every regeneration.
+`scripts/generate-bindings.sh` on every regeneration, as a gate
+before the fresh output is distributed into the repo layout.
