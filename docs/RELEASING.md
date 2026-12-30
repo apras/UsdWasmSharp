@@ -35,7 +35,7 @@ bindings (`scripts/generate-bindings.sh`), a reviewed patch under
 Version and size figures are recorded in more places than the
 version table. This is the complete set: when any source of truth
 changes (a version bump, a module rebuild), **every** row below
-must be updated, and `bash scripts/check-version-stamps.sh` must
+must be updated, and `dotnet run scripts/check-version-stamps.cs` must
 pass. (Added after a 2026-12-20 audit found the set itself had
 never been enumerated, and several stamps had silently gone stale.)
 
@@ -111,7 +111,7 @@ Before tagging:
 1. Land every change for the release on `main`, with the full
    "Version stamp set" above updated (`<Version>` in the csproj
    must equal the tag being created, without the `v`), and
-   `bash scripts/check-version-stamps.sh` passing.
+   `dotnet run scripts/check-version-stamps.cs` passing.
 2. Add the new version's section to `CHANGELOG.md` (Keep a
    Changelog format, newest first, with the release date),
    describing what actually changed since the previous tag.
@@ -214,7 +214,7 @@ hand; v0.1.0 was published this way.
    `native/*.wasm.sha256` next to each module; make sure the
    committed copies match the modules being released (basename
    form), update every size/hash stamp in the "Version stamp
-   set" above, then run `bash scripts/check-version-stamps.sh`
+   set" above, then run `dotnet run scripts/check-version-stamps.cs`
    (must pass).
 4. **Compress** each module with brotli quality 11:
    `brotli -q 11 -o usd_fullapi.wasm.br native/usd_fullapi.wasm`,
