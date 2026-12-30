@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <DefineConstants>$(DefineConstants);GEN_NO_ENTRY</DefineConstants>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <IsPackable>false</IsPackable>
+    <!-- xUnit v3 runs on Microsoft.Testing.Platform: `dotnet test`
+         uses the testing-platform protocol, and the built assembly
+         can also be executed directly. -->
+    <TestingPlatformDotnetTestSupport>true</TestingPlatformDotnetTestSupport>
+  </PropertyGroup>
+
+  <!-- The generators are file-based C# programs (no csproj of their
+       own); they are compiled into this test assembly with GEN_NO_ENTRY
+       defined so their entry points stay out. -->
+  <ItemGroup>
+    <Compile Include="*.cs" />
+    <Compile Include="../gen_fullapi.cs" Link="gen_fullapi.cs" />
+    <Compile Include="../gen_resources.cs" Link="gen_resources.cs" />
+    <Compile Include="../generate-imaging-models.cs"
+             Link="generate-imaging-models.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" Version="1.1.0" />
+  </ItemGroup>
+
+</Project>

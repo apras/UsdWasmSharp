@@ -53,6 +53,15 @@ JOBS="${JOBS:-$(nproc 2>/dev/null || echo 4)}"
 CORE_PATCH="$REPO_ROOT/patches/openusd-${OPENUSD_VERSION}-wasm.patch"
 IMAGING_PATCH="$REPO_ROOT/patches/openusd-${OPENUSD_VERSION}-wasm-imaging.patch"
 OSD_PATCH="$REPO_ROOT/patches/opensubdiv-${OPENSUBDIV_VERSION}-wasm.patch"
+# .NET 10 SDK for the file-based C# tools (tools/gen_resources.cs);
+# a bare `dotnet` on PATH may be an older distro SDK (e.g. .NET 8),
+# so prefer the per-user install when present.
+if [ -x "$HOME/.dotnet/dotnet" ]; then
+  DOTNET="$HOME/.dotnet/dotnet"
+else
+  DOTNET=dotnet
+fi
+
 WASMFLAGS="--use-port=zlib -fwasm-exceptions -sWASM_LEGACY_EXCEPTIONS=0 -sSUPPORT_LONGJMP=wasm -msimd128"
 
 log() { printf '\n=== %s ===\n' "$*"; }
@@ -208,7 +217,7 @@ ls -lh "$INSTALL_DIR/lib/libusd_m.a" "$INSTALL_DIR/lib/libosdCPU.a"
 
 # ------------------------------------------------------- embedded files
 log "generating native/imaging/embedded_resources.h"
-python3 "$REPO_ROOT/tools/gen_resources.py" \
+"$DOTNET" run "$REPO_ROOT/tools/gen_resources.cs" \
   "$INSTALL_DIR" "$REPO_ROOT/native/imaging/embedded_resources.h"
 
 # ----------------------------------------------------------------- link

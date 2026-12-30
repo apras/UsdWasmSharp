@@ -1,4 +1,5 @@
-# Quality-gate configuration for the generator toolchain (tools/*.py).
+# Quality-gate configuration for the remaining tools Python
+# (oracle_check.py; the generator itself is C# now, tools/*.cs).
 #
 # Enforced by tools/run_quality.sh and the python-quality CI job:
 # ruff (style + Google-convention docstrings + a complexity ceiling),
@@ -40,7 +41,8 @@ ignore = [
 convention = "google"
 
 [tool.ruff.lint.mccabe]
-# Ruff's count; the current worst function (classify_spelling) is 25.
+# Ruff's count; a ratchet carried over from the generator era
+# (the worst Python function then measured 25).
 max-complexity = 25
 
 [tool.ruff.lint.per-file-ignores]

@@ -21,6 +21,10 @@
 # including the OSS-asset portion (1,654 leaf comparisons total).
 # Job 4 (godot-sample, Linux): build the Godot C# sample against
 # the same module artifact and run it headless in Godot 4.8 (.NET).
+# Job 5 (python-quality, Linux): quality gates for the one Python
+# file left in the toolchain (tools/oracle_check.py).
+# Job 6 (generator-tests, Linux): unit tests for the C# binding
+# generator (tools/GenTests, xUnit).
 #
 # All jobs live in one workflow because download-artifact only sees
 # artifacts from the same run (cross-workflow needs run-id + token
@@ -34,7 +38,7 @@ name: CI
   push:
     # Feature/fix branches are listed so their work gets CI before
     # any merge decision (branch-first workflow, 2026-12-22).
-    branches: [main, fix/lazy-mirror-payload, feature/nuget-packaging]
+    branches: [main, fix/lazy-mirror-payload, feature/nuget-packaging, chore/generator-csharp]
     paths:
       - "scripts/**"
       - "patches/**"
@@ -111,7 +115,7 @@ jobs:
 
       # install prefix subset below is ~106 MB (full prefix incl.
       # build/ and src/ is ~384 MB and is not needed once libusd_m.a
-      # exists -- gen_resources.py needs lib/usd + plugin, the link
+      # exists -- gen_resources.cs needs lib/usd + plugin, the link
       # needs lib + include). libraries/ is on the list for the
       # release workflow's imaging build: it CMake-configures against
       # this restored prefix, and the installed MaterialXConfig.cmake
@@ -303,10 +307,12 @@ jobs:
         run: bash tests/Suite/run_tests.sh
 
   python-quality:
-    # Cheap gate for the generator toolchain (tools/*.py): ruff +
-    # mypy + complexity ratchets + the generator unit tests. No
-    # OpenUSD build needed; runs in about a minute.
-    name: Generator Python quality
+    # Cheap gate for the only Python left in the toolchain
+    # (tools/oracle_check.py, kept for manual traits comparison):
+    # ruff + mypy + complexity ratchets + its helper tests. The
+    # generator itself is C# now (see generator-tests). No OpenUSD
+    # build needed; runs in about a minute.
+    name: Tools Python quality
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -315,9 +321,24 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install quality tools
-        run: pip install ruff mypy pytest clang libclang radon complexipy xenon
+        run: pip install ruff mypy pytest radon complexipy xenon
       - name: Run quality gates
         run: bash tools/run_quality.sh
+
+  generator-tests:
+    # Unit tests for the C# binding generator (tools/gen_fullapi.cs
+    # and the small generators), ported from the retired Python
+    # generator tests. Pure logic: no OpenUSD build, no module.
+    name: Generator C# tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: Run generator tests
+        run: dotnet test tools/GenTests/GenTests.csproj
 
   godot-sample:
     # Godot C# sample (samples-godot/): build the project against

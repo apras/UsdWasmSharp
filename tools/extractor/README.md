@@ -1,15 +1,14 @@
 # UsdExtractor — ClangSharp parsing front-end
 
-Parses gen_fullapi.py's umbrella TU with ClangSharp (pinned 23.1.5,
-lock-step with LLVM) and emits the JSON model that `../gen_model.py`
-presents to the generator through the libclang cursor/type surface.
-Used when `GEN_FRONTEND=clangsharp` (the default in
-`scripts/generate-bindings.sh` since the parser migration; see
-PARSER-MIGRATION.md in the project records).
+Parses gen_fullapi.cs's umbrella TU with ClangSharp (pinned 23.1.5,
+lock-step with LLVM) and emits the JSON model that `../gen_fullapi.cs`
+consumes through the libclang cursor/type surface. It is the only
+front-end since the C# generator replaced the Python one (the legacy
+cindex front-end retired with it).
 
 ## Build / run
 
-`gen_model.py` builds and runs this automatically
+`../gen_fullapi.cs` builds and runs this automatically
 (`bin/Release/net10.0/linux-x64/UsdExtractor.dll`). Manual:
 
 ```bash

@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- Parsing front-end for gen_fullapi.py (ClangSharp hybrid).
+  <!-- Parsing front-end for gen_fullapi.cs (ClangSharp hybrid).
        All ClangSharp/libclang package versions are pinned lock-step
        with LLVM: 23.1.5. Do not bump one without the others.
        NOTE: the NuGet libclang runtime ships no builtin (resource-dir)

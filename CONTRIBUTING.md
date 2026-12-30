@@ -14,7 +14,7 @@
 ## 生成コードについて
 
 `src/UsdWasmSharp/Generated/Generated.cs` と
-`native/shim_generated.cpp` は生成器（`tools/gen_fullapi.py`）の出力です。
+`native/shim_generated.cpp` は生成器（`tools/gen_fullapi.cs`）の出力です。
 直接編集せず、生成器側を直して再生成してください。再生成手順は
 [BUILDING.md](BUILDING.md) を参照。
 

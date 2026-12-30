@@ -176,8 +176,8 @@ local build by a few KB).
 
 See [BUILDING.md](BUILDING.md) for the reproducible build. The
 binding is regenerated from the OpenUSD C++ headers by the
-generator (`tools/gen_fullapi.py`), and regeneration runs a g++
-oracle check as a regression gate. Release procedure:
+generator (`tools/gen_fullapi.cs`, a file-based C# program).
+Release procedure:
 [docs/RELEASING.md](docs/RELEASING.md).
 
 ## Development

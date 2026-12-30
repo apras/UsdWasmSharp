@@ -1,7 +1,7 @@
-// UsdExtractor — ClangSharp-based parsing front-end for gen_fullapi.py.
+// UsdExtractor — ClangSharp-based parsing front-end for gen_fullapi.cs.
 //
 // Parses the generator's umbrella TU once and emits a JSON model with
-// everything the Python emitters consume through the old libclang
+// everything the generator consumes, mirroring the old libclang
 // (cindex) cursor/type surface:
 //   * target class records (+ records reachable via bases / field types)
 //   * flattened-member inputs: methods, ctors, bases, fields with

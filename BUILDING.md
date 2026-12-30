@@ -202,14 +202,14 @@ version also needs a reviewed `patches/openusd-<version>-wasm.patch`
 into the repo and used as-is**.
 Regenerating them (`scripts/generate-bindings.sh`, or
 `REGENERATE=1 bash scripts/build-module.sh`) is maintainer-only: the
-generator discovers the target class set by importing native `pxr`
-Python modules and parses headers with libclang, assuming Linux
-libstdc++ paths. Requiring that for every module rebuild would make
-the build depend on a full native OpenUSD Python install for no
-benefit — the generated sources only change when OpenUSD or the
-generator changes, and then they change as a reviewed diff.
-`generate-bindings.sh` documents its exact prerequisites
-(`GEN_PYTHON` with `clang` + `pxr`, `USD_INC`/`TBB_INC`, `CLANG_INC`).
+generator (`tools/gen_fullapi.cs`, a file-based C# program) parses
+the headers with the ClangSharp extractor against the frozen
+target-class manifest `tools/targets.txt`, assuming Linux libstdc++
+paths. Requiring that for every module rebuild would couple the
+build to a full regeneration for no benefit — the generated sources
+only change when OpenUSD or the generator changes, and then they
+change as a reviewed diff. `generate-bindings.sh` documents its
+exact prerequisites (.NET 10 SDK, `USD_INC`/`TBB_INC`).
 
 ## Verify
 
@@ -265,7 +265,7 @@ build are untouched. Differences from the core build:
   OpenSubdiv 3.6.1 is downloaded and built by the script.
 - The native side is `native/imaging/hdx_shim.cpp` (UsdImagingDelegate
   + HdRenderIndex + a hand-written capture delegate) plus generated
-  resources from `tools/gen_resources.py` (usd + usdImaging +
+  resources from `tools/gen_resources.cs` (usd + usdImaging +
   usdShaders + sdr trees; `libusdShaders.a` and `libsdrGlslfx.a` are
   whole-archived so material networks populate).
 - The module imports **WASI only**. Two `env.*` imports the spike had
