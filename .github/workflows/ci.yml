@@ -13,7 +13,7 @@
 # of the pinned version when one is on PATH).
 #
 # Job 2 (verify, Linux/Windows/macOS): download that exact artifact and
-# run the C# verification demo against it. The .wasm is
+# run the C# verification tests against it. The .wasm is
 # platform-independent; what this matrix actually proves is the
 # .NET 8/10 + Wasmtime 51.0.2 hosting layer on each OS.
 #
@@ -214,7 +214,7 @@ jobs:
             cwasm-${{ matrix.os }}-wasmtime-${{ env.WASMTIME_VERSION }}-${{
             hashFiles('native/usd_fullapi.wasm') }}
 
-      - name: Build C# and run verification demo
+      - name: Build C# and run verification tests
         shell: bash
         env:
           VERIFY_MODE: cached-only

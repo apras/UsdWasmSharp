@@ -6,15 +6,25 @@
     <Nullable>enable</Nullable>
     <RootNamespace>UsdWasmSharp.Tests</RootNamespace>
     <AssemblyName>UsdWasmSharp.Tests</AssemblyName>
+    <IsPackable>false</IsPackable>
+    <!-- xUnit v3 runs on Microsoft.Testing.Platform: `dotnet test`
+         uses the testing-platform protocol, and the built assembly
+         can also be executed directly. -->
+    <TestingPlatformDotnetTestSupport>true</TestingPlatformDotnetTestSupport>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/UsdWasmSharp/UsdWasmSharp.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <!-- File-based helper programs (run standalone with dotnet run); not
-         part of the test assembly. -->
-    <Compile Remove="compare.cs" />
+    <PackageReference Include="xunit.v3" Version="1.1.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- File-based helper programs (run standalone with dotnet run);
+         not part of the test assembly. -->
     <Compile Remove="coverage.cs" />
     <Compile Remove="fetch_assets.cs" />
+    <!-- Phase-2 verify tests: separate project (AuthoredVerify.csproj),
+         run after oracle.py verify-csharp. -->
+    <Compile Remove="AuthoredVerifyTests.cs" />
   </ItemGroup>
 </Project>

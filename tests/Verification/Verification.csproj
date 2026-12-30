@@ -4,9 +4,21 @@
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <RootNamespace>UsdWasmSharp.Verification.Tests</RootNamespace>
+    <AssemblyName>UsdWasmSharp.Verification.Tests</AssemblyName>
+    <IsPackable>false</IsPackable>
+    <!-- xUnit v3 runs on Microsoft.Testing.Platform: `dotnet test`
+         uses the testing-platform protocol, and the built assembly
+         can also be executed directly. -->
+    <TestingPlatformDotnetTestSupport>true</TestingPlatformDotnetTestSupport>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/UsdWasmSharp/UsdWasmSharp.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" Version="1.1.0" />
+  </ItemGroup>
+  <ItemGroup>
     <Content Include="data/*.usdc" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="../../native/usd_fullapi.wasm"
              Link="usd_fullapi.wasm"

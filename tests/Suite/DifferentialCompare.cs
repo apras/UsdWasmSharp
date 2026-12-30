@@ -1,129 +1,82 @@
-// Compare canonical observations: C# (WASM) vs Python pxr oracle.
+// Differential comparison of canonical observations: C# (WASM) vs the
+// Python pxr oracle. Numeric comparison uses abs/rel tolerance 1e-6
+// (float32 rounding in schema attributes); structure, strings, bools
+// and counts must match exactly.
 //
-// Numeric comparison uses abs/rel tolerance 1e-6 (float32 rounding in
-// schema attributes); structure, strings, bools and counts must match
-// exactly. Exit nonzero on any mismatch.
-//
-// File-based C# port of compare.py (`dotnet run compare.cs ...`);
-// behaviour and output are identical to the Python original.
-
+// This is the comparison half of the retired compare.cs tool, moved
+// into the test assembly: the Suite tests now diff their observations
+// against the oracle output in-process, and the AuthoredVerify test
+// project reuses the same code for the post-oracle verify phase.
+// (The Comparer/Json/Py classes below are verbatim from compare.cs.)
 using System.Globalization;
 using System.Text;
 using System.Text.Json;
 
-if (args.Contains("--help") || args.Contains("-h"))
-{
-    Console.WriteLine("usage: compare.cs --cs CS --py PY [--py-verify PY_VERIFY] [--asset-py ASSET_PY]");
-    return 0;
-}
+namespace UsdWasmSharp.Tests;
 
-string? csPath = null, pyPath = null, pyVerifyPath = null, assetPyPath = null;
-for (int i = 0; i < args.Length; i++)
+/// <summary>Entry points mirroring the retired compare.cs program's
+/// comparison flow, one per phase of run_tests.sh.</summary>
+internal static class DifferentialCompare
 {
-    string a = args[i];
-    string? value = null;
-    int eq = a.IndexOf('=');
-    if (a.StartsWith("--") && eq > 2)
+    /// <summary>One top-level observation area (existing / values /
+    /// schemas / sdf / composition / time / relationships).</summary>
+    public static Comparer CompareKey(JsonElement cs, JsonElement py, string key)
     {
-        value = a[(eq + 1)..];
-        a = a[..eq];
+        var cmp = new Comparer();
+        if (!Json.Has(cs, key))
+            cmp.Mismatches.Add($"{key}: missing in cs results");
+        else if (!Json.Has(py, key))
+            cmp.Mismatches.Add($"{key}: missing in py results");
+        else
+            cmp.Compare(key, Json.Get(cs, key), Json.Get(py, key));
+        return cmp;
     }
-    string Next()
+
+    /// <summary>Round-trip: equivalent authoring on both sides, plus
+    /// each side reading the other's exports.</summary>
+    public static Comparer CompareRoundtrip(JsonElement cs, JsonElement py)
     {
-        if (value != null) return value;
-        if (i + 1 >= args.Length)
-        {
-            Console.Error.WriteLine($"compare.cs: error: argument {a}: expected one argument");
-            Environment.Exit(2);
-        }
-        return args[++i];
+        var cmp = new Comparer();
+        JsonElement csRt = Json.GetOrObject(cs, "roundtrip"), pyRt = Json.GetOrObject(py, "roundtrip");
+        foreach (string key in new[] { "authored", "usda", "usdc" })
+            cmp.Compare($"roundtrip.{key}", Json.Get(csRt, key), Json.Get(pyRt, key));
+        // C# reading Python-authored files vs Python's authored observation.
+        cmp.Compare("roundtrip.pythonAuthoredUsda",
+                    Json.Get(csRt, "pythonAuthoredUsda"), Json.Get(pyRt, "authored"));
+        cmp.Compare("roundtrip.pythonAuthoredUsdc",
+                    Json.Get(csRt, "pythonAuthoredUsdc"), Json.Get(pyRt, "authored"));
+        // C# USDA-string round-trip vs its own authored observation.
+        cmp.Compare("roundtrip.usdaString",
+                    Json.Get(csRt, "usdaString"), Json.Get(csRt, "authored"));
+        return cmp;
     }
-    switch (a)
+
+    /// <summary>OSS asset observations vs asset_oracle.py output.</summary>
+    public static Comparer CompareAssets(JsonElement cs, JsonElement assetPy)
     {
-        case "--cs": csPath = Next(); break;
-        case "--py": pyPath = Next(); break;
-        case "--py-verify": pyVerifyPath = Next(); break;
-        case "--asset-py": assetPyPath = Next(); break;
-        default:
-            Console.Error.WriteLine($"compare.cs: error: unrecognized argument: {args[i]}");
-            return 2;
+        var cmp = new Comparer();
+        cmp.Compare("assets", Json.Get(cs, "assets"), assetPy);
+        return cmp;
+    }
+
+    /// <summary>Post-run phase: oracle.py verify-csharp output vs the
+    /// C# observations of the files the C# side authored.</summary>
+    public static Comparer CompareVerify(JsonElement cs, JsonElement verify)
+    {
+        var cmp = new Comparer();
+        JsonElement csRt = Json.GetOrObject(cs, "roundtrip");
+        JsonElement authored = Json.GetOrObject(verify, "csharpAuthored");
+        cmp.Compare("verify.csharpAuthored.usda",
+                    Json.Get(authored, "usda"), Json.Get(csRt, "authored"));
+        cmp.Compare("verify.csharpAuthored.usdc",
+                    Json.Get(authored, "usdc"), Json.Get(csRt, "authored"));
+        cmp.Compare("verify.csharpRandom",
+                    Json.Get(verify, "csharpRandom"), Json.Get(cs, "random"));
+        return cmp;
     }
 }
-if (csPath == null || pyPath == null)
-{
-    Console.Error.WriteLine("usage: compare.cs --cs CS --py PY [--py-verify PY_VERIFY] [--asset-py ASSET_PY]");
-    Console.Error.WriteLine("compare.cs: error: the following arguments are required:" +
-        (csPath == null ? " --cs" : "") + (pyPath == null ? " --py" : ""));
-    return 2;
-}
 
-var cmp = new Comparer();
-using var csDoc = JsonDocument.Parse(File.ReadAllText(csPath));
-using var pyDoc = JsonDocument.Parse(File.ReadAllText(pyPath));
-JsonElement cs = csDoc.RootElement, py = pyDoc.RootElement;
-
-foreach (string key in new[] { "existing", "values", "schemas", "sdf", "composition", "time", "relationships" })
-{
-    if (!Json.Has(cs, key))
-        cmp.Mismatches.Add($"{key}: missing in cs results");
-    else if (!Json.Has(py, key))
-        cmp.Mismatches.Add($"{key}: missing in py results");
-    else
-        cmp.Compare(key, Json.Get(cs, key), Json.Get(py, key));
-}
-
-// Round-trip: equivalent authoring on both sides.
-JsonElement csRt = Json.GetOrObject(cs, "roundtrip"), pyRt = Json.GetOrObject(py, "roundtrip");
-foreach (string key in new[] { "authored", "usda", "usdc" })
-    cmp.Compare($"roundtrip.{key}", Json.Get(csRt, key), Json.Get(pyRt, key));
-// C# reading Python-authored files vs Python's authored observation.
-cmp.Compare("roundtrip.pythonAuthoredUsda",
-            Json.Get(csRt, "pythonAuthoredUsda"), Json.Get(pyRt, "authored"));
-cmp.Compare("roundtrip.pythonAuthoredUsdc",
-            Json.Get(csRt, "pythonAuthoredUsdc"), Json.Get(pyRt, "authored"));
-// C# USDA-string round-trip vs its own authored observation.
-cmp.Compare("roundtrip.usdaString",
-            Json.Get(csRt, "usdaString"), Json.Get(csRt, "authored"));
-
-if (pyVerifyPath != null)
-{
-    using var verifyDoc = JsonDocument.Parse(File.ReadAllText(pyVerifyPath));
-    JsonElement verify = verifyDoc.RootElement;
-    JsonElement authored = Json.GetOrObject(verify, "csharpAuthored");
-    cmp.Compare("verify.csharpAuthored.usda",
-                Json.Get(authored, "usda"), Json.Get(csRt, "authored"));
-    cmp.Compare("verify.csharpAuthored.usdc",
-                Json.Get(authored, "usdc"), Json.Get(csRt, "authored"));
-    cmp.Compare("verify.csharpRandom",
-                Json.Get(verify, "csharpRandom"), Json.Get(cs, "random"));
-}
-
-if (assetPyPath != null)
-{
-    using var assetDoc = JsonDocument.Parse(File.ReadAllText(assetPyPath));
-    cmp.Compare("assets", Json.Get(cs, "assets"), assetDoc.RootElement);
-}
-
-Console.WriteLine($"differential leaf comparisons: {cmp.Leaves}");
-if (cmp.Skipped > 0)
-    Console.WriteLine($"known oracle divergences skipped: {cmp.Skipped} " +
-        "(.mtlx-bearing asset aggregates; pxr wheel has " +
-        "no usdMtlx - see MTLX_ORACLE_SKIPS)");
-if (cmp.Mismatches.Count > 0)
-{
-    Console.WriteLine($"MISMATCHES: {cmp.Mismatches.Count}");
-    foreach (string m in cmp.Mismatches.Take(100))
-        Console.WriteLine("  " + m);
-    if (cmp.Mismatches.Count > 100)
-        Console.WriteLine($"  ... and {cmp.Mismatches.Count - 100} more");
-    return 1;
-}
-Console.WriteLine("differential: ALL MATCH");
-return 0;
-
-
-/// <summary>JSON helpers mirroring Python dict access semantics.</summary>
-static class Json
+internal static class Json
 {
     public static readonly JsonElement Missing = default;
 
@@ -173,7 +126,7 @@ static class Json
 }
 
 /// <summary>Python-compatible repr() / float formatting for messages.</summary>
-static class Py
+internal static class Py
 {
     public static string Repr(JsonElement v)
     {
@@ -312,7 +265,7 @@ static class Py
     }
 }
 
-sealed class Comparer
+internal sealed class Comparer
 {
     public readonly List<string> Mismatches = new();
     public long Leaves;

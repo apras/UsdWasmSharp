@@ -16,7 +16,7 @@ There are two independent halves:
 1. **The WASM module** (`native/usd_fullapi.wasm`, ~18.3 MB;
    ~2.43 MB brotli-compressed for distribution) — built on Linux
    with Emscripten. The result is platform-independent.
-2. **The C# library + verification program** — builds and runs anywhere
+2. **The C# library + verification tests** — builds and runs anywhere
    .NET 8 + Wasmtime run (Linux/Windows/macOS; only Linux x64 has
    actually been exercised so far — the CI matrix exists to change
    that, and until it is green, do not claim cross-platform support).
@@ -68,7 +68,7 @@ is needed. Measured effect vs the identical non-SIMD build
 processing on the chess set -10%, authoring and museum
 open+traverse -3%, bulk/traverse -1%, scalar micro-Get +2%, most
 other workloads within noise. Correctness re-verified in full
-(verification demo, 8 samples, full test suite incl. the 1,654-leaf
+(verification tests, 8 samples, full test suite incl. the 1,654-leaf
 pxr differential -- all passing).
 
 MaterialX (current build, since 2026-12-21): the module is built
@@ -90,7 +90,7 @@ before).
 
 A rebuild is **not** guaranteed byte-identical (embedded paths and
 similar may differ); equivalence is judged by size/export count and,
-above all, the verification demo passing.
+above all, the verification tests passing.
 
 ## Prerequisites
 
@@ -218,7 +218,7 @@ bash scripts/verify.sh
 ```
 
 Builds `tests/Verification/Verification.csproj` (which references the
-C# library) and runs the verification program twice against
+C# library) and runs the verification tests twice against
 `native/usd_fullapi.wasm` + `tests/Verification/data/`:
 first cold (Wasmtime compiles the module, ~16.5 s, and writes a
 serialized-module cache), then again from that cache (~0.1 s load)

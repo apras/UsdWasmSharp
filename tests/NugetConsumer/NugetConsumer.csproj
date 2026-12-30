@@ -4,8 +4,14 @@
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <!-- xUnit v3 runs on Microsoft.Testing.Platform: `dotnet test`
+         uses the testing-platform protocol, and the built assembly
+         can also be executed directly. -->
+    <TestingPlatformDotnetTestSupport>true</TestingPlatformDotnetTestSupport>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="xunit.v3" Version="1.1.0" />
     <PackageReference Include="UsdWasmSharp" Version="0.3.1" />
     <PackageReference Include="UsdWasmSharp.Imaging" Version="0.3.1" />
   </ItemGroup>

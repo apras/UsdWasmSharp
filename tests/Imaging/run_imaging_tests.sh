@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 # UsdWasmSharp.Imaging test suite: extraction vs pxr ground truth.
+# The tests are xUnit v3 (dotnet test); this script prepares the pxr
+# instancing fixture, then runs them.
 #
 # Environment:
 #   WASM    imaging module (default <repo>/native/usd_imaging.wasm)
@@ -31,11 +33,11 @@ mkdir -p "$WORK"
 echo "=== generate instancing fixture (pxr) ==="
 "$PYTHON" "$HERE/make_instancing.py" "$WORK"
 
-echo "=== build imaging tests ==="
-dotnet build "$HERE/ImagingTests.csproj" -c "$CONFIG" --nologo -v q
-
-echo "=== run imaging tests ==="
-dotnet "$HERE/bin/$CONFIG/net10.0/UsdWasmSharp.Imaging.Tests.dll" \
-  "$WASM" "$DATA_DIR" "$WORK/module.cwasm" "$WORK"
+echo "=== run imaging tests (xUnit) ==="
+export USDWASM_IMAGING_WASM="$WASM"
+export USDWASM_IMAGING_DATA="$DATA_DIR"
+export USDWASM_IMAGING_WORK="$WORK"
+export USDWASM_IMAGING_CACHE="$WORK/module.cwasm"
+dotnet test "$HERE/ImagingTests.csproj" -c "$CONFIG" --nologo
 
 echo "IMAGING TESTS PASSED"

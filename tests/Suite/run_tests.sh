@@ -2,6 +2,16 @@
 # UsdWasmSharp test suite: differential vs pxr + error paths + fuzz-lite
 # + real OSS assets. Single command; nonzero exit on any failure.
 #
+# Orchestration (the tests themselves are xUnit v3, run via dotnet test):
+#   1. oracle.py prepare     -> work/py-results.json (pxr observations)
+#   2. dotnet test Tests.csproj
+#        direct checks + in-process differential diff vs py-results
+#        (the C#-authored exports land in the preopen work dir)
+#   3. oracle.py verify-csharp -> work/py-verify.json (pxr reading the
+#        C#-authored files)
+#   4. dotnet test AuthoredVerify.csproj
+#        diff of py-verify.json vs the C# observations (cs-results.json)
+#
 # Env overrides:
 #   WASM          module path (default ../../native/usd_fullapi.wasm)
 #   DATA_DIR      dir with test.usdc/big_test.usdc
@@ -14,6 +24,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 TESTS_DIR="$PWD"
 WASM="${WASM:-$TESTS_DIR/../../native/usd_fullapi.wasm}"
+case "$WASM" in /*) ;; *) WASM="$TESTS_DIR/$WASM" ;; esac
 DATA_DIR="${DATA_DIR:-$TESTS_DIR/../Verification/data}"
 PYTHON="${PYTHON:-$(command -v python3)}"
 # dotnet must be .NET 10 (file-based helpers + net10.0 tests); the bare
@@ -31,8 +42,15 @@ mkdir -p work/preopen/data work/preopen/work
 cp "$DATA_DIR/test.usdc" "$DATA_DIR/big_test.usdc" work/preopen/data/
 cp -r "$TESTS_DIR/fixtures" work/preopen/fixtures
 
-ASSET_ARGS=()
-COMPARE_ASSET_ARGS=()
+# Test configuration for the xUnit assemblies (absolute paths; the
+# test host's working directory is not part of the contract).
+export USDWASM_SUITE_WASM="$WASM"
+export USDWASM_SUITE_DATA="$TESTS_DIR/work/preopen"
+export USDWASM_SUITE_WORK="$TESTS_DIR/work"
+export USDWASM_SUITE_CACHE="$TESTS_DIR/work/module-$(basename "$WASM" .wasm).cwasm"
+export USDWASM_SUITE_PY_RESULTS="$TESTS_DIR/work/py-results.json"
+export USDWASM_SUITE_REQUIRE_ORACLE=1
+
 if [ "${SKIP_ASSETS:-0}" != "1" ] && [ -f fetch_assets.cs ]; then
   echo "=== fetch OSS assets (cache: $ASSET_CACHE) ==="
   "$DOTNET" run --file fetch_assets.cs --cache-dir "$ASSET_CACHE"
@@ -53,8 +71,8 @@ for e in resolved:
 json.dump(guest, open("work/assets-guest.json", "w"), indent=2)
 print("guest manifest:", guest)
 PY
-  ASSET_ARGS=(--assets-manifest work/assets-guest.json)
-  COMPARE_ASSET_ARGS=(--asset-py work/asset-py.json)
+  export USDWASM_SUITE_ASSETS_MANIFEST="$TESTS_DIR/work/assets-guest.json"
+  export USDWASM_SUITE_ASSET_PY="$TESTS_DIR/work/asset-py.json"
 fi
 
 echo "=== pxr oracle (prepare) ==="
@@ -64,13 +82,8 @@ echo "=== pxr oracle (prepare) ==="
 # Python-authored files must be visible inside the preopen.
 cp work/py-authored.usda work/py-authored.usdc work/preopen/work/
 
-echo "=== build C# tests ==="
-"$DOTNET" build Tests.csproj -c Release --nologo -v q
-
-echo "=== run C# tests ==="
-"$DOTNET" bin/Release/net10.0/UsdWasmSharp.Tests.dll \
-  --wasm "$WASM" --data work/preopen --cache "work/module-$(basename "$WASM" .wasm).cwasm" \
-  --out work/cs-results.json --work work "${ASSET_ARGS[@]}"
+echo "=== run C# tests (xUnit) ==="
+"$DOTNET" test Tests.csproj -c Release --nologo
 
 # C# exports land in the preopen work dir; surface them for the oracle.
 cp work/preopen/work/cs-authored.usda work/preopen/work/cs-authored.usdc work/
@@ -78,9 +91,8 @@ cp work/preopen/work/cs-authored.usda work/preopen/work/cs-authored.usdc work/
 echo "=== pxr oracle (verify C# exports) ==="
 "$PYTHON" oracle.py verify-csharp --work work --out work/py-verify.json
 
-echo "=== differential compare ==="
-"$DOTNET" run --file compare.cs --cs work/cs-results.json --py work/py-results.json \
-  --py-verify work/py-verify.json "${COMPARE_ASSET_ARGS[@]}"
+echo "=== verify C#-authored exports (xUnit) ==="
+"$DOTNET" test AuthoredVerify.csproj -c Release --nologo
 
 if [ -f coverage.cs ]; then
   echo "=== API coverage estimate ==="

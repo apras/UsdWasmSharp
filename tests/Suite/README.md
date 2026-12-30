@@ -1,7 +1,9 @@
 # UsdWasmSharp tests
 
-Self-contained console test runner (no test-framework dependency) plus a
-Python pxr differential oracle.
+xUnit v3 test suite plus a Python pxr differential oracle. The tests
+run via `dotnet test` (see `run_tests.sh` for the full orchestration:
+oracle prepare -> test assembly -> oracle verify of the C#-authored
+exports -> the `AuthoredVerify` test project).
 
 ## Run
 
@@ -10,7 +12,7 @@ Python pxr differential oracle.
 SKIP_ASSETS=1 ./run_tests.sh
 ```
 
-Requirements: .NET 8 SDK, the WASM module (default
+Requirements: .NET 10 SDK, the WASM module (default
 `../../native/usd_fullapi.wasm`; fetch or build it first),
 `test.usdc`/`big_test.usdc` in `../Verification/data`, and a Python
 with `pxr` (`pip install usd-core`, override interpreter with
@@ -23,9 +25,11 @@ job installs usd-core and runs this full suite, OSS assets included
 
 ## What is tested
 
-- **Differential vs pxr** (`oracle.py` + `compare.cs`): both sides perform
+- **Differential vs pxr** (`oracle.py`): both sides perform
   equivalent operations and emit canonical JSON observations; every leaf
-  is compared. Areas: existing scenes, value types (scalars/vectors/
+  is compared — in-process by the tests (`DifferentialCompare.cs`) for
+  the oracle-prepare output, and by the `AuthoredVerify` test project
+  for pxr's reading of the C#-authored exports. Areas: existing scenes, value types (scalars/vectors/
   matrices/quats/arrays incl. empty and 50k-element), schema modules
   (UsdGeom/UsdShade/UsdLux/UsdSkel/UsdVol/UsdUI), Sdf layer/spec/metadata,
   composition (sublayers/references/payloads/variants/inherits/
@@ -44,10 +48,11 @@ job installs usd-core and runs this full suite, OSS assets included
   `PXR_MTLX_PLUGIN_SEARCH_PATHS` env route, incl. the merge
   rule) and through `xi:include`; without the library the same
   document degrades to unbound shader prims. Note the pxr oracle
-  wheel ships without usdMtlx, so `compare.cs` skips the
-  whole-stage aggregates of the .mtlx-bearing assets (the chess
+  wheel ships without usdMtlx, so the differential comparison skips
+  the whole-stage aggregates of the .mtlx-bearing assets (the chess
   set, the museum) as a known oracle divergence
-  (`MTLX_ORACLE_SKIPS`); per-prim observations still compare.
+  (`MTLX_ORACLE_SKIPS` in `DifferentialCompare.cs`); per-prim
+  observations still compare.
 - **Custom schemas (codeless plugins)** (`CustomSchema.cs`):
   hand-authored `plugInfo.json` + `generatedSchema.usda` fixtures
   (MyWidget typed prim, MyTaggingAPI applied API) registered via
