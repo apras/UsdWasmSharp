@@ -13,6 +13,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `scripts/check-version-stamps.cs` (run with `dotnet run`); the checks
   and output are unchanged, and Brotli sizes come from the BCL encoder
   instead of a brotli CLI / python3-brotli fallback.
+- **Test helpers are file-based C# programs.** The Suite helpers
+  `coverage.py`, `fetch_assets.py`, and `compare.py` were ported to
+  .NET 10 file-based C# programs (`coverage.cs`, `fetch_assets.cs`,
+  `compare.cs`; BCL only, no project file) with identical inputs and
+  outputs, and `run_tests.sh` now invokes them via `dotnet run --file`.
+  The pxr oracle scripts (`oracle.py`, `asset_oracle.py`) remain Python.
 
 ## [0.3.1] - 2026-12-25
 

@@ -16,6 +16,12 @@ TESTS_DIR="$PWD"
 WASM="${WASM:-$TESTS_DIR/../../native/usd_fullapi.wasm}"
 DATA_DIR="${DATA_DIR:-$TESTS_DIR/../Verification/data}"
 PYTHON="${PYTHON:-$(command -v python3)}"
+# dotnet must be .NET 10 (file-based helpers + net10.0 tests); the bare
+# system dotnet may be older, so prefer a user-local .NET 10 install.
+if [ -z "${DOTNET:-}" ] && [ -x "$HOME/.dotnet/dotnet" ]; then
+  DOTNET="$HOME/.dotnet/dotnet"
+fi
+DOTNET="${DOTNET:-dotnet}"
 ASSET_CACHE="${USDWASM_TEST_ASSET_CACHE:-$HOME/.cache/usdwasmsharp-test-assets}"
 
 # WASI preopen cannot follow symlinks escaping the preopen root
@@ -27,9 +33,9 @@ cp -r "$TESTS_DIR/fixtures" work/preopen/fixtures
 
 ASSET_ARGS=()
 COMPARE_ASSET_ARGS=()
-if [ "${SKIP_ASSETS:-0}" != "1" ] && [ -f fetch_assets.py ]; then
+if [ "${SKIP_ASSETS:-0}" != "1" ] && [ -f fetch_assets.cs ]; then
   echo "=== fetch OSS assets (cache: $ASSET_CACHE) ==="
-  "$PYTHON" fetch_assets.py --cache-dir "$ASSET_CACHE"
+  "$DOTNET" run --file fetch_assets.cs --cache-dir "$ASSET_CACHE"
   # Hardlink (fallback copy) the cache into the preopen; symlinks escape.
   cp -al "$ASSET_CACHE" work/preopen/assets-cache 2>/dev/null || \
     cp -r "$ASSET_CACHE" work/preopen/assets-cache
@@ -59,10 +65,10 @@ echo "=== pxr oracle (prepare) ==="
 cp work/py-authored.usda work/py-authored.usdc work/preopen/work/
 
 echo "=== build C# tests ==="
-dotnet build Tests.csproj -c Release --nologo -v q
+"$DOTNET" build Tests.csproj -c Release --nologo -v q
 
 echo "=== run C# tests ==="
-dotnet bin/Release/net10.0/UsdWasmSharp.Tests.dll \
+"$DOTNET" bin/Release/net10.0/UsdWasmSharp.Tests.dll \
   --wasm "$WASM" --data work/preopen --cache "work/module-$(basename "$WASM" .wasm).cwasm" \
   --out work/cs-results.json --work work "${ASSET_ARGS[@]}"
 
@@ -73,12 +79,12 @@ echo "=== pxr oracle (verify C# exports) ==="
 "$PYTHON" oracle.py verify-csharp --work work --out work/py-verify.json
 
 echo "=== differential compare ==="
-"$PYTHON" compare.py --cs work/cs-results.json --py work/py-results.json \
+"$DOTNET" run --file compare.cs --cs work/cs-results.json --py work/py-results.json \
   --py-verify work/py-verify.json "${COMPARE_ASSET_ARGS[@]}"
 
-if [ -f coverage.py ]; then
+if [ -f coverage.cs ]; then
   echo "=== API coverage estimate ==="
-  "$PYTHON" coverage.py --out work/coverage.json || true
+  "$DOTNET" run --file coverage.cs --out work/coverage.json || true
 fi
 
 echo "ALL TESTS PASSED"

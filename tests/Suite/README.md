@@ -23,7 +23,7 @@ job installs usd-core and runs this full suite, OSS assets included
 
 ## What is tested
 
-- **Differential vs pxr** (`oracle.py` + `compare.py`): both sides perform
+- **Differential vs pxr** (`oracle.py` + `compare.cs`): both sides perform
   equivalent operations and emit canonical JSON observations; every leaf
   is compared. Areas: existing scenes, value types (scalars/vectors/
   matrices/quats/arrays incl. empty and 50k-element), schema modules
@@ -32,7 +32,7 @@ job installs usd-core and runs this full suite, OSS assets included
   specializes, payload load/unload), time samples + interpolation,
   relationships, authoring round-trips (USDA string/file, USDC, and
   cross-reading each other's exports).
-- **Real OSS assets** (`fetch_assets.py`, `assets.json`,
+- **Real OSS assets** (`fetch_assets.cs`, `assets.json`,
   `asset_oracle.py`): pinned, sha256-verified downloads from official
   sources into a cache outside the repo (never committed). Per asset:
   open, traverse, type histogram, composition counts, attribute stats
@@ -44,7 +44,7 @@ job installs usd-core and runs this full suite, OSS assets included
   `PXR_MTLX_PLUGIN_SEARCH_PATHS` env route, incl. the merge
   rule) and through `xi:include`; without the library the same
   document degrades to unbound shader prims. Note the pxr oracle
-  wheel ships without usdMtlx, so `compare.py` skips the
+  wheel ships without usdMtlx, so `compare.cs` skips the
   whole-stage aggregates of the .mtlx-bearing assets (the chess
   set, the museum) as a known oracle divergence
   (`MTLX_ORACLE_SKIPS`); per-prim observations still compare.
@@ -80,5 +80,5 @@ job installs usd-core and runs this full suite, OSS assets included
 - **Fuzz-lite**: seeded random VtValue round-trips (exact equality),
   seeded random scene exported and verified by pxr.
 
-`coverage.py` estimates exercised generated-API surface from test
+`coverage.cs` estimates exercised generated-API surface from test
 sources (see its output for method and caveats).

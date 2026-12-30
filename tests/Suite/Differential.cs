@@ -1,5 +1,5 @@
 // Differential observations: equivalent operations are performed by
-// oracle.py through Python pxr; compare.py diffs the canonical JSON.
+// oracle.py through Python pxr; compare.cs diffs the canonical JSON.
 // Observation schema and authored values mirror oracle.py exactly.
 using UsdWasmSharp;
 
