@@ -131,7 +131,7 @@ jobs:
           - [ ] 7. 両モジュールを再ビルドし、verify・サンプル・Imaging テストを通す
           - [ ] 8. 差分テスト Suite を新版 pxr で全件回し、差分を「上流の仕様変更」と「こちらの後退」に切り分ける
           - [ ] 9. 代表ベンチマークを再計測し、大きく動いたら README / docs/benchmarks.md を更新する
-          - [ ] 10. 刻印集合（docs/RELEASING.md）を更新し、scripts/check-version-stamps.sh の全一致を確認する（NOTICE / licenses も依存が動いていれば更新）
+          - [ ] 10. 刻印集合（docs/RELEASING.md）を更新し、scripts/check-version-stamps.cs の全一致を確認する（NOTICE / licenses も依存が動いていれば更新）
           - [ ] 11. CHANGELOG に記録し、Step 6 の削除有無を見て版数を決め、タグを打つ（リリース workflow が Release を作る）'
           FOOTER="---
           Detected by the OpenUSD watch workflow: ${GITHUB_SERVER_URL:-https://github.com}/${GITHUB_REPOSITORY:-apras/UsdWasmSharp}/actions/runs/${GITHUB_RUN_ID:-0}"

@@ -5,6 +5,15 @@ All notable changes to UsdWasmSharp are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- `scripts/check-version-stamps.sh` is now the file-based C# program
+  `scripts/check-version-stamps.cs` (run with `dotnet run`); the checks
+  and output are unchanged, and Brotli sizes come from the BCL encoder
+  instead of a brotli CLI / python3-brotli fallback.
+
 ## [0.3.1] - 2026-12-25
 
 ### Added
