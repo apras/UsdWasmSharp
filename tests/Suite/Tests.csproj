@@ -10,4 +10,11 @@
   <ItemGroup>
     <ProjectReference Include="../../src/UsdWasmSharp/UsdWasmSharp.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- File-based helper programs (run standalone with dotnet run); not
+         part of the test assembly. -->
+    <Compile Remove="compare.cs" />
+    <Compile Remove="coverage.cs" />
+    <Compile Remove="fetch_assets.cs" />
+  </ItemGroup>
 </Project>

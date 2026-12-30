@@ -4,11 +4,11 @@
 Usage:
   asset_oracle.py --manifest CACHE/resolved.json --out FILE
 
-The manifest is written by fetch_assets.py:
+The manifest is written by fetch_assets.cs:
   [{"id": ..., "rootPath": <absolute path>, "license": ..., "source": ...}]
 
 Output JSON: {assetId: observation}.  The C# test runner must produce the
-identical schema through the typed UsdWasmSharp API; compare.py diffs them.
+identical schema through the typed UsdWasmSharp API; compare.cs diffs them.
 
 Observation schema (all ordering deterministic; JSON dumped sort_keys):
 
@@ -309,7 +309,7 @@ def observe(root_path):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--manifest", required=True,
-                    help="resolved.json written by fetch_assets.py")
+                    help="resolved.json written by fetch_assets.cs")
     ap.add_argument("--out", required=True, help="output JSON file")
     args = ap.parse_args(argv)
 
