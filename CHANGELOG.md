@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Repository layout: the pxr oracle scripts moved to a top-level
+  `oracle/` directory.** `tests/Suite/oracle.py`,
+  `tests/Suite/asset_oracle.py`, and `tests/Imaging/make_instancing.py`
+  now live in `oracle/` (the same layout as MtlxWasmSharp), and the
+  test scripts invoke them from there. Their behavior is unchanged.
+
 - `scripts/check-version-stamps.sh` is now the file-based C# program
   `scripts/check-version-stamps.cs` (run with `dotnet run`); the checks
   and output are unchanged, and Brotli sizes come from the BCL encoder

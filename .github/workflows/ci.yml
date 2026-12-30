@@ -37,7 +37,7 @@ name: CI
   push:
     # Feature/fix branches are listed so their work gets CI before
     # any merge decision (branch-first workflow, 2026-12-22).
-    branches: [main, fix/lazy-mirror-payload, feature/nuget-packaging, chore/check-stamps-csharp, chore/generator-csharp, chore/suite-csharp, chore/oracle-check-csharp, chore/tests-xunit]
+    branches: [main, fix/lazy-mirror-payload, feature/nuget-packaging, chore/check-stamps-csharp, chore/generator-csharp, chore/suite-csharp, chore/oracle-check-csharp, chore/tests-xunit, chore/oracle-folder-move]
     paths:
       - "scripts/**"
       - "patches/**"

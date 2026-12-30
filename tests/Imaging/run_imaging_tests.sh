@@ -31,7 +31,7 @@ rm -rf "$WORK"
 mkdir -p "$WORK"
 
 echo "=== generate instancing fixture (pxr) ==="
-"$PYTHON" "$HERE/make_instancing.py" "$WORK"
+"$PYTHON" "$REPO_ROOT/oracle/make_instancing.py" "$WORK"
 
 echo "=== run imaging tests (xUnit) ==="
 export USDWASM_IMAGING_WASM="$WASM"

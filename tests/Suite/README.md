@@ -1,6 +1,7 @@
 # UsdWasmSharp tests
 
-xUnit v3 test suite plus a Python pxr differential oracle. The tests
+xUnit v3 test suite plus a Python pxr differential oracle (the oracle
+scripts live in the top-level `oracle/` directory). The tests
 run via `dotnet test` (see `run_tests.sh` for the full orchestration:
 oracle prepare -> test assembly -> oracle verify of the C#-authored
 exports -> the `AuthoredVerify` test project).
