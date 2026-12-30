@@ -1,7 +1,7 @@
 {
   "version": 1,
   "notes": [
-    "Real open-source USD assets for differential testing, fetched by fetch_assets.py into a cache outside the repo (default ~/.cache/usdwasmsharp-test-assets). Never commit the downloaded files.",
+    "Real open-source USD assets for differential testing, fetched by fetch_assets.cs into a cache outside the repo (default ~/.cache/usdwasmsharp-test-assets). Never commit the downloaded files.",
     "Licenses verified 2026-12-19 from each asset's official repo README/LICENSE (see licenseEvidence per entry). All entries pinned to a commit; every downloaded file/archive is sha256-verified.",
     "EXCLUDED as not open source: Pixar Kitchen Set, City Set and UsdSkel Examples are under the Pixar USD Asset EULA (personal, non-commercial testing only, no distribution; https://openusd.org/release/dl_usdskel_examples.html). They are intentionally absent from the default set. If ever needed, add them as entries with \"restricted\": true so they are only fetched with --include-restricted, and do not redistribute them.",
     "EXCLUDED: McUsd (license statements conflict: repo declares CC-BY-SA-4.0 while the usd-wg copy's README says CC-NC-BY-SA for the JG-RTX textures; also ~126 MB repo), Moana Island / Animal Logic ALab (multi-GB), NVIDIA Omniverse packs (proprietary asset license), Remedy USDBook (MIT but contains no .usd sample files, only book text/code).",

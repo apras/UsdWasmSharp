@@ -1,5 +1,5 @@
 // Real open-source USD assets: generic observations mirrored by
-// asset_oracle.py (pxr). Assets are fetched by fetch_assets.py into a
+// asset_oracle.py (pxr). Assets are fetched by fetch_assets.cs into a
 // cache outside the repo; run_tests.sh symlinks the cache into the WASI
 // preopen as assets-cache/ and passes a guest manifest.
 using System.Security.Cryptography;

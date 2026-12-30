@@ -5,7 +5,7 @@
 //  1. Differential observations: this runner performs operations through
 //     the typed C# API and records canonical JSON observations; oracle.py
 //     performs the equivalent operations through Python pxr and
-//     compare.py diffs the two. See run_tests.sh.
+//     compare.cs diffs the two. See run_tests.sh.
 //  2. Direct assertions: error paths, fuzz-lite round-trips, handle
 //     lifecycle — checked here, PASS/FAIL per case, nonzero exit on any
 //     failure.

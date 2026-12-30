@@ -34,7 +34,7 @@ name: CI
   push:
     # Feature/fix branches are listed so their work gets CI before
     # any merge decision (branch-first workflow, 2026-12-22).
-    branches: [main, fix/lazy-mirror-payload, feature/nuget-packaging]
+    branches: [main, fix/lazy-mirror-payload, feature/nuget-packaging, chore/suite-csharp]
     paths:
       - "scripts/**"
       - "patches/**"
