@@ -5,7 +5,7 @@
     <OutputType>Exe</OutputType>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <DefineConstants>$(DefineConstants);GEN_NO_ENTRY</DefineConstants>
+    <DefineConstants>$(DefineConstants);GEN_NO_ENTRY;ORACLE_NO_ENTRY</DefineConstants>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <IsPackable>false</IsPackable>
     <!-- xUnit v3 runs on Microsoft.Testing.Platform: `dotnet test`
@@ -20,6 +20,7 @@
   <ItemGroup>
     <Compile Include="*.cs" />
     <Compile Include="../gen_fullapi.cs" Link="gen_fullapi.cs" />
+    <Compile Include="../oracle_check.cs" Link="oracle_check.cs" />
     <Compile Include="../gen_resources.cs" Link="gen_resources.cs" />
     <Compile Include="../generate-imaging-models.cs"
              Link="generate-imaging-models.cs" />

@@ -15,7 +15,7 @@ is a bug in this document.
 | C++ exception model | `-fwasm-exceptions -sWASM_LEGACY_EXCEPTIONS=0 -sSUPPORT_LONGJMP=wasm` | The standardized WebAssembly exception-handling proposal, via Emscripten's standard option for it |
 | SIMD | `-msimd128` | The standardized WebAssembly SIMD feature; Wasmtime enables it by default |
 | Header parsing (generator) | ClangSharp / libclang AST (pinned 23.1.5), JSON model, unchanged Python emitters | The mainstream libclang-based binding-generation approach (CppSharp / CsWin32 lineage) |
-| Trait verification | `tools/oracle_check.py`: generator traits compared against a g++ `std::is_*` oracle, plus an oracle-substituted regeneration that must be byte-identical | The C++ language standard itself, checked by a conforming compiler |
+| Trait verification | `tools/oracle_check.cs`: generator traits compared against a g++ `std::is_*` oracle, plus an oracle-substituted regeneration that must be byte-identical | The C++ language standard itself, checked by a conforming compiler |
 | Target class discovery | Importing the official `pxr` Python modules and enumerating the exposed classes | OpenUSD's own Python surface (the same enumeration upstream tooling uses) |
 | Thread limit | `tbb::global_control(max_allowed_parallelism, 1)` and `PXR_WORK_THREAD_LIMIT=1` | oneTBB's official control API; OpenUSD's official `TfEnvSetting` |
 | Crate file reads | `USDC_USE_PREAD=1`, set in the shim's init | Upstream OpenUSD's own `TfGetenvBool` switch in `CrateFile::Open` — not a fork |

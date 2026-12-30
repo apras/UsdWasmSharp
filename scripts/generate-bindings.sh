@@ -26,12 +26,11 @@
 # front-end and the pxr-based class discovery retired together with
 # the Python generator; CLANG_INC is no longer used.)
 #
-# Note: the traits oracle regression check (tools/oracle_check.py) is
-# no longer run from here. It regression-gated the Python generator by
-# importing and source-patching gen_fullapi.py, which the C#
-# generator does not support; with gen_fullapi.py gone, oracle_check.py
-# no longer runs end-to-end and remains in the tree as reference for
-# its comparison logic (still unit-tested) only.
+# After generation, the traits oracle regression check
+# (tools/oracle_check.cs) runs as a regression gate: the
+# generator's traits for all classes are compared against a g++
+# std::is_* oracle, and an oracle-substituted regeneration must
+# be byte-identical to the fresh output.
 #
 # Environment:
 #   USD_INC     OpenUSD headers   (default <repo>/.deps/openusd-install/include)
@@ -68,6 +67,10 @@ echo "TBB_INC=$TBB_INC"
 mkdir -p "$OUT_DIR"
 USD_INC="$USD_INC" TBB_INC="$TBB_INC" \
 OUT_DIR="$OUT_DIR" "$DOTNET" run "$REPO_ROOT/tools/gen_fullapi.cs"
+
+echo "=== traits oracle regression check ==="
+USD_INC="$USD_INC" TBB_INC="$TBB_INC" \
+  "$REPO_ROOT/tools/run_oracle_check.sh" --regen-check "$OUT_DIR"
 
 # Distribute into the repo layout.
 cp "$OUT_DIR/Generated.cs" "$REPO_ROOT/src/UsdWasmSharp/Generated/Generated.cs"
