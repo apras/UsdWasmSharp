@@ -1,7 +1,18 @@
 # Traits oracle regression check
 
 Standing regression check for `gen_fullapi.py`'s traits judgements
-(abstract / default_ctor / copyable / movable). Background: ORACLE-SWEEP.md
+(abstract / default_ctor / copyable / movable).
+
+> **Status (2026-12-30): retired as a runnable gate.** The generator
+> is C# now (`tools/gen_fullapi.cs`); this check works by importing
+> and source-patching the Python generator, so with `gen_fullapi.py`
+> deleted it exits with "gen_fullapi.py not found" and cannot run
+> end-to-end. It is kept in the tree as reference for its comparison
+> logic (the allowlist / compare-traits helpers are still unit-tested
+> in `tools/tests/test_oracle_check.py`). `scripts/generate-bindings.sh`
+> no longer invokes it.
+
+Background: ORACLE-SWEEP.md
 found one real misjudgement (UsdStage copyable) that was masked by its
 RefPtr storage; this check re-verifies the judgements across OpenUSD
 version bumps and generator changes.

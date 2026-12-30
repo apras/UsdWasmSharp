@@ -6,7 +6,7 @@ issue 対応・バージョン追随の範囲は未確定です。
 ## バージョン追随の手順（想定）
 
 1. OpenUSD 新版: `patches/` のローカルパッチが当たるか確認 →
-   WASM ビルド → `tools/gen_fullapi.py` で再生成 →
+   WASM ビルド → `tools/gen_fullapi.cs` で再生成 →
    カバレッジ差分（`docs/coverage.json`）確認 → 検証デモ →
    チェックサム・ベンチ再計測 → バージョン刻印集合
    （docs/RELEASING.md の "Version stamp set"）を全て更新し、
